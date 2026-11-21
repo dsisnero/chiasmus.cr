@@ -18,12 +18,19 @@ module Chiasmus
   module MCPServer
     module Tools
       class SearchTool
-        MAX_FILE_SIZE             = 500_000
-        MAX_SEARCH_FILES          =     500
-        MAX_SEARCH_BYTES          = 25 * 1024 * 1024
-        DEFAULT_MAX_CONCURRENT    = Utils::BoundedWork::DEFAULT_MAX_CONCURRENT
-        OLLAMA_PROBE_TIMEOUT      = 1.second
-        SUPPORTED_EMBED_PROVIDERS = %w[ollama openai openrouter deepseek]
+        MAX_FILE_SIZE          = 500_000
+        MAX_SEARCH_FILES       =     500
+        MAX_SEARCH_BYTES       = 25 * 1024 * 1024
+        DEFAULT_MAX_CONCURRENT = Utils::BoundedWork::DEFAULT_MAX_CONCURRENT
+        # A busy Ollama can be slow to answer /api/tags while it loads a large
+        # model. Keeping the read budget loose avoids mistaking "busy" for
+        # "absent", which silently reroutes an implicit local search to a
+        # hosted provider.
+        OLLAMA_PROBE_CONNECT_TIMEOUT = 1.second
+        OLLAMA_PROBE_READ_TIMEOUT    = 5.seconds
+        SUPPORTED_EMBED_PROVIDERS    = %w[ollama openai openrouter deepseek]
+
+        @@fallback_noticed = false
 
         record EmbeddingResolution,
           provider : String,
@@ -77,6 +84,13 @@ module Chiasmus
             return Types::SearchResponse.new([] of Types::SearchHitJSON, warnings: warnings.empty? ? nil : warnings, searched_files: file_contents.size)
           end
 
+          # Fail fast with an actionable reason instead of paying the embedding
+          # budget on an endpoint that is down or missing the model. Resolved
+          # after extraction, so discovery still runs before provider checks.
+          if error = self.class.embedding_configuration_error(@config)
+            return Types::ErrorResponse.new(error)
+          end
+
           resolution = self.class.resolve_embedding_resolution(@config) ||
                        return Types::ErrorResponse.new(
                          self.class.embedding_configuration_error(@config) || "No embedding provider configured."
@@ -92,12 +106,30 @@ module Chiasmus
           rescue
           end
 
-          hits = Search::SearchEngine.run_search(args.query.strip, corpus, model, top_k, cache)
+          report = begin
+            Search::SearchEngine.run_search_report(args.query.strip, corpus, model, top_k, cache)
+          rescue ex : Utils::Deadline::Exceeded
+            # Keep whatever finished: the cache makes a re-run resume instead of
+            # embedding the whole corpus again.
+            begin
+              cache.save
+            rescue
+            end
+            return Types::ErrorResponse.new(
+              "chiasmus_search embedding provider (#{resolution.provider}/#{resolution.model_name}) " +
+              "did not finish in time: #{ex.message}. Completed embeddings are cached; re-run the " +
+              "search to continue. If this repeats, check that the endpoint is running and serves " +
+              "the model, or raise CHIASMUS_EMBED_TIMEOUT_MS."
+            )
+          end
+          hits = report.hits
 
           begin
             cache.save
           rescue
           end
+
+          warnings = warnings + report.warnings
 
           result = hits.map do |hit|
             Types::SearchHitJSON.new(
@@ -314,6 +346,7 @@ module Chiasmus
           end
 
           if api_key = ENV["OPENAI_API_KEY"]?
+            notice_embedding_fallback("openai", base_url)
             return EmbeddingResolution.new(
               provider: "openai",
               model_name: ENV["CHIASMUS_EMBED_MODEL"]? || "text-embedding-3-small",
@@ -323,6 +356,7 @@ module Chiasmus
           end
 
           if api_key = ENV["OPENROUTER_API_KEY"]?
+            notice_embedding_fallback("openrouter", base_url)
             return EmbeddingResolution.new(
               provider: "openrouter",
               model_name: ENV["CHIASMUS_EMBED_MODEL"]? || "text-embedding-3-small",
@@ -336,6 +370,7 @@ module Chiasmus
           # CHIASMUS_EMBED_URL still routes the key at an OpenAI-compatible
           # endpoint when one is configured.
           if (api_key = ENV["DEEPSEEK_API_KEY"]?) && base_url
+            notice_embedding_fallback("deepseek", base_url)
             return EmbeddingResolution.new(
               provider: "deepseek",
               model_name: ENV["CHIASMUS_EMBED_MODEL"]? || "text-embedding-3-small",
@@ -413,26 +448,37 @@ module Chiasmus
 
         # Probe Ollama for the requested embedding model. Bounded so a hung or
         # remote endpoint cannot stall tool registration, and uncaught failures
-        # degrade to "not available" rather than raising during handshake.
+        # degrade to "unreachable" rather than raising during handshake.
+        enum OllamaProbe
+          Available
+          Unreachable
+          ModelMissing
+        end
+
         def self.ollama_embedding_available?(base_url : String?, model : String) : Bool
+          ollama_probe(base_url, model).available?
+        end
+
+        def self.ollama_probe(base_url : String?, model : String) : OllamaProbe
           client : HTTP::Client? = nil
           begin
             uri = URI.parse(base_url || Crig::Providers::Ollama::OLLAMA_API_BASE_URL)
             client = HTTP::Client.new(uri)
-            client.connect_timeout = OLLAMA_PROBE_TIMEOUT
-            client.read_timeout = OLLAMA_PROBE_TIMEOUT
+            client.connect_timeout = OLLAMA_PROBE_CONNECT_TIMEOUT
+            client.read_timeout = OLLAMA_PROBE_READ_TIMEOUT
 
             response = client.get("/api/tags", headers: HTTP::Headers{"Accept" => "application/json"})
-            return false unless response.success?
+            return OllamaProbe::Unreachable unless response.success?
 
-            models = JSON.parse(response.body)["models"]?.try(&.as_a?) || return false
-            models.any? do |entry|
+            models = JSON.parse(response.body)["models"]?.try(&.as_a?) || return OllamaProbe::ModelMissing
+            present = models.any? do |entry|
               name = entry["name"]?.try(&.as_s?) || entry["model"]?.try(&.as_s?)
               next false unless name
               name == model || name == "#{model}:latest" || name.starts_with?("#{model}:")
             end
+            present ? OllamaProbe::Available : OllamaProbe::ModelMissing
           rescue
-            false
+            OllamaProbe::Unreachable
           ensure
             client.try(&.close) rescue nil
           end
@@ -445,16 +491,19 @@ module Chiasmus
           end
 
           resolution = resolve_embedding_resolution(config) || return no_provider_message
+          return nil unless resolution.provider == "ollama"
 
-          if resolution.provider == "ollama" && !explicitly_configured_provider?(config)
-            unless ollama_embedding_available?(resolution.base_url, resolution.model_name)
-              return "No embedding provider configured. Ollama at #{resolution.base_url} does not serve " +
-                "an embedding model named '#{resolution.model_name}'. Start Ollama and run " +
-                "`ollama pull #{resolution.model_name}`, or #{no_provider_hint}."
-            end
+          case ollama_probe(resolution.base_url, resolution.model_name)
+          when .available?
+            nil
+          when .model_missing?
+            "Ollama at #{resolution.base_url} is reachable but does not serve an embedding " +
+              "model named '#{resolution.model_name}'. Run `ollama pull #{resolution.model_name}` " +
+              "(or set CHIASMUS_EMBED_MODEL to a model you already have), or #{no_provider_hint}."
+          else
+            "Ollama at #{resolution.base_url} is not reachable. Start it (`ollama serve`), " +
+              "point CHIASMUS_EMBED_URL at a reachable endpoint, or #{no_provider_hint}."
           end
-
-          nil
         end
 
         # Env-only misconfiguration, deterministic and network-free so callers
@@ -504,6 +553,21 @@ module Chiasmus
           !value.nil? && !value.blank?
         end
 
+        # A silent reroute from a local endpoint to a hosted provider made
+        # "every search timed out, provider appeared unreachable" impossible to
+        # diagnose from the outside. Say it once on stderr.
+        private def self.notice_embedding_fallback(provider : String, base_url : String?) : Nil
+          return if @@fallback_noticed
+          @@fallback_noticed = true
+
+          STDERR.puts(
+            "[Chiasmus] chiasmus_search: Ollama embedding endpoint " \
+            "#{base_url || Crig::Providers::Ollama::OLLAMA_API_BASE_URL} is not serving " \
+            "the embedding model; falling back to #{provider}. " \
+            "Set CHIASMUS_EMBED_PROVIDER=ollama to require a local endpoint instead."
+          )
+        end
+
         def self.ollama_embedding_model(base_url : String?, model_name : String? = nil)
           model_name ||= ENV["CHIASMUS_EMBED_MODEL"]? || Crig::Providers::Ollama::NOMIC_EMBED_TEXT
           url = base_url || Crig::Providers::Ollama::OLLAMA_API_BASE_URL
@@ -539,6 +603,12 @@ module Chiasmus
             (no keys, no provider)              → local Ollama if reachable
           CHIASMUS_EMBED_MODEL → override default model
           CHIASMUS_EMBED_URL   → override base URL (e.g. a remote Ollama)
+
+          Embedding requests are batched and bounded: a slow or wedged provider
+          fails with an explicit timeout instead of hanging the call.
+          CHIASMUS_EMBED_TIMEOUT_MS   → per-request budget (default 60000)
+          CHIASMUS_SEARCH_TIMEOUT_MS  → whole-search budget (default 300000)
+          CHIASMUS_SEARCH_BATCH_DOCUMENTS → symbols per request (default 96)
 
           Caches embeddings by content SHA-256 — unchanged code is not re-embedded.
           Directory searches accept an absolute directory and optional relative include globs.

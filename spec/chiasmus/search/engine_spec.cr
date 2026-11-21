@@ -64,7 +64,222 @@ class WrongDimensionEmbeddingModel
   end
 end
 
+# Records how many documents each embedding request carried.
+class RecordingEmbeddingModel
+  include Crig::Embeddings::EmbeddingModel
+
+  getter batch_sizes : Array(Int32)
+
+  def initialize(@dim : Int32 = 3, @max_documents : Int32 = 1_000)
+    @batch_sizes = [] of Int32
+  end
+
+  def ndims : Int32
+    @dim
+  end
+
+  def max_documents : Int32
+    @max_documents
+  end
+
+  def embed_text(text : String) : Crig::Embeddings::Embedding
+    Crig::Embeddings::Embedding.new(document: text, vec: Array(Float64).new(@dim, 1.0))
+  end
+
+  def embed_texts(texts : Enumerable(String)) : Array(Crig::Embeddings::Embedding)
+    batch = texts.to_a
+    @batch_sizes << batch.size
+    batch.map { |text| embed_text(text) }
+  end
+
+  def embed_images(images : Enumerable(Bytes)) : Array(Crig::Embeddings::Embedding)
+    [] of Crig::Embeddings::Embedding
+  end
+end
+
+# Stalls from the Nth embedding request on, standing in for a provider that
+# accepts a connection and then never answers.
+class SlowEmbeddingModel
+  include Crig::Embeddings::EmbeddingModel
+
+  def initialize(@dim : Int32 = 3, @stall_after : Int32 = 0, @stall : Time::Span = 250.milliseconds)
+    @calls = 0
+  end
+
+  def ndims : Int32
+    @dim
+  end
+
+  def max_documents : Int32
+    1_000
+  end
+
+  def embed_text(text : String) : Crig::Embeddings::Embedding
+    Crig::Embeddings::Embedding.new(document: text, vec: Array(Float64).new(@dim, 1.0))
+  end
+
+  def embed_texts(texts : Enumerable(String)) : Array(Crig::Embeddings::Embedding)
+    @calls += 1
+    sleep @stall if @calls > @stall_after
+    texts.map { |text| embed_text(text) }
+  end
+
+  def embed_images(images : Enumerable(Bytes)) : Array(Crig::Embeddings::Embedding)
+    [] of Crig::Embeddings::Embedding
+  end
+end
+
+private def corpus_entry(name : String, text : String) : SearchCorpusEntry
+  SearchCorpusEntry.new(
+    id: name,
+    name: name,
+    file: "#{name}.cr",
+    line: 1,
+    line_end: 1,
+    signature: nil,
+    leading_doc: nil,
+    text: text,
+  )
+end
+
 describe SearchEngine do
+  describe ".run_search batching" do
+    it "chunks embedding requests by the configured document limit" do
+      model = RecordingEmbeddingModel.new
+      corpus = (0...5).map { |i| corpus_entry("s#{i}", "text #{i}") }
+
+      SearchEngine.run_search(
+        "query",
+        corpus,
+        model,
+        1,
+        nil,
+        SearchEngine::EmbeddingLimits.new(batch_documents: 2),
+      )
+
+      # Five corpus entries in batches of two; the query uses embed_text.
+      model.batch_sizes.should eq([2, 2, 1])
+    end
+
+    it "caps a batch at the model's own document limit" do
+      model = RecordingEmbeddingModel.new(max_documents: 1)
+      corpus = (0...3).map { |i| corpus_entry("s#{i}", "text #{i}") }
+
+      SearchEngine.run_search(
+        "query",
+        corpus,
+        model,
+        1,
+        nil,
+        SearchEngine::EmbeddingLimits.new(batch_documents: 16),
+      )
+
+      model.batch_sizes.should eq([1, 1, 1])
+    end
+
+    it "chunks embedding requests by the character budget" do
+      model = RecordingEmbeddingModel.new
+      corpus = (0...5).map { |i| corpus_entry("s#{i}", "x" * 1_000) }
+
+      SearchEngine.run_search(
+        "query",
+        corpus,
+        model,
+        1,
+        nil,
+        SearchEngine::EmbeddingLimits.new(batch_documents: 96, batch_chars: 2_500),
+      )
+
+      model.batch_sizes.should eq([2, 2, 1])
+    end
+
+    it "raises a deadline error instead of hanging on a stalled provider" do
+      model = SlowEmbeddingModel.new
+      corpus = [corpus_entry("s0", "text")]
+
+      error = expect_raises(Chiasmus::Utils::Deadline::Exceeded) do
+        SearchEngine.run_search(
+          "query",
+          corpus,
+          model,
+          1,
+          nil,
+          SearchEngine::EmbeddingLimits.new(
+            request_timeout: 20.milliseconds,
+            total_budget: 5.seconds,
+          ),
+        )
+      end
+
+      error.message.not_nil!.should contain("did not complete within")
+      error.message.not_nil!.should contain("Embedding batch 1 of 1")
+    end
+
+    it "returns partial hits with a warning when a later batch stalls" do
+      dir = File.tempname("chiasmus-ecache-timeout-")
+      Dir.mkdir(dir)
+      begin
+        path = File.join(dir, "cache.json")
+        cache = EmbeddingCache.new(path, 3)
+        model = SlowEmbeddingModel.new(stall_after: 1)
+        corpus = [corpus_entry("a", "alpha"), corpus_entry("b", "beta")]
+
+        report = SearchEngine.run_search_report(
+          "query",
+          corpus,
+          model,
+          5,
+          cache,
+          SearchEngine::EmbeddingLimits.new(batch_documents: 1, request_timeout: 20.milliseconds),
+        )
+
+        # Only the completed symbol is searchable; the stall is reported rather
+        # than failing the whole call.
+        report.hits.map(&.name).should eq(["a"])
+        report.warnings.size.should eq(1)
+        report.warnings.first.should contain("partial results: embedded 1 of 2 symbols")
+        report.warnings.first.should contain("re-run the search to continue")
+
+        # The first batch completed and was cached; only the stalled one is lost.
+        cache.get("alpha").should_not be_nil
+        cache.get("beta").should be_nil
+      ensure
+        Dir.children(dir).each { |child| File.delete(File.join(dir, child)) rescue nil }
+        Dir.delete(dir) rescue nil
+      end
+    end
+
+    it "returns no warnings when every batch completes" do
+      model = RecordingEmbeddingModel.new
+      corpus = [corpus_entry("a", "alpha")]
+
+      report = SearchEngine.run_search_report("query", corpus, model, 1)
+      report.warnings.should be_empty
+      report.hits.size.should eq(1)
+    end
+
+    it "reads limits from the environment" do
+      previous = {"CHIASMUS_EMBED_TIMEOUT_MS" => ENV["CHIASMUS_EMBED_TIMEOUT_MS"]?, "CHIASMUS_SEARCH_TIMEOUT_MS" => ENV["CHIASMUS_SEARCH_TIMEOUT_MS"]?, "CHIASMUS_SEARCH_BATCH_DOCUMENTS" => ENV["CHIASMUS_SEARCH_BATCH_DOCUMENTS"]?}
+      begin
+        ENV["CHIASMUS_EMBED_TIMEOUT_MS"] = "2500"
+        ENV["CHIASMUS_SEARCH_TIMEOUT_MS"] = "9000"
+        ENV["CHIASMUS_SEARCH_BATCH_DOCUMENTS"] = "12"
+        limits = SearchEngine::EmbeddingLimits.from_env
+        limits.request_timeout.should eq(2_500.milliseconds)
+        limits.total_budget.should eq(9_000.milliseconds)
+        limits.batch_documents.should eq(12)
+      ensure
+        previous.each do |key, value|
+          if value
+            ENV[key] = value
+          else
+            ENV.delete(key)
+          end
+        end
+      end
+    end
+  end
+
   describe ".build_search_corpus" do
     it "preserves a callable signature in the embedding text and hit metadata" do
       signature = "def do_work(arg : Int32) : Bool"

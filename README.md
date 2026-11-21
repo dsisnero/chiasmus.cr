@@ -210,12 +210,41 @@ Selection order when `CHIASMUS_EMBED_PROVIDER` is unset:
 3. `OPENROUTER_API_KEY` → OpenRouter
 4. `DEEPSEEK_API_KEY` + `CHIASMUS_EMBED_URL` → that OpenAI-compatible endpoint
 
-Name a provider explicitly to override the order:
+If step 1 misses, the server says so once on stderr before taking an API-key
+fallback, so a rerouted search is visible instead of looking like a dead
+provider.
+
+Name a provider explicitly to override the order. This is the deterministic
+local setup — it skips the probe and never falls back to a hosted provider:
 
 ```bash
 export CHIASMUS_EMBED_PROVIDER=ollama      # ollama | openai | openrouter | deepseek
 export CHIASMUS_EMBED_MODEL=nomic-embed-text
 export CHIASMUS_EMBED_URL=http://localhost:11434   # optional base URL override
+```
+
+Embedding calls are batched and bounded. One request carries at most 96 symbols
+(and 96 KB of text), and each request plus the whole search has a deadline, so a
+provider that accepts a connection and then stalls returns an explicit error
+instead of hanging the tool call. Completed batches are cached, so re-running
+the search resumes where it stopped.
+
+If the whole-search budget runs out mid-corpus, the call still returns ranked
+hits over the symbols embedded so far, plus a warning such as
+`partial results: embedded 288 of 3681 symbols`. Only a provider that cannot
+answer the query at all is reported as an error. The query vector is embedded
+before the corpus for that reason, so a spent corpus budget cannot discard the
+whole call.
+
+The first search over a large, uncached corpus is bound by embedding throughput
+(roughly 14 symbols/s with `nomic-embed-text` on an M-series laptop, so about
+four minutes for 3 700 symbols). Later searches over the same text hit the cache
+and return in seconds.
+
+```bash
+export CHIASMUS_EMBED_TIMEOUT_MS=60000         # per-request budget
+export CHIASMUS_SEARCH_TIMEOUT_MS=300000       # whole-search budget
+export CHIASMUS_SEARCH_BATCH_DOCUMENTS=96      # symbols per request
 ```
 
 `DEEPSEEK_API_KEY` alone is never auto-selected: DeepSeek has no `/embeddings`
@@ -224,7 +253,9 @@ OpenAI-compatible embeddings endpoint (a gateway, or a local Ollama).
 
 `chiasmus_search` is only advertised when the backend is actually usable: an
 explicit provider counts immediately, while the implicit Ollama default is
-probed and hidden from the tool list until Ollama serves the model.
+probed and hidden from the tool list until Ollama serves the model. The probe
+allows a 5 s read budget (1 s to connect) so a busy Ollama loading a large model
+is not mistaken for a missing one.
 
 The TypeScript upstream's `CHIASMUS_LOCAL_EMBED*` / `localEmbeddings` options
 use the Node-only `node-llama-cpp` backend and are not supported by this Crystal
