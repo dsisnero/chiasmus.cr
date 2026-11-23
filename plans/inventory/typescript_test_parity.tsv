@@ -47,6 +47,8 @@ benchmark/tests/p5-validation.test.ts::test::provides a concrete example for the
 src/graph/extract-sexp.ts::test::class	missing	-	baseline
 src/graph/extract-sexp.ts::test::function	missing	-	baseline
 src/graph/extract-sexp.ts::test::variable	missing	-	baseline
+src/solvers/prolog-solver.ts::test::prolog	missing	-	baseline
+src/solvers/z3-solver.ts::test::z3	missing	-	baseline
 tests/anthropic-adapter.test.ts::test::AnthropicAdapter	missing	-	baseline
 tests/anthropic-adapter.test.ts::test::defaults to claude-sonnet-4-6 when no model is configured	missing	-	baseline
 tests/anthropic-adapter.test.ts::test::honors an explicit model override	missing	-	baseline
@@ -96,6 +98,8 @@ tests/correction-loop.test.ts::test::passes through a correct Prolog program wit
 tests/correction-loop.test.ts::test::passes through a correct spec without correction	missing	-	baseline
 tests/correction-loop.test.ts::test::provides error history for debugging	missing	-	baseline
 tests/correction-loop.test.ts::test::stops early when fixer gives up (returns null)	missing	-	baseline
+tests/craft.test.ts::function::prologInput	missing	-	baseline
+tests/craft.test.ts::function::tested	missing	-	baseline
 tests/craft.test.ts::function::validInput	missing	-	baseline
 tests/craft.test.ts::test::craftTemplate	missing	-	baseline
 tests/craft.test.ts::test::duplicate name returns error	missing	-	baseline
@@ -103,11 +107,23 @@ tests/craft.test.ts::test::empty normalizations array returns error	missing	-	ba
 tests/craft.test.ts::test::empty slots array returns error	missing	-	baseline
 tests/craft.test.ts::test::invalid solver returns error	missing	-	baseline
 tests/craft.test.ts::test::missing required field returns specific error	missing	-	baseline
+tests/craft.test.ts::test::non-string example is a validation error, not a thrown bind error	missing	-	baseline
+tests/craft.test.ts::test::non-string example returns error	missing	-	baseline
+tests/craft.test.ts::test::null example and tips are stored as absent, the same as a reopened library serves them	missing	-	baseline
+tests/craft.test.ts::test::says the name is taken on disk when another process sharing the directory stored it	missing	-	baseline
+tests/craft.test.ts::test::says the template already exists when this instance added the name after validation	missing	-	baseline
 tests/craft.test.ts::test::slot in array not in skeleton returns error	missing	-	baseline
 tests/craft.test.ts::test::slot in skeleton not in slots array returns error	missing	-	baseline
-tests/craft.test.ts::test::template with test=true and broken example returns error but still creates	missing	-	baseline
+tests/craft.test.ts::test::string example and string tips pass, and null counts as absent	missing	-	baseline
+tests/craft.test.ts::test::template with test=true and a Prolog example the solver errors on is refused	missing	-	baseline
+tests/craft.test.ts::test::template with test=true and a Prolog query without answers is stored	missing	-	baseline
+tests/craft.test.ts::test::template with test=true and an unsat example is stored	missing	-	baseline
+tests/craft.test.ts::test::template with test=true and broken example is refused with the solver's message and stores nothing	missing	-	baseline
 tests/craft.test.ts::test::template with test=true and valid Prolog example runs solver	missing	-	baseline
 tests/craft.test.ts::test::template with test=true and valid Z3 example runs solver	missing	-	baseline
+tests/craft.test.ts::test::template with test=true is refused when the solver session cannot start	missing	-	baseline
+tests/craft.test.ts::test::tips that is not an array of strings is a validation error and stores nothing	missing	-	baseline
+tests/craft.test.ts::test::tips that is not an array of strings returns error	missing	-	baseline
 tests/craft.test.ts::test::valid template is added to library and searchable	missing	-	baseline
 tests/craft.test.ts::test::valid template passes validation with no errors	missing	-	baseline
 tests/craft.test.ts::test::validateTemplate	missing	-	baseline
@@ -154,6 +170,49 @@ tests/embedding-adapter.test.ts::test::mock returns deterministic vectors of the
 tests/engine-empty-library.test.ts::function::makeEmptyLibrary	missing	-	baseline
 tests/engine-empty-library.test.ts::test::FormalizationEngine	missing	-	baseline
 tests/engine-empty-library.test.ts::test::returns null instead of crashing when library is empty	missing	-	baseline
+tests/entry-fatal-exit.test.ts::const::INLINE_SOLVERS	missing	-	baseline
+tests/entry-fatal-exit.test.ts::const::NATIVE_ABORT	missing	-	baseline
+tests/entry-fatal-exit.test.ts::const::PROLOG_TRAP_QUERY	missing	-	baseline
+tests/entry-fatal-exit.test.ts::const::Z3_OOM	missing	-	baseline
+tests/entry-fatal-exit.test.ts::const::Z3_OOM_WIDTH	missing	-	baseline
+tests/entry-fatal-exit.test.ts::const::Z3_TRAP	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::alive	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::beforeExit	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::busy	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::childrenOf	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::expectEntryToExit	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::expectHttpEntryToExit	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::freePort	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::graphChildrenOf	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::hold	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::killRunning	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::ps	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::request	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::send	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::sleep	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::solverChildrenOf	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::startEntry	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::startHttpEntry	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::stdioCaller	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::stopDuringGraphJob	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::stopEntry	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::until	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::verify	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::verifyResult	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::waitForStderr	missing	-	baseline
+tests/entry-fatal-exit.test.ts::function::waitGone	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::a solver crash costs only the call that caused it	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::chiasmus-http answers a Z3 trap with an error and keeps every session	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::exits 1 on a Prolog trap	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::exits 1 on a Z3 trap	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::the HTTP entry exits 143 on SIGTERM, with clients connecting meanwhile, and leaves no graph process	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::the HTTP entry, solving inline, exits 1 on a Z3 trap and leaves no graph process	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::the stdio entry, solving inline, exits 1 on a Prolog trap and leaves no graph process	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::with solves inline, chiasmus-http exits when a solver module crashes	missing	-	baseline
+tests/entry-fatal-exit.test.ts::test::with solves inline, the CLI entry exits when a solver module crashes	missing	-	baseline
+tests/entry-fatal-exit.test.ts::type::Caller	missing	-	baseline
+tests/entry-fatal-exit.test.ts::type::Entry	missing	-	baseline
+tests/entry-fatal-exit.test.ts::type::HttpEntry	missing	-	baseline
 tests/extractor-class-scope.test.ts::test::attributes calls in class body static fields to the class	missing	-	baseline
 tests/extractor-class-scope.test.ts::test::extractor: class scope stack	missing	-	baseline
 tests/extractor-clj-collections.test.ts::test::extractor: Clojure calls in collection types	missing	-	baseline
@@ -217,6 +276,7 @@ tests/graph/adapter-registry.test.ts::test::is idempotent (only runs once)	missi
 tests/graph/adapter-registry.test.ts::test::normalizes extensions without leading dot	missing	-	baseline
 tests/graph/adapter-registry.test.ts::test::registerAdapter + getAdapter round-trips	missing	-	baseline
 tests/graph/adapter-registry.test.ts::test::searchPaths	missing	-	baseline
+tests/graph/adapter-registry.test.ts::test::tracks adapters registered in code (the graph child process cannot see them)	missing	-	baseline
 tests/graph/analyses-cache.test.ts::test::does not populate cache when cache option omitted	missing	-	baseline
 tests/graph/analyses-cache.test.ts::test::populates the cache when cache=true	missing	-	baseline
 tests/graph/analyses-cache.test.ts::test::runAnalysis cache plumbing	missing	-	baseline
@@ -275,10 +335,51 @@ tests/graph/analyses.test.ts::test::runAnalysis file I/O surface	missing	-	basel
 tests/graph/analyses.test.ts::test::runAnalysisFromGraph	missing	-	baseline
 tests/graph/analyses.test.ts::test::summary returns correct counts	missing	-	baseline
 tests/graph/analyses.test.ts::test::unqualified target resolves to namespace-qualified node (Clojure compat)	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::function::exactTop3	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::function::graphFromEdges	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::function::plantedBridge	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::function::randomGraph	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::function::rnd	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::annotates bridge/2 facts as approximate when sampled	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::bounds runtime on a large graph and marks the result approximate	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::detectBridges: exact regime (small graphs)	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::detectBridges: sampled regime (large graphs)	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::does not mark small-graph results as approximate	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::is byte-identical to exact Brandes betweenness below the size threshold	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::is deterministic: the same graph yields byte-identical output	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::picks the same pivots regardless of edge insertion order	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::rounds a fractional pivot count down and ignores NaN	missing	-	baseline
+tests/graph/bridges-sampling.test.ts::test::tracks exact betweenness on a planted-bridge graph	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::const::BUDGET	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::const::HOOK	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::ageLock	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::alive	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::cacheOther	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::expectCleanRerun	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::expectNoTornCacheFile	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::factSet	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::filesUnder	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::hookedPool	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::isJson	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::killMidWrite	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::text	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::function::until	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::caching a different file after a killed cache write	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::killing the graph child mid cache write	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::reclaims a half-written per-file entry	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::reclaims a half-written snapshot, written under the lock	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::reclaims per-file entries renamed into place before the killed manifest write listed them	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::while writing a snapshot	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::while writing per-file entries, holding the lock	missing	-	baseline
+tests/graph/cache-kill-mid-write.test.ts::test::while writing the manifest, holding the lock	missing	-	baseline
+tests/graph/cache.test.ts::function::big	missing	-	baseline
 tests/graph/cache.test.ts::function::bigFragment	missing	-	baseline
+tests/graph/cache.test.ts::function::entries	missing	-	baseline
 tests/graph/cache.test.ts::function::fragment	missing	-	baseline
 tests/graph/cache.test.ts::function::opts	missing	-	baseline
+tests/graph/cache.test.ts::function::small	missing	-	baseline
 tests/graph/cache.test.ts::test::cache: LRU eviction	missing	-	baseline
+tests/graph/cache.test.ts::test::cache: a write that died	missing	-	baseline
 tests/graph/cache.test.ts::test::cache: checkFileCache + saveFileCache	missing	-	baseline
 tests/graph/cache.test.ts::test::cache: concurrent access safety	missing	-	baseline
 tests/graph/cache.test.ts::test::cache: fileHash	missing	-	baseline
@@ -286,10 +387,13 @@ tests/graph/cache.test.ts::test::cache: resolveCachePaths	missing	-	baseline
 tests/graph/cache.test.ts::test::changes when content changes	missing	-	baseline
 tests/graph/cache.test.ts::test::changes when path changes	missing	-	baseline
 tests/graph/cache.test.ts::test::clearRepoCache wipes repo dir but not sibling repos	missing	-	baseline
+tests/graph/cache.test.ts::test::deletes a file's old entry when its content changes, so edits don't grow the cache past what the manifest counts	missing	-	baseline
 tests/graph/cache.test.ts::test::does not evict the manifest file	missing	-	baseline
 tests/graph/cache.test.ts::test::evicts least-recently-used file entry when over budget	missing	-	baseline
 tests/graph/cache.test.ts::test::hits after save on identical content+path	missing	-	baseline
 tests/graph/cache.test.ts::test::is deterministic for the same content and path	missing	-	baseline
+tests/graph/cache.test.ts::test::is reclaimed by the next save of any file, and only then is the cache directory listed	missing	-	baseline
+tests/graph/cache.test.ts::test::keeps every listed entry when a reclaim can't read the manifest, and leaves the rest of the reclaim to the next writer	missing	-	baseline
 tests/graph/cache.test.ts::test::keeps total repo size under maxBytesPerRepo after evictLRU	missing	-	baseline
 tests/graph/cache.test.ts::test::leaves no .tmp files after save	missing	-	baseline
 tests/graph/cache.test.ts::test::manifest carries current schema version	missing	-	baseline
@@ -300,6 +404,7 @@ tests/graph/cache.test.ts::test::parallel saves produce a consistent manifest	mi
 tests/graph/cache.test.ts::test::resists boundary collision between content and path	missing	-	baseline
 tests/graph/cache.test.ts::test::returns all misses on cold cache	missing	-	baseline
 tests/graph/cache.test.ts::test::returns distinct directories per repo key	missing	-	baseline
+tests/graph/cache.test.ts::test::saves a file listed twice in one call once, the last content winning	missing	-	baseline
 tests/graph/call-qn-fallback.test.ts::test::R4: inheritance + fallback resolution	missing	-	baseline
 tests/graph/call-qn-fallback.test.ts::test::child fields shadow parent fields	missing	-	baseline
 tests/graph/call-qn-fallback.test.ts::test::does not emit QN when final type does not define the method	missing	-	baseline
@@ -335,6 +440,120 @@ tests/graph/calls-qn.test.ts::test::emits calls_qn/3 when calleeQN is present	mi
 tests/graph/calls-qn.test.ts::test::emits imports_resolved/3 when resolved is present	missing	-	baseline
 tests/graph/calls-qn.test.ts::test::mixed: only rows with calleeQN produce calls_qn facts	missing	-	baseline
 tests/graph/calls-qn.test.ts::test::the QN atom is Prolog-escaped correctly	missing	-	baseline
+tests/graph/child-adapters-mcp.test.ts::function::call	missing	-	baseline
+tests/graph/child-adapters-mcp.test.ts::method::extract	missing	-	baseline
+tests/graph/child-adapters-mcp.test.ts::test::chiasmus_graph extracts files handled by a registered adapter	missing	-	baseline
+tests/graph/child-adapters-mcp.test.ts::test::chiasmus_map lists files handled by a registered adapter	missing	-	baseline
+tests/graph/child-adapters-mcp.test.ts::test::graph tools with adapters registered in code (MCP)	missing	-	baseline
+tests/graph/child-equivalence.test.ts::const::CORPUS	missing	-	baseline
+tests/graph/child-equivalence.test.ts::const::SRC	missing	-	baseline
+tests/graph/child-equivalence.test.ts::function::child	missing	-	baseline
+tests/graph/child-equivalence.test.ts::function::expectSame	missing	-	baseline
+tests/graph/child-equivalence.test.ts::function::inline	missing	-	baseline
+tests/graph/child-equivalence.test.ts::function::text	missing	-	baseline
+tests/graph/child-equivalence.test.ts::function::tsFilesUnder	missing	-	baseline
+tests/graph/child-equivalence.test.ts::test::every chiasmus_graph analysis over a multi-language corpus	missing	-	baseline
+tests/graph/child-equivalence.test.ts::test::every chiasmus_map mode over a multi-language corpus	missing	-	baseline
+tests/graph/child-equivalence.test.ts::test::graph tools: child process output is byte-identical to inline (CHIASMUS_GRAPH_WORKER=off)	missing	-	baseline
+tests/graph/child-equivalence.test.ts::test::shares the per-file cache and snapshots across modes	missing	-	baseline
+tests/graph/child-equivalence.test.ts::test::this repository's src/: the full graph (facts), entry points and maps	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::const::ABORT	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::const::DRIVER	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::const::REPO_ROOT	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::const::SERVER	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::alive	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::busy	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::childrenOf	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::graphOnlyEnv	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::request	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::sleep	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::start	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::until	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::function::waitGone	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::interface::Exit	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::interface::Proc	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::SIGTERM to the MCP server exits it cleanly and leaves no graph process behind	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::a busy child whose IPC channel closed is killed at once, failing only its job	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::an idle graph process exits when its parent is SIGKILLed	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::cancelling the job keeps the process alive and serving graph calls	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::closing the pool exits the process cleanly	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::process.exit() mid-walk kills the graph process without waiting for its watchdog	missing	-	baseline
+tests/graph/child-kill-mid-walk.test.ts::test::the graph process exits when its parent is SIGKILLed mid-job	missing	-	baseline
+tests/graph/child-offload.test.ts::const::FILES	missing	-	baseline
+tests/graph/child-offload.test.ts::const::FNS	missing	-	baseline
+tests/graph/child-offload.test.ts::function::call	missing	-	baseline
+tests/graph/child-offload.test.ts::function::rnd	missing	-	baseline
+tests/graph/child-offload.test.ts::test::applies the MAX_FILE_SIZE guard and reports unreadable files	missing	-	baseline
+tests/graph/child-offload.test.ts::test::graph tools run outside the server process	missing	-	baseline
+tests/graph/child-offload.test.ts::test::hands the request's abort signal to the pool, which drops the cancelled job	missing	-	baseline
+tests/graph/child-offload.test.ts::test::keeps the event loop responsive while a heavy chiasmus_map runs	missing	-	baseline
+tests/graph/child-offload.test.ts::test::returns byte-identical chiasmus_graph results to in-process analysis	missing	-	baseline
+tests/graph/child-offload.test.ts::test::returns handler errors as tool results	missing	-	baseline
+tests/graph/child-offload.test.ts::test::serves concurrent graph calls	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::const::FAKE_CHILD	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::function::makePool	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::function::outOfFdsChild	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::function::run	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::method::ref	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::method::unref	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::test::GraphChildPool when fork() can't start the process	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::test::GraphChildPool when fork() is out of file descriptors	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::test::close() returns at once when the last fork failed	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::test::does not throw from the result listener when replacing a recycled child fails	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::test::resolves the job with an error result and keeps serving	missing	-	baseline
+tests/graph/child-pool-fork-failure.test.ts::test::resolves the job with an error result, keeps serving and leaves no process 'exit' listener behind	missing	-	baseline
+tests/graph/child-pool.test.ts::const::FAKE_CHILD	missing	-	baseline
+tests/graph/child-pool.test.ts::function::alive	missing	-	baseline
+tests/graph/child-pool.test.ts::function::currentChild	missing	-	baseline
+tests/graph/child-pool.test.ts::function::makePool	missing	-	baseline
+tests/graph/child-pool.test.ts::function::parse	missing	-	baseline
+tests/graph/child-pool.test.ts::function::run	missing	-	baseline
+tests/graph/child-pool.test.ts::function::sleep	missing	-	baseline
+tests/graph/child-pool.test.ts::test::GraphChildPool	missing	-	baseline
+tests/graph/child-pool.test.ts::test::bounds the queue and rejects excess jobs immediately	missing	-	baseline
+tests/graph/child-pool.test.ts::test::caps a job timeout too large for setTimeout instead of letting it fire at once	missing	-	baseline
+tests/graph/child-pool.test.ts::test::childEntryFor	missing	-	baseline
+tests/graph/child-pool.test.ts::test::does not register tsx twice under the tsx CLI	missing	-	baseline
+tests/graph/child-pool.test.ts::test::drops a queued job whose request was cancelled, without running it	missing	-	baseline
+tests/graph/child-pool.test.ts::test::entryAvailable	missing	-	baseline
+tests/graph/child-pool.test.ts::test::fails a job it cannot hand to the child as an error result, from run() and from a child listener	missing	-	baseline
+tests/graph/child-pool.test.ts::test::fails each job that crashes its child once, without retrying it, and serves the next job on a fresh child	missing	-	baseline
+tests/graph/child-pool.test.ts::test::fails pending and future jobs on close	missing	-	baseline
+tests/graph/child-pool.test.ts::test::fails the job of a busy child whose IPC channel closed at once, kills the child and replaces it once	missing	-	baseline
+tests/graph/child-pool.test.ts::test::forks no child while a transport close aborts the running job and the jobs queued behind it	missing	-	baseline
+tests/graph/child-pool.test.ts::test::forks the .ts entry through tsx when loaded from source	missing	-	baseline
+tests/graph/child-pool.test.ts::test::forks the compiled sibling graph-child.js from dist with the parent's loader flags	missing	-	baseline
+tests/graph/child-pool.test.ts::test::forwards only loader flags (-e, --inspect, --watch or a heap limit must not reach the child)	missing	-	baseline
+tests/graph/child-pool.test.ts::test::forwards the job's tool and adapter-discovery flag	missing	-	baseline
+tests/graph/child-pool.test.ts::test::has the child discover adapters once this process has run discovery, whatever the job's flag	missing	-	baseline
+tests/graph/child-pool.test.ts::test::is true only when the child entry exists on disk	missing	-	baseline
+tests/graph/child-pool.test.ts::test::keeps the defaults for unset, zero, negative, non-numeric or non-integer values	missing	-	baseline
+tests/graph/child-pool.test.ts::test::kills a busy child on close, even one that ignores SIGTERM, and waits for its exit	missing	-	baseline
+tests/graph/child-pool.test.ts::test::kills a job that exceeds the timeout and replaces the child	missing	-	baseline
+tests/graph/child-pool.test.ts::test::kills the child of a running job whose request was cancelled, at once	missing	-	baseline
+tests/graph/child-pool.test.ts::test::never reuses a child that reported a fatal WASM error	missing	-	baseline
+tests/graph/child-pool.test.ts::test::on close, kills a busy child whose IPC channel just closed, logging no crash	missing	-	baseline
+tests/graph/child-pool.test.ts::test::points at a child entry that exists (tsc emits it beside child-pool.js)	missing	-	baseline
+tests/graph/child-pool.test.ts::test::poolOptionsFromEnv	missing	-	baseline
+tests/graph/child-pool.test.ts::test::reads the child heap limit and the job timeout	missing	-	baseline
+tests/graph/child-pool.test.ts::test::recovers from the child exiting mid-job	missing	-	baseline
+tests/graph/child-pool.test.ts::test::recycles the child after maxJobsPerChild jobs	missing	-	baseline
+tests/graph/child-pool.test.ts::test::recycles the child when the RSS it reports after a job is over the cap	missing	-	baseline
+tests/graph/child-pool.test.ts::test::refuses a job whose request was already cancelled	missing	-	baseline
+tests/graph/child-pool.test.ts::test::refuses later graph jobs instead of starting a new child	missing	-	baseline
+tests/graph/child-pool.test.ts::test::releases an idle child after idleTimeoutMs	missing	-	baseline
+tests/graph/child-pool.test.ts::test::reports a child that cannot start as an error result	missing	-	baseline
+tests/graph/child-pool.test.ts::test::resolves with an error result when fork() throws, and keeps serving	missing	-	baseline
+tests/graph/child-pool.test.ts::test::returns an error result and starts a fresh child after an uncaught crash	missing	-	baseline
+tests/graph/child-pool.test.ts::test::reuses one persistent child across jobs	missing	-	baseline
+tests/graph/child-pool.test.ts::test::runGraphTool	missing	-	baseline
+tests/graph/child-pool.test.ts::test::runs inline when CHIASMUS_GRAPH_WORKER=off	missing	-	baseline
+tests/graph/child-pool.test.ts::test::runs inline when the child entry is missing, as in a bundled build	missing	-	baseline
+tests/graph/child-pool.test.ts::test::runs jobs one at a time, in order	missing	-	baseline
+tests/graph/child-pool.test.ts::test::sends each job the parent's current environment and working directory	missing	-	baseline
+tests/graph/child-pool.test.ts::test::shutdownGraphChild	missing	-	baseline
+tests/graph/child-pool.test.ts::test::takes an idle child whose IPC channel closed out of service before its exit, so the next job gets a fresh one	missing	-	baseline
+tests/graph/child-pool.test.ts::test::turns a V8 heap overrun in the child into an error result and a fresh child	missing	-	baseline
 tests/graph/clojure.test.ts::test::Clojure graph produces valid Prolog facts	missing	-	baseline
 tests/graph/clojure.test.ts::test::Clojure support	missing	-	baseline
 tests/graph/clojure.test.ts::test::HOF fn-slot precision	missing	-	baseline
@@ -487,6 +706,10 @@ tests/graph/extractor-cache.test.ts::test::partial cache hit: mixed extraction f
 tests/graph/extractor-cache.test.ts::test::re-extracts when content changes	missing	-	baseline
 tests/graph/extractor-cache.test.ts::test::returns identical results with cache=true on repeat call	missing	-	baseline
 tests/graph/extractor-cache.test.ts::test::uses cached fragment instead of re-parsing	missing	-	baseline
+tests/graph/extractor-large-file.test.ts::const::OVER_SPREAD_LIMIT	missing	-	baseline
+tests/graph/extractor-large-file.test.ts::test::extractGraph on inputs past the argument-spread limit	missing	-	baseline
+tests/graph/extractor-large-file.test.ts::test::finds the common root of a batch with more files than a spread can pass	missing	-	baseline
+tests/graph/extractor-large-file.test.ts::test::merges a single file with more calls than a spread can pass	missing	-	baseline
 tests/graph/extractor-tree-cleanup.test.ts::test::calls tree.delete() on the returned tree to free WASM/native memory	missing	-	baseline
 tests/graph/extractor-tree-cleanup.test.ts::test::does not crash when tree lacks a delete method (native trees)	missing	-	baseline
 tests/graph/extractor-tree-cleanup.test.ts::test::extractGraph tree cleanup	missing	-	baseline
@@ -537,6 +760,11 @@ tests/graph/file-nodes.test.ts::test::extractGraph emits one FileNode per input 
 tests/graph/file-nodes.test.ts::test::file nodes	missing	-	baseline
 tests/graph/file-nodes.test.ts::test::graphToProlog emits file/2 facts	missing	-	baseline
 tests/graph/file-nodes.test.ts::test::skips files in unsupported languages	missing	-	baseline
+tests/graph/graph-child.test.ts::function::job	missing	-	baseline
+tests/graph/graph-child.test.ts::function::start	missing	-	baseline
+tests/graph/graph-child.test.ts::test::graph-child protocol	missing	-	baseline
+tests/graph/graph-child.test.ts::test::replies with the result, no fatal flag and its own RSS	missing	-	baseline
+tests/graph/graph-child.test.ts::test::runs each job in the working directory and environment the parent sent	missing	-	baseline
 tests/graph/hubs.test.ts::function::g	missing	-	baseline
 tests/graph/hubs.test.ts::test::default topN is 10	missing	-	baseline
 tests/graph/hubs.test.ts::test::detectBridges	missing	-	baseline
@@ -628,6 +856,14 @@ tests/graph/mcp-integration.test.ts::test::returns dead code analysis	missing	-	
 tests/graph/mcp-integration.test.ts::test::returns error for missing parameters	missing	-	baseline
 tests/graph/mcp-integration.test.ts::test::returns facts as raw Prolog	missing	-	baseline
 tests/graph/mcp-integration.test.ts::test::returns summary with correct counts	missing	-	baseline
+tests/graph/mermaid.test.ts::const::LEGACY_FLOWCHART_EDGE	missing	-	baseline
+tests/graph/mermaid.test.ts::const::LEGACY_LABEL	missing	-	baseline
+tests/graph/mermaid.test.ts::const::LEGACY_STATE	missing	-	baseline
+tests/graph/mermaid.test.ts::const::SPACES	missing	-	baseline
+tests/graph/mermaid.test.ts::function::group	missing	-	baseline
+tests/graph/mermaid.test.ts::function::next	missing	-	baseline
+tests/graph/mermaid.test.ts::function::same	missing	-	baseline
+tests/graph/mermaid.test.ts::function::sameLabel	missing	-	baseline
 tests/graph/mermaid.test.ts::test::flowchart	missing	-	baseline
 tests/graph/mermaid.test.ts::test::flowchart output is valid Prolog	missing	-	baseline
 tests/graph/mermaid.test.ts::test::handles [*] start/end markers	missing	-	baseline
@@ -637,17 +873,29 @@ tests/graph/mermaid.test.ts::test::handles transitions without events	missing	-	
 tests/graph/mermaid.test.ts::test::ignores comments and empty lines	missing	-	baseline
 tests/graph/mermaid.test.ts::test::includes can_reach rules	missing	-	baseline
 tests/graph/mermaid.test.ts::test::includes reachability rules	missing	-	baseline
+tests/graph/mermaid.test.ts::test::input size	missing	-	baseline
+tests/graph/mermaid.test.ts::test::links every node of an & group	missing	-	baseline
+tests/graph/mermaid.test.ts::test::matches flowchart edges exactly as the old pattern did	missing	-	baseline
+tests/graph/mermaid.test.ts::test::matches state transitions exactly as the old pattern did	missing	-	baseline
+tests/graph/mermaid.test.ts::test::mixes chains, edge text and & groups on one line	missing	-	baseline
 tests/graph/mermaid.test.ts::test::normalizes IDs to lowercase	missing	-	baseline
 tests/graph/mermaid.test.ts::test::parseMermaid	missing	-	baseline
+tests/graph/mermaid.test.ts::test::parses chained edges A --> B --> C	missing	-	baseline
 tests/graph/mermaid.test.ts::test::parses labeled edges	missing	-	baseline
 tests/graph/mermaid.test.ts::test::parses multiple edges	missing	-	baseline
 tests/graph/mermaid.test.ts::test::parses nodes with labels	missing	-	baseline
 tests/graph/mermaid.test.ts::test::parses simple edge A --> B	missing	-	baseline
 tests/graph/mermaid.test.ts::test::parses state transitions	missing	-	baseline
+tests/graph/mermaid.test.ts::test::parses text between the dashes as the edge label	missing	-	baseline
 tests/graph/mermaid.test.ts::test::reachability works on flowchart	missing	-	baseline
+tests/graph/mermaid.test.ts::test::refuses an & link that would expand past the edge limit	missing	-	baseline
+tests/graph/mermaid.test.ts::test::s matches as whitespace	missing	-	baseline
 tests/graph/mermaid.test.ts::test::solver integration	missing	-	baseline
 tests/graph/mermaid.test.ts::test::state diagram output is valid Prolog	missing	-	baseline
 tests/graph/mermaid.test.ts::test::stateDiagram	missing	-	baseline
+tests/graph/mermaid.test.ts::test::still skips lines that aren't edges	missing	-	baseline
+tests/graph/mermaid.test.ts::test::takes node labels' text exactly as the old pattern did	missing	-	baseline
+tests/graph/mermaid.test.ts::test::treats exactly the characters	missing	-	baseline
 tests/graph/parser-resource.test.ts::test::handles parsing different languages sequentially	missing	-	baseline
 tests/graph/parser-resource.test.ts::test::parser resource reuse	missing	-	baseline
 tests/graph/parser-resource.test.ts::test::reuses async parser across multiple parseSourceAsync calls	missing	-	baseline
@@ -679,6 +927,15 @@ tests/graph/pr-21-fixes.test.ts::test::preserves the baseline when the request e
 tests/graph/pr-21-fixes.test.ts::test::stays bounded across many distinct repo keys	missing	-	baseline
 tests/graph/pr-21-fixes.test.ts::test::summary mentions imports/exports/hyperedges when changed	missing	-	baseline
 tests/graph/pr-21-fixes.test.ts::test::treats changed hyperedge members as removed + added	missing	-	baseline
+tests/graph/prototype-names.test.ts::const::PROTO_NAMES	missing	-	baseline
+tests/graph/prototype-names.test.ts::function::g	missing	-	baseline
+tests/graph/prototype-names.test.ts::function::members	missing	-	baseline
+tests/graph/prototype-names.test.ts::test::bridges score a node with such a name	missing	-	baseline
+tests/graph/prototype-names.test.ts::test::communities keep isolated nodes with such names	missing	-	baseline
+tests/graph/prototype-names.test.ts::test::communities place every such node exactly once	missing	-	baseline
+tests/graph/prototype-names.test.ts::test::handle a two-line file that calls toString	missing	-	baseline
+tests/graph/prototype-names.test.ts::test::insight analyses on nodes named after Object.prototype members	missing	-	baseline
+tests/graph/prototype-names.test.ts::test::surprises score edges to such nodes	missing	-	baseline
 tests/graph/rust.test.ts::test::Rust support	missing	-	baseline
 tests/graph/rust.test.ts::test::attaches impl methods to their type via contains	missing	-	baseline
 tests/graph/rust.test.ts::test::binds renamed imports to their alias	missing	-	baseline
@@ -746,6 +1003,9 @@ tests/graph/scheme.test.ts::test::treats (define name (lambda ...)) as a functio
 tests/graph/scheme.test.ts::test::treats (define name value) as a variable	missing	-	baseline
 tests/graph/scheme.test.ts::test::unwraps only/except/prefix/rename import wrappers	missing	-	baseline
 tests/graph/scheme.test.ts::test::uses bare (unqualified) names	missing	-	baseline
+tests/graph/snapshot-cross-tree-mcp.test.ts::function::call	missing	-	baseline
+tests/graph/snapshot-cross-tree-mcp.test.ts::test::diffs a git worktree against a baseline saved from a plain directory	missing	-	baseline
+tests/graph/snapshot-cross-tree-mcp.test.ts::test::graph snapshot saved from another tree (MCP)	missing	-	baseline
 tests/graph/snapshot.test.ts::function::mkGraph	missing	-	baseline
 tests/graph/snapshot.test.ts::test::deleteSnapshot removes a named snapshot	missing	-	baseline
 tests/graph/snapshot.test.ts::test::listSnapshots returns all saved snapshot names	missing	-	baseline
@@ -828,20 +1088,26 @@ tests/graph/type-env.test.ts::test::stripNullable	missing	-	baseline
 tests/graph/type-env.test.ts::test::strips trailing ? marker	missing	-	baseline
 tests/graph/type-env.test.ts::test::unwraps identity-like wrappers (Readonly<T>, Partial<T>)	missing	-	baseline
 tests/graph/type-env.test.ts::test::walks this.a.b.c through class field registry	missing	-	baseline
-tests/learner-addlearned-return.test.ts::test::SkillLearner addLearned return check	missing	-	baseline
-tests/learner-addlearned-return.test.ts::test::returns null when addLearned rejects a duplicate name	missing	-	baseline
-tests/learning.test.ts::const::PROMOTION_THRESHOLD	missing	-	baseline
-tests/learning.test.ts::test::SkillLearner	missing	-	baseline
-tests/learning.test.ts::test::deduplication	missing	-	baseline
-tests/learning.test.ts::test::does not promote templates with low success rate	missing	-	baseline
-tests/learning.test.ts::test::extracts a Prolog template from a verified solution	missing	-	baseline
-tests/learning.test.ts::test::extracts a Z3 template from a verified solution	missing	-	baseline
-tests/learning.test.ts::test::promotes a template after sufficient successful reuses	missing	-	baseline
-tests/learning.test.ts::test::promotion and quality tracking	missing	-	baseline
-tests/learning.test.ts::test::rejects near-duplicate templates	missing	-	baseline
-tests/learning.test.ts::test::rejects templates with missing required fields	missing	-	baseline
-tests/learning.test.ts::test::returns null when LLM produces invalid JSON	missing	-	baseline
-tests/learning.test.ts::test::template extraction	missing	-	baseline
+tests/graph/wasm-failure.test.ts::function::throwingAdapter	missing	-	baseline
+tests/graph/wasm-failure.test.ts::method::extract	missing	-	baseline
+tests/graph/wasm-failure.test.ts::test::does not record ordinary extraction errors	missing	-	baseline
+tests/graph/wasm-failure.test.ts::test::extractGraph records a fatal WASM failure	missing	-	baseline
+tests/graph/wasm-failure.test.ts::test::flags WASM traps and Emscripten aborts	missing	-	baseline
+tests/graph/wasm-failure.test.ts::test::ignores ordinary errors	missing	-	baseline
+tests/graph/wasm-failure.test.ts::test::isFatalWasmError	missing	-	baseline
+tests/graph/wasm-failure.test.ts::test::records a WASM trap raised while extracting a file and still rethrows it	missing	-	baseline
+tests/graph/wasm-init-retry.test.ts::test::retries Language.load() after a failed grammar load	missing	-	baseline
+tests/graph/wasm-init-retry.test.ts::test::retries Parser.init() after a failed init	missing	-	baseline
+tests/graph/wasm-init-retry.test.ts::test::web-tree-sitter init failures	missing	-	baseline
+tests/graph/wasm-init-single-flight.test.ts::test::instantiates the runtime once and each grammar file once for concurrent parses	missing	-	baseline
+tests/graph/wasm-init-single-flight.test.ts::test::web-tree-sitter initialisation on a cold thread	missing	-	baseline
+tests/graph/wasm-tree-lifetime.test.ts::test::WASM tree lifetime during extractGraph	missing	-	baseline
+tests/graph/wasm-tree-lifetime.test.ts::test::walks and frees each tree before parsing the next file	missing	-	baseline
+tests/learn-retired.test.ts::function::connect	missing	-	baseline
+tests/learn-retired.test.ts::function::templateLLM	missing	-	baseline
+tests/learn-retired.test.ts::test::answers a call by name with a notice naming chiasmus_craft and stores nothing	missing	-	baseline
+tests/learn-retired.test.ts::test::chiasmus_learn is retired	missing	-	baseline
+tests/learn-retired.test.ts::test::is not listed even when an LLM is configured	missing	-	baseline
 tests/local-embeddings.test.ts::function::baseEnv	missing	-	baseline
 tests/local-embeddings.test.ts::function::fakeSession	missing	-	baseline
 tests/local-embeddings.test.ts::function::resolveLoad	missing	-	baseline
@@ -868,6 +1134,68 @@ tests/local-embeddings.test.ts::test::parses batchSize from env	missing	-	baseli
 tests/local-embeddings.test.ts::test::reports a configured dimension eagerly, before any embed	missing	-	baseline
 tests/local-embeddings.test.ts::test::resolveLocalEmbeddingConfig	missing	-	baseline
 tests/local-embeddings.test.ts::test::returns [] for empty input without loading the model	missing	-	baseline
+tests/mcp-http-server-embedding.test.ts::test::MCP HTTP shared embedding adapter	missing	-	baseline
+tests/mcp-http-server-embedding.test.ts::test::gives every session one adapter, which refuses work once close() begins, and disposes the model	missing	-	baseline
+tests/mcp-http-server.test.ts::function::answer	missing	-	baseline
+tests/mcp-http-server.test.ts::function::cancelOf	missing	-	baseline
+tests/mcp-http-server.test.ts::function::chunked	missing	-	baseline
+tests/mcp-http-server.test.ts::function::connectClient	missing	-	baseline
+tests/mcp-http-server.test.ts::function::expectClosedOnce	missing	-	baseline
+tests/mcp-http-server.test.ts::function::fakeGraphJobs	missing	-	baseline
+tests/mcp-http-server.test.ts::function::get	missing	-	baseline
+tests/mcp-http-server.test.ts::function::graphCall	missing	-	baseline
+tests/mcp-http-server.test.ts::function::postInitialize	missing	-	baseline
+tests/mcp-http-server.test.ts::function::postOnSession	missing	-	baseline
+tests/mcp-http-server.test.ts::function::rawRequest	missing	-	baseline
+tests/mcp-http-server.test.ts::function::readUntil	missing	-	baseline
+tests/mcp-http-server.test.ts::function::send	missing	-	baseline
+tests/mcp-http-server.test.ts::function::start	missing	-	baseline
+tests/mcp-http-server.test.ts::function::statusOf	missing	-	baseline
+tests/mcp-http-server.test.ts::function::textOf	missing	-	baseline
+tests/mcp-http-server.test.ts::function::withShutdown	missing	-	baseline
+tests/mcp-http-server.test.ts::test::Chiasmus Streamable HTTP MCP server	missing	-	baseline
+tests/mcp-http-server.test.ts::test::MCP HTTP Host and Origin checks	missing	-	baseline
+tests/mcp-http-server.test.ts::test::MCP HTTP request handling	missing	-	baseline
+tests/mcp-http-server.test.ts::test::MCP HTTP server shutdown	missing	-	baseline
+tests/mcp-http-server.test.ts::test::MCP HTTP sessions	missing	-	baseline
+tests/mcp-http-server.test.ts::test::allows the bound host's name unless it is a wildcard address	missing	-	baseline
+tests/mcp-http-server.test.ts::test::answers 400 to a request target it can't parse or that names an absolute URL, and keeps serving	missing	-	baseline
+tests/mcp-http-server.test.ts::test::answers 404 to a request for a session it doesn't have	missing	-	baseline
+tests/mcp-http-server.test.ts::test::answers 413 to a body over maxBodyBytes, declared or streamed, and keeps serving	missing	-	baseline
+tests/mcp-http-server.test.ts::test::chiasmus-http options	missing	-	baseline
+tests/mcp-http-server.test.ts::test::close() closes the sessions, the shared library and the listener, and can run twice	missing	-	baseline
+tests/mcp-http-server.test.ts::test::closes the session's server when connecting the transport fails	missing	-	baseline
+tests/mcp-http-server.test.ts::test::closes the session's server when the first request throws	missing	-	baseline
+tests/mcp-http-server.test.ts::test::closes the session's server when the transport rejects the initialize request	missing	-	baseline
+tests/mcp-http-server.test.ts::test::does not register a session whose initialize finishes after close() began, and waits for its request	missing	-	baseline
+tests/mcp-http-server.test.ts::test::doesn't expire a session while a request body is still arriving	missing	-	baseline
+tests/mcp-http-server.test.ts::test::doesn't expire a session while one of its tool calls runs, and expires it once idle	missing	-	baseline
+tests/mcp-http-server.test.ts::test::exits with the signal's code when the shutdown is still draining at its deadline	missing	-	baseline
+tests/mcp-http-server.test.ts::test::frees a session-less POST's slot when it turns out not to be an initialize	missing	-	baseline
+tests/mcp-http-server.test.ts::test::keeps a session busy when the SDK rejects a malformed cancellation	missing	-	baseline
+tests/mcp-http-server.test.ts::test::keeps a session whose DELETE the transport rejects	missing	-	baseline
+tests/mcp-http-server.test.ts::test::keeps running and answers a request whose cancellation the transport rejects	missing	-	baseline
+tests/mcp-http-server.test.ts::test::kills the graph child process before exiting on SIGTERM	missing	-	baseline
+tests/mcp-http-server.test.ts::test::kills the solver child processes before exiting on SIGTERM	missing	-	baseline
+tests/mcp-http-server.test.ts::test::lets a session expire once its tool call is cancelled	missing	-	baseline
+tests/mcp-http-server.test.ts::test::lets a session expire when one POST carries a request and its cancellation	missing	-	baseline
+tests/mcp-http-server.test.ts::test::names the methods it supports in a 405	missing	-	baseline
+tests/mcp-http-server.test.ts::test::parses CLI and env options	missing	-	baseline
+tests/mcp-http-server.test.ts::test::reads allowed hosts from the environment, and leaves them unset by default	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses a Host that only names a loopback address after credentials	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses a client that connects while it shuts down, and still exits	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses a request from a page on another site, or with an Origin that isn't one, before it starts a session	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses a request with two Host headers	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses a session-less POST while maxSessions sessions are open, before reading its body	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses an initialize sent under another site's hostname, before it starts a session	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses an initialize while maxSessions sessions are open	missing	-	baseline
+tests/mcp-http-server.test.ts::test::refuses numbers with trailing text, and values a timer or a port can't hold	missing	-	baseline
+tests/mcp-http-server.test.ts::test::serves MCP tools over Streamable HTTP	missing	-	baseline
+tests/mcp-http-server.test.ts::test::serves a hostname given in allowedHosts as well as the loopback ones	missing	-	baseline
+tests/mcp-http-server.test.ts::test::serves the loopback hostnames, and a page served from one	missing	-	baseline
+tests/mcp-http-server.test.ts::test::shares one skill library between sessions and closes it with the daemon	missing	-	baseline
+tests/mcp-http-server.test.ts::test::still answers a request whose POST it shares with a cancelled one	missing	-	baseline
+tests/mcp-http-server.test.ts::type::Shutdown	missing	-	baseline
 tests/mcp-search.test.ts::test::chiasmus_search MCP tool	missing	-	baseline
 tests/mcp-search.test.ts::test::chiasmus_search without embedding adapter configured	missing	-	baseline
 tests/mcp-search.test.ts::test::is listed in available tools	missing	-	baseline
@@ -909,6 +1237,7 @@ tests/mcp-server.test.ts::test::lists chiasmus_solve in available tools	missing	
 tests/mcp-server.test.ts::test::lists chiasmus_verify in available tools	missing	-	baseline
 tests/mcp-server.test.ts::test::passes clean spec with no issues	missing	-	baseline
 tests/mcp-server.test.ts::test::passes entry_points through to the dead-code action	missing	-	baseline
+tests/mcp-server.test.ts::test::reports no promoted flag, by name or in the list	missing	-	baseline
 tests/mcp-server.test.ts::test::reports the package.json version to clients, not a hardcoded value	missing	-	baseline
 tests/mcp-server.test.ts::test::requires query parameter for prolog solver	missing	-	baseline
 tests/mcp-server.test.ts::test::returns a plan with phases, templates, and reporting for a 'full' review	missing	-	baseline
@@ -921,11 +1250,11 @@ tests/mcp-server.test.ts::test::returns structured error for unknown focus value
 tests/mcp-server.test.ts::test::returns template and instructions for a problem	missing	-	baseline
 tests/mcp-server.test.ts::test::returns trace when explain=true for Prolog	missing	-	baseline
 tests/mcp-server.test.ts::test::returns validation errors for bad input	missing	-	baseline
+tests/mcp-server.test.ts::test::runs every query after one fails to parse	missing	-	baseline
 tests/mcp-server.test.ts::test::runs multiple Prolog queries against same program	missing	-	baseline
 tests/mcp-server.test.ts::test::searches for templates by query	missing	-	baseline
 tests/mcp-server.test.ts::test::server metadata	missing	-	baseline
 tests/mcp-server.test.ts::test::solves a problem end-to-end with mock LLM	missing	-	baseline
-tests/mcp-server.test.ts::test::stops batch on first error	missing	-	baseline
 tests/mcp-server.test.ts::test::verifies Prolog queries	missing	-	baseline
 tests/mcp-server.test.ts::test::verifies satisfiable Z3 SMT-LIB input	missing	-	baseline
 tests/mcp-server.test.ts::test::verifies unsatisfiable Z3 input	missing	-	baseline
@@ -933,10 +1262,13 @@ tests/mcp-shutdown.test.ts::test::handler does not throw if library.close throws
 tests/mcp-shutdown.test.ts::test::invokes library.close() when a signal is received	missing	-	baseline
 tests/mcp-shutdown.test.ts::test::registers SIGINT and SIGTERM handlers	missing	-	baseline
 tests/mcp-shutdown.test.ts::test::setupShutdownHandlers	missing	-	baseline
+tests/mcp-shutdown.test.ts::test::still exits if killing a solver child process fails	missing	-	baseline
+tests/mcp-shutdown.test.ts::test::still exits if killing the graph child process fails	missing	-	baseline
+tests/mcp-shutdown.test.ts::test::waits for the graph child process to be killed before exiting	missing	-	baseline
+tests/mcp-shutdown.test.ts::test::waits for the solver child processes to be killed before exiting	missing	-	baseline
 tests/mcp-tool-gating.test.ts::function::listToolNames	missing	-	baseline
 tests/mcp-tool-gating.test.ts::test::MCP tool gating by configured capability	missing	-	baseline
 tests/mcp-tool-gating.test.ts::test::always lists capability-independent tools (graph, map)	missing	-	baseline
-tests/mcp-tool-gating.test.ts::test::hides chiasmus_learn when no LLM is configured	missing	-	baseline
 tests/mcp-tool-gating.test.ts::test::hides chiasmus_search when no embedding provider is configured	missing	-	baseline
 tests/mcp-tool-gating.test.ts::test::keeps gracefully-degrading tools (solve, formalize) listed without an LLM	missing	-	baseline
 tests/mcp-tool-gating.test.ts::test::lists chiasmus_search when an embedding provider is configured	missing	-	baseline
@@ -949,6 +1281,7 @@ tests/prolog-input.test.ts::test::trims trailing whitespace from program	missing
 tests/prolog-solver.test.ts::test::PrologSolver	missing	-	baseline
 tests/prolog-solver.test.ts::test::allows raising the budget for analyses that need more headroom	missing	-	baseline
 tests/prolog-solver.test.ts::test::autoloads list predicates without a blanket weak import	missing	-	baseline
+tests/prolog-solver.test.ts::test::batch	missing	-	baseline
 tests/prolog-solver.test.ts::test::derivation traces	missing	-	baseline
 tests/prolog-solver.test.ts::test::disposal	missing	-	baseline
 tests/prolog-solver.test.ts::test::does not corrupt the runtime when a program defines a lists predicate	missing	-	baseline
@@ -976,6 +1309,7 @@ tests/prolog-solver.test.ts::test::returns no trace when explain is false (defau
 tests/prolog-solver.test.ts::test::returns trace for ground query with explain=true	missing	-	baseline
 tests/prolog-solver.test.ts::test::returns trace for rule chain when explain=true	missing	-	baseline
 tests/prolog-solver.test.ts::test::returns trace with multiple rule applications	missing	-	baseline
+tests/prolog-solver.test.ts::test::runs every query after one exceeds the inference budget	missing	-	baseline
 tests/prolog-solver.test.ts::test::strips the leaked wrapper var while preserving a user binding of the same name	missing	-	baseline
 tests/prolog-solver.test.ts::test::surfaces an existence_error rather than silently returning empty	missing	-	baseline
 tests/prolog-solver.test.ts::test::surfaces existence_error from a defined goal that calls an undefined helper	missing	-	baseline
@@ -1055,6 +1389,7 @@ tests/session.test.ts::test::creates isolated Prolog sessions	missing	-	baseline
 tests/session.test.ts::test::creates isolated Z3 sessions	missing	-	baseline
 tests/session.test.ts::test::runs Z3 and Prolog concurrently without interference	missing	-	baseline
 tests/skill-library.test.ts::test::SkillLibrary	missing	-	baseline
+tests/skill-library.test.ts::test::adds nothing in memory when the insert throws	missing	-	baseline
 tests/skill-library.test.ts::test::all templates have at least one normalization	missing	-	baseline
 tests/skill-library.test.ts::test::all templates have valid skeletons with matching slot markers	missing	-	baseline
 tests/skill-library.test.ts::test::can filter by domain	missing	-	baseline
@@ -1068,25 +1403,84 @@ tests/skill-library.test.ts::test::finds policy-contradiction for authorization 
 tests/skill-library.test.ts::test::finds rule-inference for eligibility/compliance queries	missing	-	baseline
 tests/skill-library.test.ts::test::get by name	missing	-	baseline
 tests/skill-library.test.ts::test::initialization	missing	-	baseline
+tests/skill-library.test.ts::test::keeps addLearned, the former name of addTemplate, working for existing callers	missing	-	baseline
 tests/skill-library.test.ts::test::learned template persistence	missing	-	baseline
 tests/skill-library.test.ts::test::loads all starter templates	missing	-	baseline
 tests/skill-library.test.ts::test::metadata tracking	missing	-	baseline
+tests/skill-library.test.ts::test::opens a database whose rows carry the promoted column of older versions	missing	-	baseline
 tests/skill-library.test.ts::test::persists learned templates across library instances	missing	-	baseline
 tests/skill-library.test.ts::test::persists metadata across library instances	missing	-	baseline
-tests/skill-library.test.ts::test::persists promoted state across library instances	missing	-	baseline
 tests/skill-library.test.ts::test::records reuse and success	missing	-	baseline
 tests/skill-library.test.ts::test::reloaded templates are searchable	missing	-	baseline
 tests/skill-library.test.ts::test::remove() deletes the template from disk	missing	-	baseline
 tests/skill-library.test.ts::test::retrieves a template by exact name	missing	-	baseline
+tests/skill-library.test.ts::test::returns false and adds nothing in memory when the name is already stored on disk	missing	-	baseline
 tests/skill-library.test.ts::test::returns null for unknown name	missing	-	baseline
 tests/skill-library.test.ts::test::returns results sorted by relevance score	missing	-	baseline
 tests/skill-library.test.ts::test::search	missing	-	baseline
+tests/skill-library.test.ts::test::stores no template row when its metadata row cannot be written	missing	-	baseline
 tests/skill-library.test.ts::test::template structure	missing	-	baseline
+tests/skill-library.test.ts::test::writes no promoted value: the rows it creates carry the column default	missing	-	baseline
 tests/smtlib-string-escape.test.ts::test::SMT-LIB string literal validation	missing	-	baseline
 tests/smtlib-string-escape.test.ts::test::does not misinterpret backslash before quote as escape	missing	-	baseline
 tests/smtlib-string-escape.test.ts::test::handles SMT-LIB doubled-quote escape within strings	missing	-	baseline
 tests/smtlib-string-escape.test.ts::test::handles nested parens inside SMT-LIB strings with doubled quotes	missing	-	baseline
 tests/smtlib-string-escape.test.ts::test::reports unbalanced parens outside strings correctly	missing	-	baseline
+tests/solver-child.test.ts::const::LONG_Z3	missing	-	baseline
+tests/solver-child.test.ts::const::PROLOG_TRAP_QUERY	missing	-	baseline
+tests/solver-child.test.ts::const::Z3_TRAP	missing	-	baseline
+tests/solver-child.test.ts::function::alive	missing	-	baseline
+tests/solver-child.test.ts::function::pigeonhole	missing	-	baseline
+tests/solver-child.test.ts::function::prolog	missing	-	baseline
+tests/solver-child.test.ts::function::solve	missing	-	baseline
+tests/solver-child.test.ts::function::z3	missing	-	baseline
+tests/solver-child.test.ts::test::SolverSession in a solver child process	missing	-	baseline
+tests/solver-child.test.ts::test::answers a Prolog trap with an error, and the next solve gets a fresh child	missing	-	baseline
+tests/solver-child.test.ts::test::answers a batch whose results can't fit even as errors with one error, quickly	missing	-	baseline
+tests/solver-child.test.ts::test::chiasmus_verify	missing	-	baseline
+tests/solver-child.test.ts::test::counts a result JSON can't serialize as over the cap, and keeps the others	missing	-	baseline
+tests/solver-child.test.ts::test::drops only the oversized results of a batch, so the others still arrive	missing	-	baseline
+tests/solver-child.test.ts::test::fails only the Z3 solve that traps: the one queued behind it runs in a fresh child	missing	-	baseline
+tests/solver-child.test.ts::test::kills a running solve when its signal aborts, and the next solve runs	missing	-	baseline
+tests/solver-child.test.ts::test::kills a solve that runs past the job timeout	missing	-	baseline
+tests/solver-child.test.ts::test::kills the solver child when the client cancels the call	missing	-	baseline
+tests/solver-child.test.ts::test::refuses a result over the size cap instead of sending it to the server	missing	-	baseline
+tests/solver-child.test.ts::test::reports a child killed mid-solve as a crash	missing	-	baseline
+tests/solver-child.test.ts::test::runs Z3 and Prolog in separate children, so one doesn't wait behind the other	missing	-	baseline
+tests/solver-child.test.ts::test::runs a Prolog batch against one consulted program	missing	-	baseline
+tests/solver-child.test.ts::test::runs solves in this process when CHIASMUS_SOLVER_WORKER=off	missing	-	baseline
+tests/solver-child.test.ts::test::says so when a result under the cap is cut because the batch as a whole is over it	missing	-	baseline
+tests/solver-fatal-real.test.ts::function::solve	missing	-	baseline
+tests/solver-fatal-real.test.ts::function::solveZ3	missing	-	baseline
+tests/solver-fatal-real.test.ts::test::does not treat an error that echoes 'Aborted(' from user input as fatal	missing	-	baseline
+tests/solver-fatal-real.test.ts::test::ordinary solver errors stay recoverable	missing	-	baseline
+tests/solver-fatal-real.test.ts::test::real WASM crashes	missing	-	baseline
+tests/solver-fatal-real.test.ts::test::reports a Prolog trap, stops the solve waiting on it, and fails fast afterwards	missing	-	baseline
+tests/solver-fatal-real.test.ts::test::reports a Z3 trap, fails the queued solve, and fails fast afterwards	missing	-	baseline
+tests/solver-fatal.test.ts::const::OOM	missing	-	baseline
+tests/solver-fatal.test.ts::function::call	missing	-	baseline
+tests/solver-fatal.test.ts::function::loadZ3	missing	-	baseline
+tests/solver-fatal.test.ts::function::query	missing	-	baseline
+tests/solver-fatal.test.ts::function::solveProlog	missing	-	baseline
+tests/solver-fatal.test.ts::function::solveZ3	missing	-	baseline
+tests/solver-fatal.test.ts::function::wasmFailure	missing	-	baseline
+tests/solver-fatal.test.ts::test::Prolog fatal WASM errors	missing	-	baseline
+tests/solver-fatal.test.ts::test::Z3 fatal WASM errors	missing	-	baseline
+tests/solver-fatal.test.ts::test::does not exit without a handler but still fails fast afterwards	missing	-	baseline
+tests/solver-fatal.test.ts::test::ends a check whose pthread aborted, and the solves queued behind it	missing	-	baseline
+tests/solver-fatal.test.ts::test::exitOnFatalSolverError	missing	-	baseline
+tests/solver-fatal.test.ts::test::exits through the entry-point handler on an abort	missing	-	baseline
+tests/solver-fatal.test.ts::test::isFatalWasmError	missing	-	baseline
+tests/solver-fatal.test.ts::test::logs to stderr and exits with code 1	missing	-	baseline
+tests/solver-fatal.test.ts::test::recognises Emscripten aborts and WASM traps only	missing	-	baseline
+tests/solver-fatal.test.ts::test::reports a trap and skips cleanup calls into the broken module	missing	-	baseline
+tests/solver-fatal.test.ts::test::reports a trap while loading the module	missing	-	baseline
+tests/solver-fatal.test.ts::test::reports an abort while creating the context and never calls into Z3 again	missing	-	baseline
+tests/solver-fatal.test.ts::test::still marks the solver dead when the host's handler throws	missing	-	baseline
+tests/solver-fatal.test.ts::test::still releases references after an ordinary extraction error	missing	-	baseline
+tests/solver-fatal.test.ts::test::treats an ordinary solver error as recoverable	missing	-	baseline
+tests/solver-fatal.test.ts::test::z3	missing	-	baseline
+tests/solver-fatal.test.ts::type::Fatal	missing	-	baseline
 tests/templates-association-rule.test.ts::test::association-rule-check template	missing	-	baseline
 tests/templates-association-rule.test.ts::test::detects missing paired call (lock without unlock)	missing	-	baseline
 tests/templates-association-rule.test.ts::test::detects required setup/teardown co-occurrence	missing	-	baseline
@@ -1168,6 +1562,25 @@ tests/validate.test.ts::test::strips markdown fences	missing	-	baseline
 tests/validate.test.ts::test::valid Prolog passes with no errors or fixes	missing	-	baseline
 tests/validate.test.ts::test::valid Z3 passes with no errors or fixes	missing	-	baseline
 tests/validate.test.ts::test::valid specs pass clean	missing	-	baseline
+tests/z3-fatal-release-matrix.test.ts::function::call	missing	-	baseline
+tests/z3-fatal-release-matrix.test.ts::function::freshSolver	missing	-	baseline
+tests/z3-fatal-release-matrix.test.ts::test::Z3 fatal WASM errors at every call position	missing	-	baseline
+tests/z3-isolation.test.ts::function::solveOnce	missing	-	baseline
+tests/z3-isolation.test.ts::test::Z3 solves are isolated from each other	missing	-	baseline
+tests/z3-isolation.test.ts::test::does not let an earlier call's define-fun break a later call's model	missing	-	baseline
+tests/z3-isolation.test.ts::test::does not let one call's define-fun break model extraction in the next	missing	-	baseline
+tests/z3-isolation.test.ts::test::keeps named assertions out of later models	missing	-	baseline
+tests/z3-isolation.test.ts::test::lets consecutive calls declare the same name with different sorts	missing	-	baseline
+tests/z3-isolation.test.ts::test::lets consecutive calls redeclare a datatype with different constructors	missing	-	baseline
+tests/z3-isolation.test.ts::test::on one solver instance	missing	-	baseline
+tests/z3-isolation.test.ts::test::recovers from a parse error and a timeout in earlier calls	missing	-	baseline
+tests/z3-isolation.test.ts::test::returns the right model for each of several concurrent solves	missing	-	baseline
+tests/z3-memory.test.ts::function::kb	missing	-	baseline
+tests/z3-memory.test.ts::function::problem	missing	-	baseline
+tests/z3-memory.test.ts::function::processMemoryBytes	missing	-	baseline
+tests/z3-memory.test.ts::function::solveOnce	missing	-	baseline
+tests/z3-memory.test.ts::test::Z3 solver memory	missing	-	baseline
+tests/z3-memory.test.ts::test::returns Z3's WASM allocations to baseline after each solve	missing	-	baseline
 tests/z3-resource-management.test.ts::test::Z3Solver resource management	missing	-	baseline
 tests/z3-resource-management.test.ts::test::dispose is idempotent — calling twice does not throw	missing	-	baseline
 tests/z3-resource-management.test.ts::test::handles multiple solve calls on the same solver instance	missing	-	baseline

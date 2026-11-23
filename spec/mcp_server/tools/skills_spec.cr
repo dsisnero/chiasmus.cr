@@ -1,8 +1,16 @@
 require "../../spec_helper"
 
+# The skill library merges persisted templates from the user's home with the
+# starters, so a locally crafted template changes these counts. Isolate.
+private def spec_skills_home : String
+  home = File.join(Dir.tempdir, "chiasmus-skills-spec-#{Random::Secure.hex(8)}")
+  Dir.mkdir_p(home)
+  home
+end
+
 describe Chiasmus::MCPServer::Tools::SkillsTool do
   it "searches for templates by query" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 
@@ -15,7 +23,7 @@ describe Chiasmus::MCPServer::Tools::SkillsTool do
   end
 
   it "returns template metadata and related templates for an exact lookup" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 
@@ -41,7 +49,7 @@ describe Chiasmus::MCPServer::Tools::SkillsTool do
   end
 
   it "lists all starter templates when no query or name is given" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 
@@ -52,7 +60,7 @@ describe Chiasmus::MCPServer::Tools::SkillsTool do
   end
 
   it "filters by solver type" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 
@@ -69,7 +77,7 @@ describe Chiasmus::MCPServer::Tools::SkillsTool do
   end
 
   it "returns an error for unknown template names" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 
@@ -82,7 +90,7 @@ describe Chiasmus::MCPServer::Tools::SkillsTool do
   end
 
   it "filters templates by domain" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 
@@ -99,7 +107,7 @@ describe Chiasmus::MCPServer::Tools::SkillsTool do
   end
 
   it "returns results sorted with highest relevance first" do
-    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new
+    server = Chiasmus::MCPServer::Server(Chiasmus::LLM::MockCompletionModel).new(chiasmus_home: spec_skills_home)
     Chiasmus::MCPServer.current_server = server
     tool = Chiasmus::MCPServer::Tools::SkillsTool.new
 

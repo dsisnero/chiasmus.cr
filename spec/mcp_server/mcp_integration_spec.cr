@@ -627,7 +627,8 @@ describe "All 14 tools through MCP transport" do
 
     it "searches and filters with upstream-shaped collection payloads" do
       agent = Chiasmus::LLM::MockAdapter.create_agent
-      server = Chiasmus::MCPServer::Server.with_agent(agent)
+      chiasmus_home = File.join(Dir.tempdir, "chiasmus-mcp-skills-#{Random::Secure.hex(8)}")
+      server = Chiasmus::MCPServer::Server.with_agent(agent, chiasmus_home: chiasmus_home)
       Chiasmus::MCPServer.current_server = server
 
       mcp_server, client = connect_server_and_client

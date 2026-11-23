@@ -88,6 +88,8 @@ def chiasmus_complete_repo_bundle_current?(dir : String) : Bool
     chiasmus_parity_skill_script("plan_with_chiasmus.sh"),
     File.join(Dir.current, "src", "chiasmus", "complete.cr"),
     File.join(Dir.current, "src", "chiasmus", "parity.cr"),
+    # the bundle embeds this ledger's rows, so a ledger edit must rebuild it
+    File.join(Dir.current, "plans", "inventory", "typescript_port_inventory.tsv"),
   ]
 
   inputs.none? { |path| File.info(path).modification_time > bundle_mtime }

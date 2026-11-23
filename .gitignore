@@ -76,3 +76,4 @@ go
 node_modules/
 chiasmus_cli
 chiasmus_spec
+plans/inventory/*.metadata.json

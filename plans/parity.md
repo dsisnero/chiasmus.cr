@@ -2,29 +2,23 @@
 
 ## Where we are
 
-**Current focus:** maintenance at `0.3.4`. P84 hardens `chiasmus_search`
-against slow and stalled embedding providers after a downstream session
-reported every call timing out against a local Ollama endpoint. The vendor pin
-is upstream `0.1.40` (`e3e8aa5`).
+**Current focus:** parity maintenance at `0.3.4`. P85 reconciles the curated
+TypeScript inventory with the vendor pin `e3e8aa5` (upstream `0.1.40`) and moves
+the ledger onto symbol-level `crystal_refs`.
 
 **Gates:** run `make lint` and `make test` before changing anything. On
-2026-11-21, P84 passed `make lint` (168 files, 0 failures) and `make test`
-(1,647 examples, 0 failures, 0 errors, 0 pending).
+2026-11-23, P85 passed `make lint` (168 files, 0 failures) and `make test`
+(1,647 examples, 0 failures, 0 errors, 0 pending), plus the three parity gates:
+inventory 867 items, source parity 867 API items, test parity 1,603 tests. The
+inventory also passes with `PORT_CRYSTAL_SOURCE=src` and `PORT_REQUIRE_FILE=1`
+(249 symbol refs validated against Crystal discovery).
 
 **Next up** (take the first unchecked item):
 
-1. [ ] Reconcile the curated inventory with the current vendor pointer
-   `e3e8aa5` (upstream `0.1.40`). The inventory tables below are still the
-   `55d43881` reconciliation (upstream v0.1.27–v0.1.28); the drift predates the
-   P79 bump: `check_source_parity.sh` reports 213 newer source items missing
-   and `check_test_parity.sh` reports 426 newer test items missing, even though
-   `src/skills/craft.ts` is fully ledgered. The canonical strict check now stops
-   first on a stale `handleLearn` reference to removed
-   `src/chiasmus/mcp_server/tools/learn.cr`; repair that row during reconciliation.
-2. [ ] Document and test the native Rust declaration-kind vocabulary emitted by
+1. [ ] Document and test the native Rust declaration-kind vocabulary emitted by
    `chiasmus-discover` so downstream parity consumers can filter kinds reliably
    (reproduction notes in `issues/chiasmus-1.md`).
-3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+2. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.
@@ -43,6 +37,11 @@ is upstream `0.1.40` (`e3e8aa5`).
 - `bin/chiasmus` is a local artifact, not a supported release binary: after a
   SWI-Prolog upgrade it fails to load (`libswipl.10.dylib` vs an installed
   `swi-prolog 11`). Run `make build` before using it for end-to-end checks.
+- The skill library at `~/.config/chiasmus/skill_templates.json` is user state:
+  a locally crafted template changes `chiasmus_skills` counts. Specs that count
+  templates construct the server with an isolated `chiasmus_home` (P85).
+- `plans/inventory/*.metadata.json` is machine-local (absolute discovery paths)
+  and gitignored; only the TSVs are tracked.
 
 ## Current Inventory State (vendor/chiasmus @ `55d43881`)
 
@@ -171,6 +170,7 @@ parity check; generated manifests remain generated artifacts.
 | P81 ✓ | Native Go discovery CLI contract | Completed 2026-11-18. The CLI reference documents the six native declaration kinds, path-relative IDs, dual function/test rows, and distinct auxiliary kinds. This is a local Chiasmus CLI contract. No TypeScript inventory rows change. | The strict Go CLI spec verifies exact declaration IDs, auxiliary rows, and cache equivalence. A freshly built release executable verifies the same fixture. Lint and all 1,637 Crystal specs pass. |
 | P82 ✓ | Native Go named type and alias discovery | Completed 2026-11-18. The Go CLI emits `type` IDs for aliases and named types other than direct struct and interface declarations. The existing `class`, `interface`, and auxiliary `definition.type` IDs are preserved. Extraction cache schema 6 invalidates earlier results. This is a local extension with no TypeScript inventory changes. | Red-to-green CLI coverage checks exact IDs for standalone, grouped, generic, qualified, and pointer declarations, aliases to structs and interfaces, and cold and warm cache output. The Go golden adds the new `type` row. Lint, 1,637 Crystal specs, and 35 Python release tests pass. The verified host archive passes Java, Go, and Rust release smoke tests. |
 | P83 ✓ | Portable relative discovery paths | Resolve scan paths with native path semantics and write forward slashes in CLI IDs. Rebase cached IDs while retaining their original kind and name suffixes. This is a local CLI fix with no TypeScript inventory or extraction cache schema changes. | The `v0.3.3` Linux package passed release smoke. Windows discovered the Go type by name but failed the exact relative-ID assertion. The trailing-root-separator regression goes red then green on macOS and verifies uncached and reopened-cache output. The optimized host bundle passes Java, Go, and Rust release smoke, and 35 Python release tests pass. Lint and all 1,637 Crystal specs pass. |
+| P85 ✓ | Vendor-pin reconciliation and symbol refs | Reconcile the curated TypeScript inventory to vendor `e3e8aa5` (upstream `0.1.40`): drop the stale `handleLearn` row and three declarations upstream deleted (`GRAPH_ANALYSES`, `handleGraph`, `handleMap`), add the 213 declarations upstream gained as `missing`, and declare the curated kind scope with `# kinds=class,const,function,interface,method,test,type`. Regenerate both generated manifests. Migrate 249 `crystal_refs` to `path::kind::qualified_name`; the migrator now indexes the port with `chiasmus-discover` (not `chiasmus-facts`) so refs are exactly the ids the gate validates. | Gates: `make lint` 168 files/0 failures, `make test` 1,647 examples/0 failures. Inventory 867 items, source parity 867, test parity 1,603. Strict inventory (`PORT_CRYSTAL_SOURCE=src`, `PORT_REQUIRE_FILE=1`) validates all 249 symbol refs. Two spec fixes came out of it: skill-library isolation (a crafted template changed starter counts) and the completion fixture cache now keys on the ledger. |
 | P84 ✓ | Bounded, resumable semantic search | `chiasmus_search` chunks embedding requests (96 symbols / 96 KB per request, capped by the provider's `max_documents`) instead of sending the whole corpus at once, and bounds both each request and the whole search with deadlines (`CHIASMUS_EMBED_TIMEOUT_MS`, `CHIASMUS_SEARCH_TIMEOUT_MS`, `CHIASMUS_SEARCH_BATCH_DOCUMENTS`). Completed batches persist mid-run, and the query vector is embedded before the corpus so a spent corpus budget still returns ranked partial hits with a `partial results: embedded N of M symbols` warning. The Ollama capability probe keeps a 1 s connect budget but a 5 s read budget, `embedding_configuration_error` distinguishes unreachable from missing-model, and an implicit reroute to a hosted provider is announced once on stderr. Upstream sends one unbounded request and has no deadline; this is a local hardening extension with no TypeScript inventory rows changed. | Red-to-green specs cover batch counts, provider document caps, character budgets, per-request timeout, partial-result warnings, resumable cache, env limits, probe messaging, and an end-to-end stalled-provider call. Gates: `make lint` 168 files / 0 failures, `make test` 1,647 examples / 0 failures. Live: local Ollama `0.34.1` + `nomic-embed-text` over `../crig/src/crig/providers` (271 files, 3,681 symbols) returned 5 hits in 265 s cold and 3.5 s warm; a 25 s budget returned useful partial hits across three resumable runs (3,681 → 3,393 → 3,104 symbols remaining). |
 
 P76 follow-up: Windows grammar setup used a POSIX `which` shell probe that rejected the available compiler in CI. A platform-aware executable lookup and two explicit-PATH regressions now pass locally; Windows-target no-codegen compilation of the setup script, format, lint, and 1,606 verbose fail-fast specs also pass. Remote Windows grammar compilation and archive smoke remain unverified until a run includes this fix.

@@ -1,10 +1,11 @@
 # source_id	kind	status	crystal_refs	target_symbol	test_refs	notes
+# kinds=class,const,function,interface,method,test,type
 benchmark/chiasmus/p1-rbac.ts::interface::ConflictResult	interface	ported	src/benchmark/chiasmus/p1_rbac.cr:5	Benchmark::Chiasmus::ConflictResult	-	Ported as Benchmark::Chiasmus::ConflictResult
 benchmark/chiasmus/p1-rbac.ts::interface::Rule	interface	ported	src/benchmark/problems/definitions.cr:5	-	-	Represented by typed benchmark problem rule inputs
 benchmark/chiasmus/p2-deps.ts::interface::DependencyResult	interface	ported	src/benchmark/chiasmus/p2_deps.cr:5	Benchmark::Chiasmus::DependencyResult	-	Ported as Benchmark::Chiasmus::DependencyResult
 benchmark/chiasmus/p3-taint.ts::interface::TaintResult	interface	ported	src/benchmark/chiasmus/p3_taint.cr:5	Benchmark::Chiasmus::TaintResult	-	Ported as Benchmark::Chiasmus::TaintResult
 benchmark/chiasmus/p4-workflow.ts::interface::WorkflowResult	interface	ported	src/benchmark/chiasmus/p4_workflow.cr:5	Benchmark::Chiasmus::WorkflowResult	-	Ported as Benchmark::Chiasmus::WorkflowResult
-benchmark/chiasmus/p5-validation.ts::function::buildGapCheck	function	ported	src/benchmark/chiasmus/p5_validation.cr:37	build_gap_check	-	Ported as build_gap_check
+benchmark/chiasmus/p5-validation.ts::function::buildGapCheck	function	ported	src/benchmark/chiasmus/p5_validation.cr::method::Chiasmus.build_gap_check	build_gap_check	-	Ported as build_gap_check
 benchmark/chiasmus/p5-validation.ts::interface::ValidationGapResult	interface	ported	src/benchmark/chiasmus/p5_validation.cr:6	Benchmark::Chiasmus::ValidationGapResult	-	Ported as Benchmark::Chiasmus::ValidationGapResult
 benchmark/traditional/p1-rbac.ts::interface::ConflictResult	interface	ported	src/benchmark/traditional/p1_rbac.cr:3	Benchmark::Traditional::ConflictResult	-	Ported as Benchmark::Traditional::ConflictResult
 benchmark/traditional/p1-rbac.ts::interface::Rule	interface	ported	src/benchmark/problems/definitions.cr:5	-	-	Represented by typed benchmark problem rule inputs
@@ -16,70 +17,70 @@ benchmark/traditional/p3-taint.ts::interface::TaintResult	interface	ported	src/b
 benchmark/traditional/p4-workflow.ts::interface::WorkflowResult	interface	ported	src/benchmark/traditional/p4_workflow.cr:3	Benchmark::Traditional::WorkflowResult	-	Ported as Benchmark::Traditional::WorkflowResult
 benchmark/traditional/p5-validation.ts::interface::ValidationGapResult	interface	ported	src/benchmark/traditional/p5_validation.cr:4	Benchmark::Traditional::ValidationGapResult	-	Ported as Benchmark::Traditional::ValidationGapResult
 src/config.ts::function::loadConfig	function	ported	src/chiasmus/utils/config.cr:111	Chiasmus::Utils::Config.load	spec/chiasmus/utils/config_spec.cr	Ported file/default loading and field-by-field localEmbeddings normalization; adapterDiscovery remains a separately documented static-registration divergence.
-src/config.ts::interface::ChiasmusConfig	interface	ported	src/chiasmus/utils/config.cr:31	Chiasmus::Utils::Config::ChiasmusConfig	spec/chiasmus/utils/config_spec.cr	Ported localEmbeddings schema; Node adapterDiscovery remains a separately documented static-registration divergence.
-src/formalize/engine.ts::class::FormalizationEngine	class	ported	src/chiasmus/formalize/engine.cr:30	Chiasmus::Formalize::Engine	-	Ported as Chiasmus::Formalize::Engine with direct formalize and solve coverage.
-src/formalize/engine.ts::const::FIX_SYSTEM	const	ported	src/chiasmus/formalize/engine.cr:20	Chiasmus::Formalize::FIX_SYSTEM	-	Ported as Chiasmus::Formalize::FIX_SYSTEM.
-src/formalize/engine.ts::const::FORMALIZE_SYSTEM	const	ported	src/chiasmus/formalize/engine.cr:13	Chiasmus::Formalize::FORMALIZE_SYSTEM	-	Ported as Chiasmus::Formalize::FORMALIZE_SYSTEM.
+src/config.ts::interface::ChiasmusConfig	interface	ported	src/chiasmus/utils/config.cr::class::ChiasmusConfig	Chiasmus::Utils::Config::ChiasmusConfig	spec/chiasmus/utils/config_spec.cr	Ported localEmbeddings schema; Node adapterDiscovery remains a separately documented static-registration divergence.
+src/formalize/engine.ts::class::FormalizationEngine	class	ported	src/chiasmus/mcp_server/server.cr::method::Server(M).formalization_engine	Chiasmus::Formalize::Engine; symbol lives in src/chiasmus/mcp_server/server.cr	-	Ported as Chiasmus::Formalize::Engine with direct formalize and solve coverage.
+src/formalize/engine.ts::const::FIX_SYSTEM	const	ported	src/chiasmus/formalize/engine.cr::const::FIX_SYSTEM	Chiasmus::Formalize::FIX_SYSTEM	-	Ported as Chiasmus::Formalize::FIX_SYSTEM.
+src/formalize/engine.ts::const::FORMALIZE_SYSTEM	const	ported	src/chiasmus/formalize/engine.cr::const::FORMALIZE_SYSTEM	Chiasmus::Formalize::FORMALIZE_SYSTEM	-	Ported as Chiasmus::Formalize::FORMALIZE_SYSTEM.
 src/formalize/engine.ts::interface::FormalizeResult	interface	ported	src/chiasmus/formalize/engine.cr:4	Chiasmus::Formalize::FormalizeResult	-	Ported as Chiasmus::Formalize::FormalizeResult.
 src/formalize/engine.ts::interface::SolveResult	interface	ported	src/chiasmus/formalize/engine.cr:9	Chiasmus::Formalize::SolveResult	-	Ported as Chiasmus::Formalize::SolveResult.
 src/formalize/engine.ts::method::FormalizationEngine.constructor	method	ported	src/chiasmus/formalize/engine.cr:34	-	-	Ported constructor taking skill library and Crig agent.
-src/formalize/feedback.ts::function::classifyFeedback	function	ported	src/chiasmus/formalize/feedback.cr:4	Chiasmus::Formalize.classify_feedback	-	Ported as Chiasmus::Formalize.classify_feedback
-src/formalize/validate.ts::function::lintProlog	function	ported	src/chiasmus/formalize/validate.cr:123	Chiasmus::Formalize.lint_prolog	-	Ported as Chiasmus::Formalize.lint_prolog
-src/formalize/validate.ts::function::lintSmtlib	function	ported	src/chiasmus/formalize/validate.cr:47	Chiasmus::Formalize.lint_smtlib	-	Ported as Chiasmus::Formalize.lint_smtlib
-src/formalize/validate.ts::function::lintSpec	function	ported	src/chiasmus/formalize/validate.cr:10	Chiasmus::Formalize.lint_spec	-	Ported as Chiasmus::Formalize.lint_spec
+src/formalize/feedback.ts::function::classifyFeedback	function	ported	src/chiasmus/formalize/feedback.cr::method::Formalize.classify_feedback	Chiasmus::Formalize.classify_feedback	-	Ported as Chiasmus::Formalize.classify_feedback
+src/formalize/validate.ts::function::lintProlog	function	ported	src/chiasmus/formalize/validate.cr::method::Formalize.lint_prolog	Chiasmus::Formalize.lint_prolog	-	Ported as Chiasmus::Formalize.lint_prolog
+src/formalize/validate.ts::function::lintSmtlib	function	ported	src/chiasmus/formalize/validate.cr::method::Formalize.lint_smtlib	Chiasmus::Formalize.lint_smtlib	-	Ported as Chiasmus::Formalize.lint_smtlib
+src/formalize/validate.ts::function::lintSpec	function	ported	src/chiasmus/formalize/validate.cr::method::Formalize.lint_spec	Chiasmus::Formalize.lint_spec	-	Ported as Chiasmus::Formalize.lint_spec
 src/formalize/validate.ts::interface::LintResult	interface	ported	src/chiasmus/formalize/validate.cr:3	Chiasmus::Formalize::LintResult	-	Ported as Chiasmus::Formalize::LintResult
-src/graph/adapter-registry.ts::function::clearAdapters	function	ported	src/chiasmus/graph/adapter_registry.cr:29	AdapterRegistry.clear_adapters	-	Ported as AdapterRegistry.clear_adapters
-src/graph/adapter-registry.ts::function::getAdapter	function	ported	src/chiasmus/graph/adapter_registry.cr:21	AdapterRegistry.get_adapter	-	Ported as AdapterRegistry.get_adapter
+src/graph/adapter-registry.ts::function::clearAdapters	function	ported	src/chiasmus/graph/adapter_registry.cr::method::AdapterRegistry.clear_adapters	AdapterRegistry.clear_adapters	-	Ported as AdapterRegistry.clear_adapters
+src/graph/adapter-registry.ts::function::getAdapter	function	ported	src/chiasmus/graph/adapter_registry.cr::method::AdapterRegistry.get_adapter	AdapterRegistry.get_adapter	-	Ported as AdapterRegistry.get_adapter
 src/graph/adapter-registry.ts::function::getAdapterExtensions	function	ported	src/chiasmus/graph/adapter_registry.cr:34	AdapterRegistry.adapter_extensions	-	Ported as AdapterRegistry.adapter_extensions
-src/graph/adapter-registry.ts::function::getAdapterForExt	function	ported	src/chiasmus/graph/adapter_registry.cr:25	AdapterRegistry.get_adapter_for_ext	-	Ported as AdapterRegistry.get_adapter_for_ext
+src/graph/adapter-registry.ts::function::getAdapterForExt	function	ported	src/chiasmus/graph/adapter_registry.cr::method::AdapterRegistry.get_adapter_for_ext	AdapterRegistry.get_adapter_for_ext	-	Ported as AdapterRegistry.get_adapter_for_ext
 src/graph/adapter-registry.ts::function::isLanguageAdapter	function	intentional_divergence	-	-	-	Node.js runtime module validation is omitted because Crystal adapters are compiled types registered through AdapterRegistry.register_adapter
-src/graph/adapter-registry.ts::function::registerAdapter	function	ported	src/chiasmus/graph/adapter_registry.cr:13	AdapterRegistry.register_adapter	-	Ported as AdapterRegistry.register_adapter
+src/graph/adapter-registry.ts::function::registerAdapter	function	ported	src/chiasmus/graph/adapter_registry.cr::method::AdapterRegistry.register_adapter	AdapterRegistry.register_adapter	-	Ported as AdapterRegistry.register_adapter
 src/graph/adapter-registry.ts::function::registerFromModule	function	intentional_divergence	src/chiasmus/graph/adapter_registry.cr:12	AdapterRegistry.register_adapter	-	Node.js dynamic module loading has no viable Crystal runtime equivalent; adapters must be compiled and registered explicitly
-src/graph/analyses.ts::function::buildSummary	function	ported	src/chiasmus/graph/analyses.cr:1	-	-	Ported in-memory graph summary generation
+src/graph/analyses.ts::function::buildSummary	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.build_summary	-	-	Ported in-memory graph summary generation
 src/graph/analyses.ts::interface::AnalysisRequest	interface	ported	src/chiasmus/graph/analyses.cr:1	Crystal	-	Ported as Crystal record
 src/graph/analyses.ts::interface::AnalysisResult	interface	ported	src/chiasmus/graph/analyses.cr:1	Crystal	-	Ported as Crystal record
-src/graph/analyses.ts::type::AnalysisType	type	ported	src/chiasmus/graph/analyses.cr:1	Crystal	-	Ported as Crystal enum
-src/graph/extractor.ts::function::cljExtractCalls	function	ported	src/chiasmus/graph/walkers.cr:888	clj_extract_calls	-	Ported as clj_extract_calls
-src/graph/extractor.ts::function::cljExtractNs	function	ported	src/chiasmus/graph/walkers.cr:776	clj_extract_ns	-	Ported as clj_extract_ns
-src/graph/extractor.ts::function::cljSymName	function	ported	src/chiasmus/graph/walkers.cr:735	clj_sym_name	-	Ported as clj_sym_name
-src/graph/extractor.ts::function::extractGoCalls	function	ported	src/chiasmus/graph/walkers.cr:664	extract_go_calls	-	Ported as extract_go_calls
-src/graph/extractor.ts::function::extractGoReceiverType	function	ported	src/chiasmus/graph/walkers.cr:706	extract_go_receiver_type	-	Ported as extract_go_receiver_type
-src/graph/extractor.ts::function::extractImportNames	function	ported	src/chiasmus/graph/walkers.cr:305	extract_import_names	-	Ported as extract_import_names
-src/graph/extractor.ts::function::extractStringContent	function	ported	src/chiasmus/graph/walkers.cr:340	extract_string_content	-	Ported as extract_string_content
+src/graph/analyses.ts::type::AnalysisType	type	ported	src/chiasmus/graph/analyses.cr::enum::AnalysisType	Crystal	-	Ported as Crystal enum
+src/graph/extractor.ts::function::cljExtractCalls	function	ported	src/chiasmus/graph/walkers/clojure.cr::method::Walkers.clj_extract_calls	clj_extract_calls; symbol lives in src/chiasmus/graph/walkers/clojure.cr	-	Ported as clj_extract_calls
+src/graph/extractor.ts::function::cljExtractNs	function	ported	src/chiasmus/graph/walkers/clojure.cr::method::Walkers.clj_extract_ns	clj_extract_ns; symbol lives in src/chiasmus/graph/walkers/clojure.cr	-	Ported as clj_extract_ns
+src/graph/extractor.ts::function::cljSymName	function	ported	src/chiasmus/graph/walkers/clojure.cr::method::Walkers.clj_sym_name	clj_sym_name; symbol lives in src/chiasmus/graph/walkers/clojure.cr	-	Ported as clj_sym_name
+src/graph/extractor.ts::function::extractGoCalls	function	ported	src/chiasmus/graph/walkers/go.cr::method::Walkers.extract_go_calls	extract_go_calls; symbol lives in src/chiasmus/graph/walkers/go.cr	-	Ported as extract_go_calls
+src/graph/extractor.ts::function::extractGoReceiverType	function	ported	src/chiasmus/graph/walkers/go.cr::method::Walkers.extract_go_receiver_type	extract_go_receiver_type; symbol lives in src/chiasmus/graph/walkers/go.cr	-	Ported as extract_go_receiver_type
+src/graph/extractor.ts::function::extractImportNames	function	ported	src/chiasmus/graph/walkers/javascript.cr::method::Walkers.extract_import_names	extract_import_names; symbol lives in src/chiasmus/graph/walkers/javascript.cr	-	Ported as extract_import_names
+src/graph/extractor.ts::function::extractStringContent	function	ported	src/chiasmus/graph/walkers/shared.cr::method::Walkers.extract_string_content	extract_string_content; symbol lives in src/chiasmus/graph/walkers/shared.cr	-	Ported as extract_string_content
 src/graph/extractor.ts::function::findEnclosingClassName	function	ported	src/chiasmus/graph/walkers.cr:287	find_enclosing_class_name	-	Ported as find_enclosing_class_name
-src/graph/extractor.ts::function::findPythonEnclosingClass	function	ported	src/chiasmus/graph/walkers.cr:536	find_python_enclosing_class	-	Ported as find_python_enclosing_class
-src/graph/extractor.ts::function::resolveCallee	function	ported	src/chiasmus/graph/walkers.cr:266	resolve_callee	-	Ported as resolve_callee
-src/graph/extractor.ts::function::resolveGoCallee	function	ported	src/chiasmus/graph/walkers.cr:689	resolve_go_callee	-	Ported as resolve_go_callee
-src/graph/extractor.ts::function::resolvePythonCallee	function	ported	src/chiasmus/graph/walkers.cr:519	resolve_python_callee	-	Ported as resolve_python_callee
-src/graph/extractor.ts::function::walkChildren	function	ported	src/chiasmus/graph/walkers.cr:247	walk_children	-	Ported as walk_children
-src/graph/extractor.ts::function::walkClojure	function	ported	src/chiasmus/graph/walkers.cr:839	walk_clojure	-	Ported as walk_clojure
-src/graph/extractor.ts::function::walkGo	function	ported	src/chiasmus/graph/walkers.cr:555	walk_go	-	Ported as walk_go
-src/graph/extractor.ts::function::walkNode	function	ported	src/chiasmus/graph/walkers.cr:11	walk_node	-	Ported as walk_node
-src/graph/extractor.ts::function::walkPython	function	ported	src/chiasmus/graph/walkers.cr:359	walk_python	-	Ported as walk_python
-src/graph/extractor.ts::function::walkPythonChildren	function	ported	src/chiasmus/graph/walkers.cr:501	walk_python_children	-	Ported as walk_python_children
-src/graph/facts.ts::const::BUILTIN_RULES	const	ported	src/chiasmus/graph/facts.cr:1	-	-	Ported builtin graph-analysis Prolog rules
-src/graph/facts.ts::function::escapeAtom	function	ported	src/chiasmus/graph/facts.cr:1	-	-	Ported Prolog atom escaping
-src/graph/facts.ts::function::graphToProlog	function	ported	src/chiasmus/graph/facts.cr:1	-	-	Ported CodeGraph-to-Prolog serialization
-src/graph/mermaid.ts::const::FLOWCHART_RULES	const	ported	src/chiasmus/graph/mermaid.cr:23	Mermaid::FLOWCHART_RULES	-	Ported as Mermaid::FLOWCHART_RULES
-src/graph/mermaid.ts::const::STATE_RULES	const	ported	src/chiasmus/graph/mermaid.cr:31	Mermaid::STATE_RULES	-	Ported as Mermaid::STATE_RULES
-src/graph/mermaid.ts::function::detectDiagramType	function	ported	src/chiasmus/graph/mermaid.cr:68	Mermaid.detect_diagram_type	-	Ported as Mermaid.detect_diagram_type
-src/graph/mermaid.ts::function::extractLabel	function	ported	src/chiasmus/graph/mermaid.cr:78	Mermaid.extract_label	-	Ported as Mermaid.extract_label
+src/graph/extractor.ts::function::findPythonEnclosingClass	function	ported	src/chiasmus/graph/walkers/python.cr::method::Walkers.find_python_enclosing_class	find_python_enclosing_class; symbol lives in src/chiasmus/graph/walkers/python.cr	-	Ported as find_python_enclosing_class
+src/graph/extractor.ts::function::resolveCallee	function	ported	src/chiasmus/graph/walkers/javascript.cr::method::Walkers.resolve_callee	resolve_callee; symbol lives in src/chiasmus/graph/walkers/javascript.cr	-	Ported as resolve_callee
+src/graph/extractor.ts::function::resolveGoCallee	function	ported	src/chiasmus/graph/walkers/go.cr::method::Walkers.resolve_go_callee	resolve_go_callee; symbol lives in src/chiasmus/graph/walkers/go.cr	-	Ported as resolve_go_callee
+src/graph/extractor.ts::function::resolvePythonCallee	function	ported	src/chiasmus/graph/walkers/python.cr::method::Walkers.resolve_python_callee	resolve_python_callee; symbol lives in src/chiasmus/graph/walkers/python.cr	-	Ported as resolve_python_callee
+src/graph/extractor.ts::function::walkChildren	function	ported	src/chiasmus/graph/walkers/javascript.cr::method::Walkers.walk_children	walk_children; symbol lives in src/chiasmus/graph/walkers/javascript.cr	-	Ported as walk_children
+src/graph/extractor.ts::function::walkClojure	function	ported	src/chiasmus/graph/walkers/clojure.cr::method::Walkers.walk_clojure	walk_clojure; symbol lives in src/chiasmus/graph/walkers/clojure.cr	-	Ported as walk_clojure
+src/graph/extractor.ts::function::walkGo	function	ported	src/chiasmus/graph/walkers/go.cr::method::Walkers.walk_go	walk_go; symbol lives in src/chiasmus/graph/walkers/go.cr	-	Ported as walk_go
+src/graph/extractor.ts::function::walkNode	function	ported	src/chiasmus/graph/walkers/javascript.cr::method::Walkers.walk_node	walk_node; symbol lives in src/chiasmus/graph/walkers/javascript.cr	-	Ported as walk_node
+src/graph/extractor.ts::function::walkPython	function	ported	src/chiasmus/graph/walkers/python.cr::method::Walkers.walk_python	walk_python; symbol lives in src/chiasmus/graph/walkers/python.cr	-	Ported as walk_python
+src/graph/extractor.ts::function::walkPythonChildren	function	ported	src/chiasmus/graph/walkers/python.cr::method::Walkers.walk_python_children	walk_python_children; symbol lives in src/chiasmus/graph/walkers/python.cr	-	Ported as walk_python_children
+src/graph/facts.ts::const::BUILTIN_RULES	const	ported	src/chiasmus/graph/facts.cr::const::BUILTIN_RULES	-	-	Ported builtin graph-analysis Prolog rules
+src/graph/facts.ts::function::escapeAtom	function	ported	src/chiasmus/graph/facts.cr::method::Facts.escape_atom	-	-	Ported Prolog atom escaping
+src/graph/facts.ts::function::graphToProlog	function	ported	src/chiasmus/graph/facts.cr::method::Facts.graph_to_prolog	-	-	Ported CodeGraph-to-Prolog serialization
+src/graph/mermaid.ts::const::FLOWCHART_RULES	const	ported	src/chiasmus/graph/mermaid.cr::const::FLOWCHART_RULES	Mermaid::FLOWCHART_RULES	-	Ported as Mermaid::FLOWCHART_RULES
+src/graph/mermaid.ts::const::STATE_RULES	const	ported	src/chiasmus/graph/mermaid.cr::const::STATE_RULES	Mermaid::STATE_RULES	-	Ported as Mermaid::STATE_RULES
+src/graph/mermaid.ts::function::detectDiagramType	function	ported	src/chiasmus/graph/mermaid.cr::method::Mermaid.detect_diagram_type	Mermaid.detect_diagram_type	-	Ported as Mermaid.detect_diagram_type
+src/graph/mermaid.ts::function::extractLabel	function	ported	src/chiasmus/graph/mermaid.cr::method::Mermaid.extract_label	Mermaid.extract_label	-	Ported as Mermaid.extract_label
 src/graph/mermaid.ts::function::extractMermaidGraph	function	ported	src/chiasmus/graph/mermaid.cr:51	Mermaid.extract_graph	-	Ported as Mermaid.extract_graph
-src/graph/mermaid.ts::function::generateProlog	function	ported	src/chiasmus/graph/mermaid.cr:116	Mermaid.generate_prolog	-	Ported as Mermaid.generate_prolog
-src/graph/mermaid.ts::function::normalizeId	function	ported	src/chiasmus/graph/mermaid.cr:44	Mermaid.normalize_id	-	Ported as Mermaid.normalize_id
-src/graph/mermaid.ts::function::parseFlowchartLine	function	ported	src/chiasmus/graph/mermaid.cr:85	Mermaid.parse_flowchart_line	-	Ported as Mermaid.parse_flowchart_line
+src/graph/mermaid.ts::function::generateProlog	function	ported	src/chiasmus/graph/mermaid.cr::method::Mermaid.generate_prolog	Mermaid.generate_prolog	-	Ported as Mermaid.generate_prolog
+src/graph/mermaid.ts::function::normalizeId	function	ported	src/chiasmus/graph/mermaid.cr::method::Mermaid.normalize_id	Mermaid.normalize_id	-	Ported as Mermaid.normalize_id
+src/graph/mermaid.ts::function::parseFlowchartLine	function	ported	src/chiasmus/graph/mermaid.cr::method::Mermaid.parse_flowchart_line	Mermaid.parse_flowchart_line	-	Ported as Mermaid.parse_flowchart_line
 src/graph/mermaid.ts::function::parseMermaid	function	ported	src/chiasmus/graph/mermaid.cr:40	Mermaid.parse	-	Ported as Mermaid.parse
-src/graph/mermaid.ts::function::parseStateLine	function	ported	src/chiasmus/graph/mermaid.cr:104	Mermaid.parse_state_line	-	Ported as Mermaid.parse_state_line
+src/graph/mermaid.ts::function::parseStateLine	function	ported	src/chiasmus/graph/mermaid.cr::method::Mermaid.parse_state_line	Mermaid.parse_state_line	-	Ported as Mermaid.parse_state_line
 src/graph/mermaid.ts::interface::MermaidEdge	interface	ported	src/chiasmus/graph/mermaid.cr:17	MermaidEdge	-	Ported as MermaidEdge record
 src/graph/mermaid.ts::interface::MermaidGraph	interface	ported	src/chiasmus/graph/mermaid.cr:22	MermaidGraph	-	Ported as MermaidGraph record
 src/graph/mermaid.ts::interface::MermaidNode	interface	ported	src/chiasmus/graph/mermaid.cr:13	MermaidNode	-	Ported as MermaidNode record
-src/graph/mermaid.ts::type::DiagramType	type	ported	src/chiasmus/graph/mermaid.cr:8	DiagramType	-	Ported as DiagramType enum
+src/graph/mermaid.ts::type::DiagramType	type	ported	src/chiasmus/graph/mermaid.cr::enum::DiagramType	DiagramType	-	Ported as DiagramType enum
 src/graph/parser.ts::function::getLangConfig	function	ported	src/chiasmus/graph/parser.cr:11	LANGUAGE_CONFIG	-	Ported as LANGUAGE_CONFIG constant used by parser loading helpers
-src/graph/parser.ts::function::getLanguageForFile	function	ported	src/chiasmus/graph/parser.cr:220	-	-	Ported extension-to-language resolution
+src/graph/parser.ts::function::getLanguageForFile	function	ported	src/chiasmus/graph/parser.cr::method::Parser.get_language_for_file	-	-	Ported extension-to-language resolution
 src/graph/parser.ts::function::getNativeParser	function	intentional_divergence	-	-	-	Tree-sitter initialization handled by tree_sitter shard at compile time
 src/graph/parser.ts::function::getSupportedExtensions	function	ported	src/chiasmus/graph/parser.cr:227	-	-	Ported supported-extension enumeration
 src/graph/parser.ts::function::loadLanguageSync	function	ported	src/chiasmus/graph/parser.cr:246	-	-	Ported synchronous language load helper
-src/graph/parser.ts::function::parseSource	function	ported	src/chiasmus/graph/parser.cr:232	-	-	Ported sync parse entrypoint via UniversalParser
+src/graph/parser.ts::function::parseSource	function	ported	src/chiasmus/graph/parser.cr::method::Parser.parse_source	-	-	Ported sync parse entrypoint via UniversalParser
 src/graph/parser.ts::interface::LangConfig	interface	ported	src/chiasmus/graph/parser.cr:14	Crystal	-	Represented by Crystal named tuples inside LANGUAGE_CONFIG
 src/graph/types.ts::interface::CallsFact	interface	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal record
 src/graph/types.ts::interface::CodeGraph	interface	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal record
@@ -87,8 +88,8 @@ src/graph/types.ts::interface::ContainsFact	interface	ported	src/chiasmus/graph/
 src/graph/types.ts::interface::DefinesFact	interface	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal record
 src/graph/types.ts::interface::ExportsFact	interface	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal record
 src/graph/types.ts::interface::ImportsFact	interface	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal record
-src/graph/types.ts::interface::LanguageAdapter	interface	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal abstract class
-src/graph/types.ts::type::SymbolKind	type	ported	src/chiasmus/graph/types.cr:1	Crystal	-	Ported as Crystal enum
+src/graph/types.ts::interface::LanguageAdapter	interface	ported	src/chiasmus/graph/types.cr::class::LanguageAdapter	Crystal	-	Ported as Crystal abstract class
+src/graph/types.ts::type::SymbolKind	type	ported	src/chiasmus/graph/types.cr::enum::SymbolKind	Crystal	-	Ported as Crystal enum
 src/llm/anthropic.ts::class::AnthropicAdapter	class	intentional_divergence	-	-	-	Crig is the project LLM driver; vendor-specific Anthropic adapter is intentionally not ported
 src/llm/anthropic.ts::const::DEFAULT_MAX_TOKENS	const	intentional_divergence	-	-	-	Crig owns provider defaults; upstream Anthropic default is intentionally not duplicated
 src/llm/anthropic.ts::const::DEFAULT_MODEL	const	intentional_divergence	-	-	-	Crig owns provider/model selection; upstream Anthropic default is intentionally not duplicated
@@ -112,97 +113,97 @@ src/skills/bm25.ts::const::N	const	intentional_divergence	-	-	-	Replaced by dsis
 src/skills/bm25.ts::const::STOPWORDS	const	intentional_divergence	-	-	-	Replaced by dsisnero/bm25 shard with its own STOP_WORDS_ENGLISH set
 src/skills/bm25.ts::function::buildIndex	function	intentional_divergence	lib/bm25/src/bm25/search.cr:55	Bm25::SearchEngine#search	-	Replaced by Bm25::SearchEngine#search with incremental upsert
 src/skills/bm25.ts::function::search	function	intentional_divergence	lib/bm25/src/bm25/search.cr:55	Bm25::SearchEngine#search	-	Replaced by Bm25::SearchEngine#search with BM25 k1=1.2 b=0.75
-src/skills/bm25.ts::function::tokenize	function	intentional_divergence	lib/bm25/src/bm25/default_tokenizer.cr:374	Bm25::DefaultTokenizer	-	Replaced by Bm25::DefaultTokenizer with Porter2 + Unicode folding + stopwords
+src/skills/bm25.ts::function::tokenize	function	intentional_divergence	src/chiasmus/graph/clojure_source_extractor.cr::method::ClojureSourceExtractor.tokenize	Bm25::DefaultTokenizer; symbol lives in src/chiasmus/graph/clojure_source_extractor.cr	-	Replaced by Bm25::DefaultTokenizer with Porter2 + Unicode folding + stopwords
 src/skills/bm25.ts::interface::BM25Index	interface	intentional_divergence	-	Bm25::SearchEngine	-	Replaced by Bm25::SearchEngine and Bm25::Scorer types
 src/skills/bm25.ts::interface::DocEntry	interface	intentional_divergence	-	Bm25::Document	-	Replaced by Bm25::Document(String) in search.cr:2
-src/skills/craft.ts::function::buildPrologInput	function	ported	src/chiasmus/skills/craft.cr:186	Skills.build_prolog_input	-	Ported as Skills.build_prolog_input
-src/skills/craft.ts::function::validateTemplate	function	ported	src/chiasmus/skills/craft.cr:27	Chiasmus::Skills.validate_template	-	Ported as Chiasmus::Skills.validate_template
-src/skills/craft.ts::interface::CraftInput	interface	ported	src/chiasmus/skills/craft.cr:3	Chiasmus::Skills::CraftInput	-	Ported as Chiasmus::Skills::CraftInput
+src/skills/craft.ts::function::buildPrologInput	function	ported	src/chiasmus/skills/craft.cr::method::Skills.build_prolog_input	Skills.build_prolog_input	-	Ported as Skills.build_prolog_input
+src/skills/craft.ts::function::validateTemplate	function	ported	src/chiasmus/skills/craft.cr::method::Skills.validate_template	Chiasmus::Skills.validate_template	-	Ported as Chiasmus::Skills.validate_template
+src/skills/craft.ts::interface::CraftInput	interface	ported	src/chiasmus/mcp_server/types.cr::class::CraftInput	Chiasmus::Skills::CraftInput; symbol lives in src/chiasmus/mcp_server/types.cr	-	Ported as Chiasmus::Skills::CraftInput
 src/skills/craft.ts::interface::CraftResult	interface	ported	src/chiasmus/skills/craft.cr:15	Chiasmus::Skills::CraftResult	-	Ported as Chiasmus::Skills::CraftResult
-src/skills/craft.ts::function::craftTemplate	function	ported	src/chiasmus/skills/craft.cr:42	Skills.craft_template	-	Ported as Skills.craft_template
-src/skills/library.ts::method::SkillLibrary.addTemplate	method	ported	src/chiasmus/skills/library.cr:232	Library#add_template	-	Ported template persistence; addLearned kept as a deprecated alias
-src/skills/library.ts::method::SkillLibrary.close	method	ported	src/chiasmus/skills/library.cr:293	Library#close	-	Ported close and flush lifecycle
+src/skills/craft.ts::function::craftTemplate	function	ported	src/chiasmus/skills/craft.cr::method::Skills.craft_template	Skills.craft_template	-	Ported as Skills.craft_template
+src/skills/library.ts::method::SkillLibrary.addTemplate	method	ported	src/chiasmus/skills/library.cr::method::Library.add_template	Library#add_template	-	Ported template persistence; addLearned kept as a deprecated alias
+src/skills/library.ts::method::SkillLibrary.close	method	ported	src/chiasmus/skills/library.cr::method::Library.close	Library#close	-	Ported close and flush lifecycle
 src/skills/library.ts::method::SkillLibrary.constructor	method	ported	src/chiasmus/skills/library.cr:116	Library#initialize	-	Ported with JSON store and async metadata persistence
-src/skills/library.ts::method::SkillLibrary.create	method	ported	src/chiasmus/skills/library.cr:95	Library.create	-	Ported builder-backed creation
-src/skills/library.ts::method::SkillLibrary.get	method	ported	src/chiasmus/skills/library.cr:155	Library#get	-	Ported lookup
-src/skills/library.ts::method::SkillLibrary.getMetadata	method	ported	src/chiasmus/skills/library.cr:228	Library#get_metadata	-	Ported metadata lookup
-src/skills/library.ts::method::SkillLibrary.getRelated	method	ported	src/chiasmus/skills/library.cr:167	Library#get_related	-	Ported relationship lookup
-src/skills/library.ts::method::SkillLibrary.getTemplateSearchText	method	ported	src/chiasmus/skills/library.cr:323	Library#get_template_search_text	-	Ported searchable text
-src/skills/library.ts::method::SkillLibrary.list	method	ported	src/chiasmus/skills/library.cr:141	Library#list	-	Ported listing
+src/skills/library.ts::method::SkillLibrary.create	method	ported	src/chiasmus/skills/library.cr::method::Library.create	Library.create	-	Ported builder-backed creation
+src/skills/library.ts::method::SkillLibrary.get	method	ported	src/chiasmus/skills/library.cr::method::Library.get	Library#get	-	Ported lookup
+src/skills/library.ts::method::SkillLibrary.getMetadata	method	ported	src/chiasmus/skills/library.cr::method::Library.get_metadata	Library#get_metadata	-	Ported metadata lookup
+src/skills/library.ts::method::SkillLibrary.getRelated	method	ported	src/chiasmus/skills/library.cr::method::Library.get_related	Library#get_related	-	Ported relationship lookup
+src/skills/library.ts::method::SkillLibrary.getTemplateSearchText	method	ported	src/chiasmus/skills/library.cr::method::Library.get_template_search_text	Library#get_template_search_text	-	Ported searchable text
+src/skills/library.ts::method::SkillLibrary.list	method	ported	src/chiasmus/skills/library.cr::method::Library.list	Library#list	-	Ported listing
 src/skills/library.ts::method::SkillLibrary.loadMetadata	method	ported	src/chiasmus/skills/library.cr:409	Library#unsafe_load_metadata	-	Ported default metadata lookup
-src/skills/library.ts::method::SkillLibrary.rebuildSearchIndex	method	ported	src/chiasmus/skills/library.cr:400	Library#rebuild_search_index	-	Ported search rebuild
-src/skills/library.ts::method::SkillLibrary.recordUse	method	ported	src/chiasmus/skills/library.cr:212	Library#record_use	-	Ported usage tracking
-src/skills/library.ts::method::SkillLibrary.remove	method	ported	src/chiasmus/skills/library.cr:277	Library#remove	-	Ported removal
-src/skills/library.ts::method::SkillLibrary.search	method	ported	src/chiasmus/skills/library.cr:171	Library#search	-	Ported BM25 search
-src/skills/relationships.ts::const::RELATIONSHIPS	const	ported	src/chiasmus/skills/relationships.cr:7	RELATIONSHIPS	-	Ported all upstream relationships
-src/skills/starters.ts::const::STARTER_TEMPLATES	const	ported	src/chiasmus/skills/starters.cr:3	STARTER_TEMPLATES	-	Ported all 14 upstream starters
-src/skills/library.ts::class::SkillLibrary	class	ported	src/chiasmus/skills/library.cr:12	-	-	Ported with starter-template loading, persisted metadata, search, related-template lookup, and learned-template management.
-src/skills/library.ts::interface::SearchOptions	interface	ported	src/chiasmus/skills/library.cr:5	Chiasmus::Skills::SearchOptions	-	Ported as Chiasmus::Skills::SearchOptions.
-src/skills/relationships.ts::function::getRelatedTemplates	function	ported	src/chiasmus/skills/relationships.cr:37	Chiasmus::Skills.get_related_templates	-	Ported as Chiasmus::Skills.get_related_templates.
+src/skills/library.ts::method::SkillLibrary.rebuildSearchIndex	method	ported	src/chiasmus/skills/library.cr::method::Library.rebuild_search_index	Library#rebuild_search_index	-	Ported search rebuild
+src/skills/library.ts::method::SkillLibrary.recordUse	method	ported	src/chiasmus/skills/library.cr::method::Library.record_use	Library#record_use	-	Ported usage tracking
+src/skills/library.ts::method::SkillLibrary.remove	method	ported	src/chiasmus/skills/library.cr::method::Library.remove	Library#remove	-	Ported removal
+src/skills/library.ts::method::SkillLibrary.search	method	ported	src/chiasmus/skills/library.cr::method::Library.search	Library#search	-	Ported BM25 search
+src/skills/relationships.ts::const::RELATIONSHIPS	const	ported	src/chiasmus/skills/relationships.cr::const::RELATIONSHIPS	RELATIONSHIPS	-	Ported all upstream relationships
+src/skills/starters.ts::const::STARTER_TEMPLATES	const	ported	src/chiasmus/skills/starters.cr::const::STARTER_TEMPLATES	STARTER_TEMPLATES	-	Ported all 14 upstream starters
+src/skills/library.ts::class::SkillLibrary	class	ported	src/chiasmus/mcp_server/server.cr::method::BaseServer.skill_library	symbol lives in src/chiasmus/mcp_server/server.cr	-	Ported with starter-template loading, persisted metadata, search, related-template lookup, and learned-template management.
+src/skills/library.ts::interface::SearchOptions	interface	ported	src/chiasmus/skills/library.cr::class::SearchOptions	Chiasmus::Skills::SearchOptions	-	Ported as Chiasmus::Skills::SearchOptions.
+src/skills/relationships.ts::function::getRelatedTemplates	function	ported	src/chiasmus/skills/relationships.cr::method::Skills.get_related_templates	Chiasmus::Skills.get_related_templates	-	Ported as Chiasmus::Skills.get_related_templates.
 src/skills/relationships.ts::interface::RelatedTemplate	interface	ported	src/chiasmus/skills/relationships.cr:3	Chiasmus::Skills::RelatedTemplate	-	Ported as Chiasmus::Skills::RelatedTemplate.
-src/skills/types.ts::interface::Normalization	interface	ported	src/chiasmus/skills/types.cr:12	Normalization	-	Ported as Normalization record with source and transform fields
-src/skills/types.ts::interface::SkillMetadata	interface	ported	src/chiasmus/skills/types.cr:40	SkillMetadata	-	Ported as SkillMetadata record with snake_case field names and Time? for last_used
-src/skills/types.ts::interface::SkillSearchResult	interface	ported	src/chiasmus/skills/types.cr:53	SkillSearchResult	-	Ported as SkillSearchResult record with template, metadata, score
-src/skills/types.ts::interface::SkillTemplate	interface	ported	src/chiasmus/skills/types.cr:19	SkillTemplate	-	Ported as SkillTemplate record with optional tips and example
-src/skills/types.ts::interface::SkillWithMetadata	interface	ported	src/chiasmus/skills/types.cr:48	SkillWithMetadata	-	Ported as SkillWithMetadata record pairing template with metadata
-src/skills/types.ts::interface::SlotDef	interface	ported	src/chiasmus/skills/types.cr:3	SlotDef	-	Ported as SlotDef record with name, description, format
-src/solvers/correction-loop.ts::interface::CorrectionLoopOptions	interface	ported	src/chiasmus/solvers/correction_loop.cr:12	CorrectionLoopOptions	-	Ported as CorrectionLoopOptions struct
-src/solvers/correction-loop.ts::type::CorrectionAttempt	type	ported	src/chiasmus/solvers/correction_loop.cr:5	CorrectionAttempt	-	Ported as CorrectionAttempt struct
-src/solvers/correction-loop.ts::type::CorrectionResult	type	ported	src/chiasmus/solvers/correction_loop.cr:7	CorrectionResult	-	Ported as CorrectionResult struct
-src/solvers/correction-loop.ts::type::SpecFixer	type	ported	src/chiasmus/solvers/correction_loop.cr:10	SpecFixer	-	Ported as SpecFixer alias
-src/solvers/prolog-solver.ts::const::MAX_ANSWERS	const	ported	src/chiasmus/solvers/prolog_solver.cr:8	PrologSolver::MAX_ANSWERS	-	Ported as PrologSolver::MAX_ANSWERS and enforced when building answers
-src/solvers/prolog-solver.ts::const::MAX_TRACE_ENTRIES	const	ported	src/chiasmus/solvers/prolog_solver.cr:10	PrologSolver::MAX_TRACE_ENTRIES	-	Ported as PrologSolver::MAX_TRACE_ENTRIES and enforced during trace collection
+src/skills/types.ts::interface::Normalization	interface	ported	src/chiasmus/skills/types.cr::class::Normalization	Normalization	-	Ported as Normalization record with source and transform fields
+src/skills/types.ts::interface::SkillMetadata	interface	ported	src/chiasmus/skills/types.cr::class::SkillMetadata	SkillMetadata	-	Ported as SkillMetadata record with snake_case field names and Time? for last_used
+src/skills/types.ts::interface::SkillSearchResult	interface	ported	src/chiasmus/skills/types.cr::class::SkillSearchResult	SkillSearchResult	-	Ported as SkillSearchResult record with template, metadata, score
+src/skills/types.ts::interface::SkillTemplate	interface	ported	src/chiasmus/skills/types.cr::class::SkillTemplate	SkillTemplate	-	Ported as SkillTemplate record with optional tips and example
+src/skills/types.ts::interface::SkillWithMetadata	interface	ported	src/chiasmus/skills/types.cr::class::SkillWithMetadata	SkillWithMetadata	-	Ported as SkillWithMetadata record pairing template with metadata
+src/skills/types.ts::interface::SlotDef	interface	ported	src/chiasmus/skills/types.cr::class::SlotDef	SlotDef	-	Ported as SlotDef record with name, description, format
+src/solvers/correction-loop.ts::interface::CorrectionLoopOptions	interface	ported	src/chiasmus/solvers/correction_loop.cr::class::CorrectionLoopOptions	CorrectionLoopOptions	-	Ported as CorrectionLoopOptions struct
+src/solvers/correction-loop.ts::type::CorrectionAttempt	type	ported	src/chiasmus/solvers/types.cr::class::CorrectionAttempt	CorrectionAttempt; symbol lives in src/chiasmus/solvers/types.cr	-	Ported as CorrectionAttempt struct
+src/solvers/correction-loop.ts::type::CorrectionResult	type	ported	src/chiasmus/solvers/types.cr::class::CorrectionResult	CorrectionResult; symbol lives in src/chiasmus/solvers/types.cr	-	Ported as CorrectionResult struct
+src/solvers/correction-loop.ts::type::SpecFixer	type	ported	src/chiasmus/solvers/types.cr::type::SpecFixer	SpecFixer; symbol lives in src/chiasmus/solvers/types.cr	-	Ported as SpecFixer alias
+src/solvers/prolog-solver.ts::const::MAX_ANSWERS	const	ported	src/chiasmus/solvers/prolog_solver.cr::const::MAX_ANSWERS	PrologSolver::MAX_ANSWERS	-	Ported as PrologSolver::MAX_ANSWERS and enforced when building answers
+src/solvers/prolog-solver.ts::const::MAX_TRACE_ENTRIES	const	ported	src/chiasmus/solvers/prolog_solver.cr::const::MAX_TRACE_ENTRIES	PrologSolver::MAX_TRACE_ENTRIES	-	Ported as PrologSolver::MAX_TRACE_ENTRIES and enforced during trace collection
 src/solvers/prolog-solver.ts::function::createPrologSolver	function	ported	src/chiasmus/solvers/prolog_solver.cr:8	-	-	ported through crolog wrapper
-src/solvers/prolog-solver.ts::function::instrumentForTracing	function	ported	src/chiasmus/solvers/prolog_solver.cr:81	-	-	ported through crolog wrapper
-src/solvers/session.ts::class::SolverSession	class	ported	src/chiasmus/solvers/session.cr:1	Solvers::Session	-	ported as Solvers::Session
-src/solvers/types.ts::interface::PrologAnswer	interface	ported	src/chiasmus/solvers/types.cr:40	PrologAnswer	-	ported as PrologAnswer struct
-src/solvers/types.ts::interface::Solver	interface	ported	src/chiasmus/solvers/types.cr:72	-	-	ported as abstract Solver class
-src/solvers/types.ts::type::SolverInput	type	ported	src/chiasmus/solvers/types.cr:69	SolverInput	-	ported as SolverInput alias
-src/solvers/types.ts::type::SolverResult	type	ported	src/chiasmus/solvers/types.cr:67	SolverResult	-	ported as SolverResult alias
-src/solvers/types.ts::type::SolverType	type	ported	src/chiasmus/solvers/types.cr:4	SolverType	-	ported as SolverType enum
+src/solvers/prolog-solver.ts::function::instrumentForTracing	function	ported	src/chiasmus/solvers/prolog_solver.cr::method::PrologRuntime.instrument_for_tracing	-	-	ported through crolog wrapper
+src/solvers/session.ts::class::SolverSession	class	ported	src/chiasmus/solvers/session.cr::class::SolverSession	Solvers::Session	-	ported as Solvers::Session
+src/solvers/types.ts::interface::PrologAnswer	interface	ported	src/chiasmus/solvers/types.cr::class::PrologAnswer	PrologAnswer	-	ported as PrologAnswer struct
+src/solvers/types.ts::interface::Solver	interface	ported	src/chiasmus/solvers/types.cr::class::Solver	-	-	ported as abstract Solver class
+src/solvers/types.ts::type::SolverInput	type	ported	src/chiasmus/solvers/types.cr::type::SolverInput	SolverInput	-	ported as SolverInput alias
+src/solvers/types.ts::type::SolverResult	type	ported	src/chiasmus/solvers/types.cr::type::SolverResult	SolverResult	-	ported as SolverResult alias
+src/solvers/types.ts::type::SolverType	type	ported	src/chiasmus/solvers/types.cr::enum::SolverType	SolverType	-	ported as SolverType enum
 src/solvers/z3-solver.ts::function::getZ3	function	intentional_divergence	-	-	-	Z3 binary discovery handled by system PATH or env in Crystal port
-src/solvers/z3-solver.ts::function::sanitizeSmtlib	function	ported	src/chiasmus/solvers/z3_solver.cr:62	-	-	ported as private method
+src/solvers/z3-solver.ts::function::sanitizeSmtlib	function	ported	src/chiasmus/solvers/z3_solver.cr::method::Z3Solver.sanitize_smtlib	-	-	ported as private method
 src/formalize/prolog-input.ts::function::extractPrologQuery	function	ported	src/chiasmus/formalize/prolog_input.cr:1	extract_prolog_query	-	Ported as extract_prolog_query
-src/formalize/validate.ts::function::stripPrologNoise	function	ported	src/chiasmus/formalize/validate.cr	-	-	Ported within lint_prolog noise stripping
+src/formalize/validate.ts::function::stripPrologNoise	function	ported	src/chiasmus/formalize/validate.cr::method::Formalize.strip_prolog_noise	-	-	Ported within lint_prolog noise stripping
 src/graph/adapter-registry.ts::function::discoverAdapters	function	ported	src/chiasmus/graph/adapter_registry.cr:74	-	-	Ported as manifest-based discovery with factory entrypoints
 src/graph/analyses.ts::const::DEFAULT_FACTS_MAX_BYTES	const	ported	src/chiasmus/graph/analyses.cr:1	DEFAULT_FACTS_MAX_BYTES	-	Ported as DEFAULT_FACTS_MAX_BYTES
 src/graph/analyses.ts::const::MAX_FILE_SIZE	const	ported	src/chiasmus/graph/analyses.cr:1	MAX_FILE_SIZE	-	Ported as MAX_FILE_SIZE
 src/graph/analyses.ts::function::buildFactsResult	function	ported	src/chiasmus/graph/analyses.cr:1	-	-	Ported via handle_analysis_request facts path
-src/graph/analyses.ts::function::extractLayer	function	ported	src/chiasmus/graph/analyses.cr:1	-	-	Ported via layer_violation module integration
+src/graph/analyses.ts::function::extractLayer	function	ported	src/chiasmus/graph/layer_violation.cr::method::LayerViolation.extract_layer	symbol lives in src/chiasmus/graph/layer_violation.cr	-	Ported via layer_violation module integration
 src/graph/analyses.ts::function::findLayerViolations	function	ported	src/chiasmus/graph/layer_violation.cr:1	find_layer_violations	-	Ported as find_layer_violations in dedicated module
 src/graph/analyses.ts::function::missingParams	function	ported	src/chiasmus/graph/analyses.cr:243	missing_parameter_result	-	Ported as missing_parameter_result
 src/graph/analyses.ts::interface::FactsOversizeError	interface	ported	src/chiasmus/graph/analyses.cr:1	FactsOversizeError	-	Ported as FactsOversizeError struct
-src/graph/analyses.ts::interface::LayerViolation	interface	ported	src/chiasmus/graph/layer_violation.cr:1	LayerViolation	-	Ported as LayerViolation record
+src/graph/analyses.ts::interface::LayerViolation	interface	ported	src/chiasmus/graph/layer_violation.cr::interface::LayerViolation	LayerViolation	-	Ported as LayerViolation record
 src/graph/cache.ts::const::BOOTSTRAP_CAP	const	ported	src/chiasmus/graph/cache.cr:1	BOOTSTRAP_CAP	-	Ported as BOOTSTRAP_CAP
 src/graph/cache.ts::const::CACHE_SCHEMA_VERSION	const	ported	src/chiasmus/graph/cache.cr:1	CACHE_SCHEMA_VERSION	-	Ported as CACHE_SCHEMA_VERSION
 src/graph/cache.ts::const::DEFAULT_MAX_BYTES_PER_REPO	const	ported	src/chiasmus/graph/cache.cr:1	DEFAULT_MAX_BYTES_PER_REPO	-	Ported as DEFAULT_MAX_BYTES_PER_REPO
-src/graph/cache.ts::function::defaultCacheDir	function	ported	src/chiasmus/graph/cache.cr:1	default_cache_dir	-	Ported as default_cache_dir
-src/graph/cache.ts::function::defaultMaxBytesPerRepo	function	ported	src/chiasmus/graph/cache.cr:1	default_max_bytes_per_repo	-	Ported as default_max_bytes_per_repo
-src/graph/cache.ts::function::defaultRepoKey	function	ported	src/chiasmus/graph/cache.cr:1	default_repo_key	-	Ported as default_repo_key
-src/graph/cache.ts::function::fileHash	function	ported	src/chiasmus/graph/cache.cr:1	file_hash	-	Ported as file_hash
-src/graph/cache.ts::function::resolveCachePaths	function	ported	src/chiasmus/graph/cache.cr:1	resolve_cache_paths	-	Ported as resolve_cache_paths
+src/graph/cache.ts::function::defaultCacheDir	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.default_cache_dir	default_cache_dir	-	Ported as default_cache_dir
+src/graph/cache.ts::function::defaultMaxBytesPerRepo	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.default_max_bytes_per_repo	default_max_bytes_per_repo	-	Ported as default_max_bytes_per_repo
+src/graph/cache.ts::function::defaultRepoKey	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.default_repo_key	default_repo_key	-	Ported as default_repo_key
+src/graph/cache.ts::function::fileHash	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.file_hash	file_hash	-	Ported as file_hash
+src/graph/cache.ts::function::resolveCachePaths	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.resolve_cache_paths	resolve_cache_paths	-	Ported as resolve_cache_paths
 src/graph/cache.ts::function::snapshotPath	function	ported	src/chiasmus/graph/cache.cr:1	snapshot_path	-	Ported as snapshot_path
 src/graph/cache.ts::function::snapshotsDir	function	ported	src/chiasmus/graph/cache.cr:1	snapshots_dir	-	Ported as snapshots_dir
 src/graph/cache.ts::interface::CacheOptions	interface	ported	src/chiasmus/graph/cache.cr:1	CacheOptions	-	Ported as CacheOptions struct
 src/graph/cache.ts::interface::CachePaths	interface	ported	src/chiasmus/graph/cache.cr:1	CachePaths	-	Ported as CachePaths struct
 src/graph/cache.ts::interface::Manifest	interface	ported	src/chiasmus/graph/cache.cr:1	Manifest	-	Ported as Manifest struct
 src/graph/cache.ts::interface::ManifestEntry	interface	ported	src/chiasmus/graph/cache.cr:1	ManifestEntry	-	Ported as ManifestEntry struct
-src/graph/community.ts::const::DEFAULT_SEED	const	ported	src/chiasmus/graph/community.cr:1	DEFAULT_SEED	-	Ported as DEFAULT_SEED
-src/graph/community.ts::function::cohesionScore	function	ported	src/chiasmus/graph/community.cr:1	cohesion_score	-	Ported as cohesion_score
+src/graph/community.ts::const::DEFAULT_SEED	const	ported	src/chiasmus/graph/community.cr::const::DEFAULT_SEED	DEFAULT_SEED	-	Ported as DEFAULT_SEED
+src/graph/community.ts::function::cohesionScore	function	ported	src/chiasmus/graph/community.cr::method::CommunityDetection.cohesion_score	cohesion_score	-	Ported as cohesion_score
 src/graph/community.ts::function::detectCommunities	function	ported	src/chiasmus/graph/community.cr:1	detect_communities	-	Ported as detect_communities
 src/graph/community.ts::function::groupBy	function	ported	src/chiasmus/graph/community.cr:1	group_by	-	Ported as group_by
 src/graph/community.ts::function::makeRng	function	ported	src/chiasmus/graph/community.cr:1	make_rng	-	Ported as make_rng
 src/graph/community.ts::interface::Community	interface	ported	src/chiasmus/graph/community.cr:1	Community	-	Ported as Community struct
 src/graph/community.ts::interface::DetectOptions	interface	ported	src/chiasmus/graph/community.cr:1	DetectOptions	-	Ported as DetectOptions struct
-src/graph/diff.ts::function::collectEdgeKeys	function	ported	src/chiasmus/graph/diff.cr:1	collect_edge_keys	-	Ported as collect_edge_keys
-src/graph/diff.ts::function::collectNodes	function	ported	src/chiasmus/graph/diff.cr:1	collect_nodes	-	Ported as collect_nodes
-src/graph/diff.ts::function::diffByKey	function	ported	src/chiasmus/graph/diff.cr:1	diff_by_key	-	Ported as diff_by_key
-src/graph/diff.ts::function::edgeKey	function	ported	src/chiasmus/graph/diff.cr:1	edge_key	-	Ported as edge_key
-src/graph/diff.ts::function::exportKey	function	ported	src/chiasmus/graph/diff.cr:1	export_key	-	Ported as export_key
+src/graph/diff.ts::function::collectEdgeKeys	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.collect_edge_keys	collect_edge_keys	-	Ported as collect_edge_keys
+src/graph/diff.ts::function::collectNodes	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.collect_nodes	collect_nodes	-	Ported as collect_nodes
+src/graph/diff.ts::function::diffByKey	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.diff_by_key	diff_by_key	-	Ported as diff_by_key
+src/graph/diff.ts::function::edgeKey	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.edge_key	edge_key	-	Ported as edge_key
+src/graph/diff.ts::function::exportKey	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.export_key	export_key	-	Ported as export_key
 src/graph/diff.ts::function::graphDiff	function	ported	src/chiasmus/graph/diff.cr:1	graph_diff	-	Ported as graph_diff
 src/graph/diff.ts::function::hyperedgeKey	function	ported	src/chiasmus/graph/diff.cr:1	hyperedge_key	-	Ported as hyperedge_key
-src/graph/diff.ts::function::importKey	function	ported	src/chiasmus/graph/diff.cr:1	import_key	-	Ported as import_key
-src/graph/diff.ts::function::pluralize	function	ported	src/chiasmus/graph/diff.cr:1	-	-	Ported as pluralize
+src/graph/diff.ts::function::importKey	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.import_key	import_key	-	Ported as import_key
+src/graph/diff.ts::function::pluralize	function	ported	src/chiasmus/graph/diff.cr::method::GraphDiffer.pluralize	-	-	Ported as pluralize
 src/graph/diff.ts::interface::GraphDiffEdge	interface	ported	src/chiasmus/graph/diff.cr:1	GraphDiffEdge	-	Ported as GraphDiffEdge struct
 src/graph/diff.ts::interface::GraphDiffResult	interface	ported	src/chiasmus/graph/diff.cr:1	GraphDiffResult	-	Ported as GraphDiffResult struct
 src/graph/entry-points.ts::function::detectEntryPoints	function	ported	src/chiasmus/graph/entry_points.cr:1	detect_entry_points	-	Ported as detect_entry_points
@@ -222,18 +223,18 @@ src/graph/extractor.ts::function::cljMethodImplName	function	ported	src/chiasmus
 src/graph/extractor.ts::function::cljNextSymNameAfter	function	ported	src/chiasmus/graph/walkers.cr:1	clj_next_sym_name_after	-	Ported as clj_next_sym_name_after
 src/graph/extractor.ts::function::cljProcessCallSite	function	ported	src/chiasmus/graph/walkers.cr:1	clj_process_call_site	-	Ported as clj_process_call_site
 src/graph/extractor.ts::function::cljWalkDispatchMethods	function	ported	src/chiasmus/graph/walkers.cr:1	clj_walk_dispatch_methods	-	Ported as clj_walk_dispatch_methods
-src/graph/extractor.ts::function::collapseSignature	function	ported	src/chiasmus/graph/walkers.cr:1	collapse_signature	-	Ported as collapse_signature
-src/graph/extractor.ts::function::collectTypeInfo	function	ported	src/chiasmus/graph/walkers.cr:1	collect_type_info	-	Ported as collect_type_info
+src/graph/extractor.ts::function::collapseSignature	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.collapse_signature	collapse_signature; symbol lives in src/chiasmus/graph/walkers/rust.cr	-	Ported as collapse_signature
+src/graph/extractor.ts::function::collectTypeInfo	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.collect_type_info	collect_type_info; symbol lives in src/chiasmus/graph/type_env.cr	-	Ported as collect_type_info
 src/graph/extractor.ts::function::commonAncestor	function	ported	src/chiasmus/graph/walkers.cr:1	common_ancestor	-	Ported as common_ancestor
 src/graph/extractor.ts::function::countLines	function	ported	src/chiasmus/graph/walkers.cr:1	count_lines	-	Ported as count_lines
-src/graph/extractor.ts::function::emit	function	ported	src/chiasmus/graph/walkers.cr:1	-	-	Ported as emit
+src/graph/extractor.ts::function::emit	function	ported	src/chiasmus/graph/sexp_source_extractor.cr::method::SexpSourceExtractor.emit	symbol lives in src/chiasmus/graph/sexp_source_extractor.cr	-	Ported as emit
 src/graph/extractor.ts::function::exactLookup	function	ported	src/chiasmus/graph/walkers.cr:1	exact_lookup	-	Ported as exact_lookup
 src/graph/extractor.ts::function::extractAnnotationTypeLocal	function	ported	src/chiasmus/graph/walkers.cr:1	extract_annotation_type_local	-	Ported as extract_annotation_type_local
 src/graph/extractor.ts::function::extractClassMethods	function	ported	src/chiasmus/graph/walkers.cr:1	extract_class_methods	-	Ported as extract_class_methods
 src/graph/extractor.ts::function::extractCljDefnArglist	function	ported	src/chiasmus/graph/walkers.cr:1	extract_clj_defn_arglist	-	Ported as extract_clj_defn_arglist
 src/graph/extractor.ts::function::extractCljProtocolMethodSignature	function	ported	src/chiasmus/graph/walkers.cr:1	extract_clj_protocol_method_signature	-	Ported as extract_clj_protocol_method_signature
 src/graph/extractor.ts::function::extractFileDoc	function	ported	src/chiasmus/graph/walkers.cr:1	extract_file_doc	-	Ported as extract_file_doc
-src/graph/extractor.ts::function::extractFromTree	function	ported	src/chiasmus/graph/walkers.cr:1	extract_from_tree	-	Ported as extract_from_tree
+src/graph/extractor.ts::function::extractFromTree	function	ported	src/chiasmus/discovery/pipeline.cr::method::Pipeline.extract_from_tree	extract_from_tree; symbol lives in src/chiasmus/discovery/pipeline.cr	-	Ported as extract_from_tree
 src/graph/extractor.ts::function::extractGoSignature	function	ported	src/chiasmus/graph/walkers.cr:1	extract_go_signature	-	Ported as extract_go_signature
 src/graph/extractor.ts::function::extractJsLikeSignature	function	ported	src/chiasmus/graph/walkers.cr:1	extract_js_like_signature	-	Ported as extract_js_like_signature
 src/graph/extractor.ts::function::extractNewTypeLocal	function	ported	src/chiasmus/graph/walkers.cr:1	extract_new_type_local	-	Ported as extract_new_type_local
@@ -246,7 +247,7 @@ src/graph/extractor.ts::function::findEnclosingFnName	function	ported	src/chiasm
 src/graph/extractor.ts::function::firstIdentifierIn	function	ported	src/chiasmus/graph/walkers.cr:1	first_identifier_in	-	Ported as first_identifier_in
 src/graph/extractor.ts::function::isCommentNode	function	ported	src/chiasmus/graph/walkers.cr:1	is_comment_node?	-	Ported as is_comment_node?
 src/graph/extractor.ts::function::isDocShape	function	ported	src/chiasmus/graph/walkers.cr:1	is_doc_shape?	-	Ported as is_doc_shape?
-src/graph/extractor.ts::function::normalizeCommentText	function	ported	src/chiasmus/graph/walkers.cr:1	normalize_comment_text	-	Ported as normalize_comment_text
+src/graph/extractor.ts::function::normalizeCommentText	function	ported	src/chiasmus/graph/chunking.cr::method::Chunking.normalize_comment_text	normalize_comment_text; symbol lives in src/chiasmus/graph/chunking.cr	-	Ported as normalize_comment_text
 src/graph/extractor.ts::function::qualifyCaller	function	ported	src/chiasmus/graph/walkers.cr:1	qualify_caller	-	Ported as qualify_caller
 src/graph/extractor.ts::function::qualifyCljName	function	ported	src/chiasmus/graph/walkers.cr:1	qualify_clj_name	-	Ported as qualify_clj_name
 src/graph/extractor.ts::function::resolveImportsInPlace	function	ported	src/chiasmus/graph/walkers.cr:1	resolve_imports_in_place	-	Ported as resolve_imports_in_place
@@ -258,13 +259,13 @@ src/graph/extractor.ts::interface::CljCtx	interface	ported	src/chiasmus/graph/wa
 src/graph/extractor.ts::interface::ExtractOptions	interface	ported	src/chiasmus/graph/extractor.cr:1	ExtractOptions	-	Ported as ExtractOptions struct
 src/graph/facts.ts::const::MEMBER_RULES	const	ported	src/chiasmus/graph/facts.cr:1	MEMBER_RULES	-	Ported as MEMBER_RULES
 src/graph/facts.ts::interface::PrologOptions	interface	ported	src/chiasmus/graph/facts.cr:1	PrologOptions	-	Ported as PrologOptions struct
-src/graph/graph-util.ts::function::buildUndirectedGraph	function	ported	src/chiasmus/graph/graph_util.cr:1	build_undirected_graph	-	Ported as build_undirected_graph
-src/graph/graph-util.ts::function::collectNodes	function	ported	src/chiasmus/graph/graph_util.cr:1	collect_nodes	-	Ported as collect_nodes
-src/graph/graph-util.ts::function::forEachUndirectedEdge	function	ported	src/chiasmus/graph/graph_util.cr:1	for_each_undirected_edge	-	Ported as for_each_undirected_edge
-src/graph/graph-util.ts::function::undirectedDegree	function	ported	src/chiasmus/graph/graph_util.cr:1	undirected_degree	-	Ported as undirected_degree
-src/graph/insights.ts::const::DEFAULT_HUB_TOP_N	const	ported	src/chiasmus/graph/insights.cr:1	DEFAULT_HUB_TOP_N	-	Ported as DEFAULT_HUB_TOP_N
-src/graph/insights.ts::function::detectBridges	function	ported	src/chiasmus/graph/insights.cr:1	detect_bridges	-	Ported as detect_bridges
-src/graph/insights.ts::function::detectHubs	function	ported	src/chiasmus/graph/insights.cr:1	detect_hubs	-	Ported as detect_hubs
+src/graph/graph-util.ts::function::buildUndirectedGraph	function	ported	src/chiasmus/graph/graph_util.cr::method::GraphUtil.build_undirected_graph	build_undirected_graph	-	Ported as build_undirected_graph
+src/graph/graph-util.ts::function::collectNodes	function	ported	src/chiasmus/graph/graph_util.cr::method::GraphUtil.collect_nodes	collect_nodes	-	Ported as collect_nodes
+src/graph/graph-util.ts::function::forEachUndirectedEdge	function	ported	src/chiasmus/graph/graph_util.cr::method::GraphUtil.for_each_undirected_edge	for_each_undirected_edge	-	Ported as for_each_undirected_edge
+src/graph/graph-util.ts::function::undirectedDegree	function	ported	src/chiasmus/graph/graph_util.cr::method::GraphUtil.undirected_degree	undirected_degree	-	Ported as undirected_degree
+src/graph/insights.ts::const::DEFAULT_HUB_TOP_N	const	ported	src/chiasmus/graph/insights.cr::const::DEFAULT_HUB_TOP_N	DEFAULT_HUB_TOP_N	-	Ported as DEFAULT_HUB_TOP_N
+src/graph/insights.ts::function::detectBridges	function	ported	src/chiasmus/graph/insights.cr::method::Insights.detect_bridges	detect_bridges	-	Ported as detect_bridges
+src/graph/insights.ts::function::detectHubs	function	ported	src/chiasmus/graph/insights.cr::method::Insights.detect_hubs	detect_hubs	-	Ported as detect_hubs
 src/graph/insights.ts::function::detectSurprisingConnections	function	ported	src/chiasmus/graph/insights.cr:1	detect_surprising_connections	-	Ported as detect_surprising_connections
 src/graph/insights.ts::interface::Bridge	interface	ported	src/chiasmus/graph/insights.cr:1	Bridge	-	Ported as Bridge struct
 src/graph/insights.ts::interface::Hub	interface	ported	src/chiasmus/graph/insights.cr:1	Hub	-	Ported as Hub struct
@@ -272,21 +273,21 @@ src/graph/insights.ts::interface::HubOptions	interface	ported	src/chiasmus/graph
 src/graph/insights.ts::interface::SurpriseOptions	interface	ported	src/chiasmus/graph/insights.cr:1	SurpriseOptions	-	Ported as SurpriseOptions struct
 src/graph/insights.ts::interface::SurprisingConnection	interface	ported	src/chiasmus/graph/insights.cr:1	SurprisingConnection	-	Ported as SurprisingConnection struct
 src/graph/insights.ts::type::SurpriseReason	type	ported	src/chiasmus/graph/insights.cr:1	SurpriseReason	-	Ported as SurpriseReason enum
-src/graph/map.ts::const::DEFAULT_DOC_LEN	const	ported	src/chiasmus/graph/map.cr:1	DEFAULT_DOC_LEN	-	Ported as DEFAULT_DOC_LEN
+src/graph/map.ts::const::DEFAULT_DOC_LEN	const	ported	src/chiasmus/graph/map.cr::const::DEFAULT_DOC_LEN	DEFAULT_DOC_LEN	-	Ported as DEFAULT_DOC_LEN
 src/graph/map.ts::const::DEFAULT_MAX_EXPORTS_PER_FILE	const	ported	src/chiasmus/graph/map.cr:1	DEFAULT_MAX_EXPORTS_PER_FILE	-	Ported as DEFAULT_MAX_EXPORTS_PER_FILE
-src/graph/map.ts::function::buildDirTree	function	ported	src/chiasmus/graph/map.cr:1	build_dir_tree	-	Ported as build_dir_tree
-src/graph/map.ts::function::buildFileDetail	function	ported	src/chiasmus/graph/map.cr:1	build_file_detail	-	Ported as build_file_detail
-src/graph/map.ts::function::buildOverview	function	ported	src/chiasmus/graph/map.cr:1	build_overview	-	Ported as build_overview
-src/graph/map.ts::function::buildSymbolDetail	function	ported	src/chiasmus/graph/map.cr:1	build_symbol_detail	-	Ported as build_symbol_detail
+src/graph/map.ts::function::buildDirTree	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.build_dir_tree	build_dir_tree	-	Ported as build_dir_tree
+src/graph/map.ts::function::buildFileDetail	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.build_file_detail	build_file_detail	-	Ported as build_file_detail
+src/graph/map.ts::function::buildOverview	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.build_overview	build_overview	-	Ported as build_overview
+src/graph/map.ts::function::buildSymbolDetail	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.build_symbol_detail	build_symbol_detail	-	Ported as build_symbol_detail
 src/graph/map.ts::function::dedupeImports	function	ported	src/chiasmus/graph/map.cr:1	dedupe_imports	-	Ported as dedupe_imports
 src/graph/map.ts::function::formatTokens	function	ported	src/chiasmus/graph/map.cr:1	format_tokens	-	Ported as format_tokens
-src/graph/map.ts::function::globMatch	function	ported	src/chiasmus/graph/map.cr:1	glob_match	-	Ported as glob_match
+src/graph/map.ts::function::globMatch	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.glob_match	glob_match	-	Ported as glob_match
 src/graph/map.ts::function::groupBy	function	ported	src/chiasmus/graph/map.cr:1	group_by	-	Ported as group_by
 src/graph/map.ts::function::kindPriority	function	ported	src/chiasmus/graph/map.cr:1	kind_priority	-	Ported as kind_priority
 src/graph/map.ts::function::normalizeInclude	function	ported	src/chiasmus/graph/map.cr:1	normalize_include	-	Ported as normalize_include
 src/graph/map.ts::function::renderFileHeadline	function	ported	src/chiasmus/graph/map.cr:1	render_file_headline	-	Ported as render_file_headline
 src/graph/map.ts::function::renderFileMd	function	ported	src/chiasmus/graph/map.cr:1	render_file_md	-	Ported as render_file_md
-src/graph/map.ts::function::renderMap	function	ported	src/chiasmus/graph/map.cr:1	render_map	-	Ported as render_map
+src/graph/map.ts::function::renderMap	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.render_map	render_map	-	Ported as render_map
 src/graph/map.ts::function::renderOverviewMd	function	ported	src/chiasmus/graph/map.cr:1	render_overview_md	-	Ported as render_overview_md
 src/graph/map.ts::function::renderSymbolLine	function	ported	src/chiasmus/graph/map.cr:1	render_symbol_line	-	Ported as render_symbol_line
 src/graph/map.ts::function::renderSymbolMd	function	ported	src/chiasmus/graph/map.cr:1	render_symbol_md	-	Ported as render_symbol_md
@@ -304,12 +305,12 @@ src/graph/map.ts::type::AnyMap	type	ported	src/chiasmus/graph/map.cr:1	AnyMap	-	
 src/graph/map.ts::type::MapFormat	type	ported	src/chiasmus/graph/map.cr:1	MapFormat	-	Ported as MapFormat enum
 src/graph/native-analyses.ts::function::bfsForward	function	ported	src/chiasmus/graph/analyses.cr:346	-	-	Ported via in-memory BFS adjacency traversal (reachable?, reaches_target?)
 src/graph/native-analyses.ts::function::buildIndex	function	ported	src/chiasmus/graph/analyses.cr:374	-	-	Ported via adjacency_map / reverse_adjacency_map
-src/graph/native-analyses.ts::function::callees	function	ported	src/chiasmus/graph/analyses.cr:251	-	-	Ported as callees
-src/graph/native-analyses.ts::function::callers	function	ported	src/chiasmus/graph/analyses.cr:247	-	-	Ported as callers
+src/graph/native-analyses.ts::function::callees	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.callees	-	-	Ported as callees
+src/graph/native-analyses.ts::function::callers	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.callers	-	-	Ported as callers
 src/graph/native-analyses.ts::function::cycles	function	ported	src/chiasmus/graph/analyses.cr:275	cycle_nodes	-	Ported as cycle_nodes
-src/graph/native-analyses.ts::function::deadCode	function	ported	src/chiasmus/graph/analyses.cr:255	dead_code	-	Ported as dead_code
+src/graph/native-analyses.ts::function::deadCode	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.dead_code	dead_code	-	Ported as dead_code
 src/graph/native-analyses.ts::function::formatPrologList	function	ported	src/chiasmus/graph/analyses.cr:1	-	-	Ported via TaggedAnalysisPayload Prolog list formatting
-src/graph/native-analyses.ts::function::impact	function	ported	src/chiasmus/graph/analyses.cr:286	-	-	Ported as impact
+src/graph/native-analyses.ts::function::impact	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.impact	-	-	Ported as impact
 src/graph/native-analyses.ts::function::path	function	ported	src/chiasmus/graph/analyses.cr:313	path_between	-	Ported as path_between
 src/graph/native-analyses.ts::function::quoteIfNeeded	function	ported	src/chiasmus/graph/analyses.cr:1	-	-	Ported via Prolog atom quoting in facts module
 src/graph/native-analyses.ts::function::reachability	function	ported	src/chiasmus/graph/analyses.cr:216	handle_reachability	-	Ported as handle_reachability
@@ -318,51 +319,51 @@ src/graph/native-analyses.ts::interface::Frame	interface	ported	src/chiasmus/gra
 src/graph/native-analyses.ts::interface::GraphIndex	interface	ported	src/chiasmus/graph/analyses.cr:374	Hash	-	Ported as Hash(String, Set(String)) adjacency maps
 src/graph/parser.ts::function::getNativeParserInstance	function	ported	src/chiasmus/graph/parser.cr:1	-	-	Ported via UniversalParser/TreeSitterSetup
 src/graph/parser.ts::function::getWasmParserInstance	function	ported	src/chiasmus/graph/parser.cr:1	-	-	Ported via UniversalParser
-src/graph/resolve-calls.ts::const::JS_BUILTIN_TYPES	const	ported	src/chiasmus/graph/resolve_calls.cr:1	JS_BUILTIN_TYPES	-	Ported as JS_BUILTIN_TYPES
-src/graph/resolve-calls.ts::function::buildClassFieldRegistry	function	ported	src/chiasmus/graph/resolve_calls.cr:1	build_class_field_registry	-	Ported as build_class_field_registry
-src/graph/resolve-calls.ts::function::buildClassMethodRegistry	function	ported	src/chiasmus/graph/resolve_calls.cr:1	build_class_method_registry	-	Ported as build_class_method_registry
-src/graph/resolve-calls.ts::function::buildMethodOwnerIndex	function	ported	src/chiasmus/graph/resolve_calls.cr:1	build_method_owner_index	-	Ported as build_method_owner_index
+src/graph/resolve-calls.ts::const::JS_BUILTIN_TYPES	const	ported	src/chiasmus/graph/resolve_calls.cr::const::JS_BUILTIN_TYPES	JS_BUILTIN_TYPES	-	Ported as JS_BUILTIN_TYPES
+src/graph/resolve-calls.ts::function::buildClassFieldRegistry	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.build_class_field_registry	build_class_field_registry	-	Ported as build_class_field_registry
+src/graph/resolve-calls.ts::function::buildClassMethodRegistry	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.build_class_method_registry	build_class_method_registry	-	Ported as build_class_method_registry
+src/graph/resolve-calls.ts::function::buildMethodOwnerIndex	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.build_method_owner_index	build_method_owner_index	-	Ported as build_method_owner_index
 src/graph/resolve-calls.ts::function::findDeclaringClass	function	ported	src/chiasmus/graph/resolve_calls.cr:1	find_declaring_class	-	Ported as find_declaring_class
-src/graph/resolve-calls.ts::function::findOwnerViaMethods	function	ported	src/chiasmus/graph/resolve_calls.cr:1	find_owner_via_methods	-	Ported as find_owner_via_methods
-src/graph/resolve-calls.ts::function::methodContainsFacts	function	ported	src/chiasmus/graph/resolve_calls.cr:1	method_contains_facts?	-	Ported as method_contains_facts?
+src/graph/resolve-calls.ts::function::findOwnerViaMethods	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.find_owner_via_methods	find_owner_via_methods	-	Ported as find_owner_via_methods
+src/graph/resolve-calls.ts::function::methodContainsFacts	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.method_contains_facts	method_contains_facts?	-	Ported as method_contains_facts?
 src/graph/resolve-calls.ts::function::resolve	function	ported	src/chiasmus/graph/resolve_calls.cr:1	-	-	Ported as resolve
-src/graph/resolve-calls.ts::function::resolveCallsWithRegistry	function	ported	src/chiasmus/graph/resolve_calls.cr:1	resolve_calls_with_registry	-	Ported as resolve_calls_with_registry
-src/graph/resolve-calls.ts::function::resolveChain	function	ported	src/chiasmus/graph/resolve_calls.cr:1	resolve_chain	-	Ported as resolve_chain
+src/graph/resolve-calls.ts::function::resolveCallsWithRegistry	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.resolve_calls_with_registry	resolve_calls_with_registry	-	Ported as resolve_calls_with_registry
+src/graph/resolve-calls.ts::function::resolveChain	function	ported	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.resolve_chain	resolve_chain	-	Ported as resolve_chain
 src/graph/resolve-calls.ts::interface::ClassMethodRegistry	interface	ported	src/chiasmus/graph/resolve_calls.cr:1	ClassMethodRegistry	-	Ported as ClassMethodRegistry struct
-src/graph/suffix-index.ts::const::CANDIDATE_EXTS	const	ported	src/chiasmus/graph/suffix_index.cr:1	CANDIDATE_EXTS	-	Ported as CANDIDATE_EXTS
-src/graph/suffix-index.ts::const::STRIP_EXT_RE	const	ported	src/chiasmus/graph/suffix_index.cr:1	STRIP_EXT_RE	-	Ported as STRIP_EXT_RE
-src/graph/suffix-index.ts::function::addKey	function	ported	src/chiasmus/graph/suffix_index.cr:1	add_key	-	Ported as add_key
+src/graph/suffix-index.ts::const::CANDIDATE_EXTS	const	ported	src/chiasmus/graph/suffix_index.cr::const::CANDIDATE_EXTS	CANDIDATE_EXTS	-	Ported as CANDIDATE_EXTS
+src/graph/suffix-index.ts::const::STRIP_EXT_RE	const	ported	src/chiasmus/graph/suffix_index.cr::const::STRIP_EXT_RE	STRIP_EXT_RE	-	Ported as STRIP_EXT_RE
+src/graph/suffix-index.ts::function::addKey	function	ported	src/chiasmus/graph/suffix_index.cr::method::Graph.add_key	add_key	-	Ported as add_key
 src/graph/suffix-index.ts::function::buildSuffixIndex	function	ported	src/chiasmus/graph/suffix_index.cr:1	build_suffix_index	-	Ported as build_suffix_index
-src/graph/suffix-index.ts::function::normalizeRel	function	ported	src/chiasmus/graph/suffix_index.cr:1	normalize_rel	-	Ported as normalize_rel
+src/graph/suffix-index.ts::function::normalizeRel	function	ported	src/chiasmus/graph/suffix_index.cr::method::Graph.normalize_rel	normalize_rel	-	Ported as normalize_rel
 src/graph/suffix-index.ts::function::suffixResolveImport	function	ported	src/chiasmus/graph/suffix_index.cr:1	suffix_resolve_import	-	Ported as suffix_resolve_import
 src/graph/suffix-index.ts::interface::SuffixIndex	interface	ported	src/chiasmus/graph/suffix_index.cr:1	SuffixIndex	-	Ported as SuffixIndex alias
-src/graph/tsconfig-aliases.ts::function::loadAndMerge	function	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	load_and_merge	-	Ported as load_and_merge
-src/graph/tsconfig-aliases.ts::function::loadTsconfigAliases	function	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	load_tsconfig_aliases	-	Ported as load_tsconfig_aliases
+src/graph/tsconfig-aliases.ts::function::loadAndMerge	function	ported	src/chiasmus/graph/tsconfig_aliases.cr::method::TsconfigAliases.load_and_merge	load_and_merge	-	Ported as load_and_merge
+src/graph/tsconfig-aliases.ts::function::loadTsconfigAliases	function	ported	src/chiasmus/graph/tsconfig_aliases.cr::method::TsconfigAliases.load_tsconfig_aliases	load_tsconfig_aliases	-	Ported as load_tsconfig_aliases
 src/graph/tsconfig-aliases.ts::function::repoRel	function	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	repo_rel	-	Ported as repo_rel
-src/graph/tsconfig-aliases.ts::function::stripJsonComments	function	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	strip_json_comments	-	Ported as strip_json_comments
-src/graph/tsconfig-aliases.ts::function::tryReadJson	function	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	try_read_json	-	Ported as try_read_json
+src/graph/tsconfig-aliases.ts::function::stripJsonComments	function	ported	src/chiasmus/graph/tsconfig_aliases.cr::method::TsconfigAliases.strip_json_comments	strip_json_comments	-	Ported as strip_json_comments
+src/graph/tsconfig-aliases.ts::function::tryReadJson	function	ported	src/chiasmus/graph/tsconfig_aliases.cr::method::TsconfigAliases.try_read_json	try_read_json	-	Ported as try_read_json
 src/graph/tsconfig-aliases.ts::interface::CompiledAlias	interface	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	CompiledAlias	-	Ported as CompiledAlias struct
 src/graph/tsconfig-aliases.ts::interface::RawTsconfig	interface	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	RawTsconfig	-	Ported as RawTsconfig struct
-src/graph/tsconfig-aliases.ts::interface::TsconfigAliasMap	interface	ported	src/chiasmus/graph/tsconfig_aliases.cr:1	TsconfigAliasMap	-	Ported as TsconfigAliasMap alias
-src/graph/type-env.ts::const::CLASS_NODE_TYPES	const	ported	src/chiasmus/graph/type_env.cr:1	CLASS_NODE_TYPES	-	Ported as CLASS_NODE_TYPES
+src/graph/tsconfig-aliases.ts::interface::TsconfigAliasMap	interface	ported	src/chiasmus/graph/tsconfig_aliases.cr::class::TsconfigAliasMap	TsconfigAliasMap	-	Ported as TsconfigAliasMap alias
+src/graph/type-env.ts::const::CLASS_NODE_TYPES	const	ported	src/chiasmus/graph/type_env.cr::const::CLASS_NODE_TYPES	CLASS_NODE_TYPES	-	Ported as CLASS_NODE_TYPES
 src/graph/type-env.ts::const::FILE_SCOPE	const	ported	src/chiasmus/graph/type_env.cr:1	FILE_SCOPE	-	Ported as FILE_SCOPE
-src/graph/type-env.ts::const::FUNCTION_NODE_TYPES	const	ported	src/chiasmus/graph/type_env.cr:1	FUNCTION_NODE_TYPES	-	Ported as FUNCTION_NODE_TYPES
+src/graph/type-env.ts::const::FUNCTION_NODE_TYPES	const	ported	src/chiasmus/graph/type_env.cr::const::FUNCTION_NODE_TYPES	FUNCTION_NODE_TYPES	-	Ported as FUNCTION_NODE_TYPES
 src/graph/type-env.ts::function::buildTypeEnv	function	ported	src/chiasmus/graph/type_env.cr:1	build_type_env	-	Ported as build_type_env
-src/graph/type-env.ts::function::extractClassFields	function	ported	src/chiasmus/graph/type_env.cr:1	extract_class_fields	-	Ported as extract_class_fields
-src/graph/type-env.ts::function::extractNewExpressionType	function	ported	src/chiasmus/graph/type_env.cr:1	extract_new_expression_type	-	Ported as extract_new_expression_type
-src/graph/type-env.ts::function::extractSimpleTypeName	function	ported	src/chiasmus/graph/type_env.cr:1	extract_simple_type_name	-	Ported as extract_simple_type_name
-src/graph/type-env.ts::function::extractVarAnnotation	function	ported	src/chiasmus/graph/type_env.cr:1	extract_var_annotation	-	Ported as extract_var_annotation
-src/graph/type-env.ts::function::extractVarName	function	ported	src/chiasmus/graph/type_env.cr:1	extract_var_name	-	Ported as extract_var_name
-src/graph/type-env.ts::function::findEnclosingClassName	function	ported	src/chiasmus/graph/type_env.cr:1	find_enclosing_class_name	-	Ported as find_enclosing_class_name
+src/graph/type-env.ts::function::extractClassFields	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.extract_class_fields	extract_class_fields	-	Ported as extract_class_fields
+src/graph/type-env.ts::function::extractNewExpressionType	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.extract_new_expression_type	extract_new_expression_type	-	Ported as extract_new_expression_type
+src/graph/type-env.ts::function::extractSimpleTypeName	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.extract_simple_type_name	extract_simple_type_name	-	Ported as extract_simple_type_name
+src/graph/type-env.ts::function::extractVarAnnotation	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.extract_var_annotation	extract_var_annotation	-	Ported as extract_var_annotation
+src/graph/type-env.ts::function::extractVarName	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.extract_var_name	extract_var_name	-	Ported as extract_var_name
+src/graph/type-env.ts::function::findEnclosingClassName	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.find_enclosing_class_name	find_enclosing_class_name	-	Ported as find_enclosing_class_name
 src/graph/type-env.ts::function::findEnclosingScopeKey	function	ported	src/chiasmus/graph/type_env.cr:1	find_enclosing_scope_key	-	Ported as find_enclosing_scope_key
 src/graph/type-env.ts::function::getScope	function	ported	src/chiasmus/graph/type_env.cr:1	get_scope	-	Ported as get_scope
 src/graph/type-env.ts::function::processDeclarator	function	ported	src/chiasmus/graph/type_env.cr:1	process_declarator	-	Ported as process_declarator
-src/graph/type-env.ts::function::stripNullable	function	ported	src/chiasmus/graph/type_env.cr:1	strip_nullable	-	Ported as strip_nullable
+src/graph/type-env.ts::function::stripNullable	function	ported	src/chiasmus/graph/type_env.cr::method::TypeEnv.strip_nullable	strip_nullable	-	Ported as strip_nullable
 src/graph/type-env.ts::function::walk	function	ported	src/chiasmus/graph/type_env.cr:1	-	-	Ported as walk
 src/graph/type-env.ts::interface::TypeEnvironment	interface	ported	src/chiasmus/graph/type_env.cr:1	TypeEnvironment	-	Ported as TypeEnvironment struct
 src/graph/type-env.ts::type::ClassFieldRegistry	type	ported	src/chiasmus/graph/type_env.cr:1	ClassFieldRegistry	-	Ported as ClassFieldRegistry alias
 src/graph/type-env.ts::type::ClassFieldTypes	type	ported	src/chiasmus/graph/type_env.cr:1	ClassFieldTypes	-	Ported as ClassFieldTypes alias
-src/graph/type-env.ts::type::TypeEnv	type	ported	src/chiasmus/graph/type_env.cr:1	TypeEnv	-	Ported as TypeEnv alias
+src/graph/type-env.ts::type::TypeEnv	type	ported	src/chiasmus/graph/type_env.cr::interface::TypeEnv	TypeEnv	-	Ported as TypeEnv alias
 src/graph/types.ts::interface::FileNode	interface	ported	src/chiasmus/graph/types.cr:1	FileNode	-	Ported as FileNode record
 src/graph/types.ts::interface::FileTypeInfo	interface	ported	src/chiasmus/graph/types.cr:1	FileTypeInfo	-	Ported as FileTypeInfo record
 src/graph/types.ts::interface::Hyperedge	interface	ported	src/chiasmus/graph/types.cr:1	Hyperedge	-	Ported as Hyperedge record
@@ -382,23 +383,22 @@ src/llm/openai-compatible.ts::const::DEFAULT_TIMEOUT_MS	const	intentional_diverg
 src/llm/openai-compatible.ts::interface::OpenAICompatibleEmbeddingConfig	interface	intentional_divergence	-	Crig	-	Vendor-specific config replaced by Crig configuration
 src/llm/openai-compatible.ts::method::OpenAICompatibleEmbeddingAdapter.constructor	method	intentional_divergence	-	-	-	Vendor-specific constructor replaced by injected Crig agent
 src/llm/types.ts::interface::EmbeddingAdapter	interface	intentional_divergence	-	-	-	Crig replaces vendor-specific embedding adapter interface
-src/mcp-server.ts::const::GRAPH_ANALYSES	const	ported	src/chiasmus/mcp_server/server.cr:1	GRAPH_ANALYSES	-	Ported as GRAPH_ANALYSES in MCP server
 src/mcp-server.ts::function::commonPathAncestor	function	ported	src/chiasmus/mcp_server/server.cr:1	common_path_ancestor	-	Ported as common_path_ancestor
 src/mcp-server.ts::function::handleReview	function	ported	src/chiasmus/mcp_server/tools/review.cr:10	Chiasmus::MCPServer::Tools::ReviewTool#invoke	spec/mcp_server/tools/review_spec.cr, spec/mcp_server/mcp_integration_spec.cr	Ported review-plan handler with raw request-shape validation and upstream focus enum; suggestedTemplates and reporting.severityLevels follow upstream wire keys.
 src/mcp-server.ts::function::setupShutdownHandlers	function	ported	src/chiasmus/mcp_server/server.cr:61	ShutdownCoordinator	spec/chiasmus/mcp_server/server_spec.cr	Ported signal/transport shutdown coordination with exactly-once cleanup under concurrent close paths.
 src/mcp-server.ts::function::shutdown	function	ported	src/chiasmus/mcp_server/server.cr:275	Server#run	spec/chiasmus/mcp_server/server_spec.cr	Ported stdio shutdown cleanup through the idempotent coordinator before releasing the server wait group.
-src/review.ts::function::buildReporting	function	ported	src/chiasmus/review.cr:1	build_reporting	-	Ported as build_reporting
+src/review.ts::function::buildReporting	function	ported	src/chiasmus/review.cr::method::Review.build_reporting	build_reporting	-	Ported as build_reporting
 src/review.ts::function::buildReviewPlan	function	ported	src/chiasmus/review.cr:1	build_review_plan	-	Ported as build_review_plan
-src/review.ts::function::buildSummary	function	ported	src/chiasmus/review.cr:1	build_summary	-	Ported as build_summary
-src/review.ts::function::makeArchitecturePhase	function	ported	src/chiasmus/review.cr:1	make_architecture_phase	-	Ported as make_architecture_phase
-src/review.ts::function::makeAuthorizationPhase	function	ported	src/chiasmus/review.cr:1	make_authorization_phase	-	Ported as make_authorization_phase
-src/review.ts::function::makeCorrectnessPhase	function	ported	src/chiasmus/review.cr:1	make_correctness_phase	-	Ported as make_correctness_phase
-src/review.ts::function::makeDeltaPhase	function	ported	src/chiasmus/review.cr:1	make_delta_phase	-	Ported as make_delta_phase
-src/review.ts::function::makeImpactPhase	function	ported	src/chiasmus/review.cr:1	make_impact_phase	-	Ported as make_impact_phase
-src/review.ts::function::makeOverviewPhase	function	ported	src/chiasmus/review.cr:1	make_overview_phase	-	Ported as make_overview_phase
-src/review.ts::function::makeResourceSafetyPhase	function	ported	src/chiasmus/review.cr:1	make_resource_safety_phase	-	Ported as make_resource_safety_phase
-src/review.ts::function::makeSecurityPhase	function	ported	src/chiasmus/review.cr:1	make_security_phase	-	Ported as make_security_phase
-src/review.ts::function::pickSuggestedTemplates	function	ported	src/chiasmus/review.cr:1	pick_suggested_templates	-	Ported as pick_suggested_templates
+src/review.ts::function::buildSummary	function	ported	src/chiasmus/review.cr::method::Review.build_summary	build_summary	-	Ported as build_summary
+src/review.ts::function::makeArchitecturePhase	function	ported	src/chiasmus/review.cr::method::Review.make_architecture_phase	make_architecture_phase	-	Ported as make_architecture_phase
+src/review.ts::function::makeAuthorizationPhase	function	ported	src/chiasmus/review.cr::method::Review.make_authorization_phase	make_authorization_phase	-	Ported as make_authorization_phase
+src/review.ts::function::makeCorrectnessPhase	function	ported	src/chiasmus/review.cr::method::Review.make_correctness_phase	make_correctness_phase	-	Ported as make_correctness_phase
+src/review.ts::function::makeDeltaPhase	function	ported	src/chiasmus/review.cr::method::Review.make_delta_phase	make_delta_phase	-	Ported as make_delta_phase
+src/review.ts::function::makeImpactPhase	function	ported	src/chiasmus/review.cr::method::Review.make_impact_phase	make_impact_phase	-	Ported as make_impact_phase
+src/review.ts::function::makeOverviewPhase	function	ported	src/chiasmus/review.cr::method::Review.make_overview_phase	make_overview_phase	-	Ported as make_overview_phase
+src/review.ts::function::makeResourceSafetyPhase	function	ported	src/chiasmus/review.cr::method::Review.make_resource_safety_phase	make_resource_safety_phase	-	Ported as make_resource_safety_phase
+src/review.ts::function::makeSecurityPhase	function	ported	src/chiasmus/review.cr::method::Review.make_security_phase	make_security_phase	-	Ported as make_security_phase
+src/review.ts::function::pickSuggestedTemplates	function	ported	src/chiasmus/review.cr::method::Review.pick_suggested_templates	pick_suggested_templates	-	Ported as pick_suggested_templates
 src/review.ts::interface::ReviewAction	interface	ported	src/chiasmus/review.cr:1	ReviewAction	-	Ported as ReviewAction struct
 src/review.ts::interface::ReviewPhase	interface	ported	src/chiasmus/review.cr:1	ReviewPhase	-	Ported as ReviewPhase struct
 src/review.ts::interface::ReviewPlan	interface	ported	src/chiasmus/review.cr:1	ReviewPlan	-	Ported as ReviewPlan struct
@@ -406,30 +406,30 @@ src/review.ts::interface::ReviewReporting	interface	ported	src/chiasmus/review.c
 src/review.ts::interface::ReviewRequest	interface	ported	src/chiasmus/review.cr:1	ReviewRequest	-	Ported as ReviewRequest struct
 src/review.ts::interface::SuggestedTemplate	interface	ported	src/chiasmus/review.cr:1	SuggestedTemplate	-	Ported as SuggestedTemplate struct
 src/review.ts::type::ReviewFocus	type	ported	src/chiasmus/review.cr:1	ReviewFocus	-	Ported as ReviewFocus enum
-src/search/embedding-cache.ts::class::EmbeddingCache	class	ported	src/chiasmus/search/embedding_cache.cr:1	EmbeddingCache	-	Ported as EmbeddingCache class
-src/search/embedding-cache.ts::const::SCHEMA_VERSION	const	ported	src/chiasmus/search/embedding_cache.cr:1	SCHEMA_VERSION	-	Ported as SCHEMA_VERSION
+src/search/embedding-cache.ts::class::EmbeddingCache	class	ported	src/chiasmus/search/embedding_cache.cr::class::EmbeddingCache	EmbeddingCache	-	Ported as EmbeddingCache class
+src/search/embedding-cache.ts::const::SCHEMA_VERSION	const	ported	src/chiasmus/search/vector_store.cr::const::SCHEMA_VERSION	SCHEMA_VERSION; symbol lives in src/chiasmus/search/vector_store.cr	-	Ported as SCHEMA_VERSION
 src/search/embedding-cache.ts::interface::EmbeddingCacheConfig	interface	ported	src/chiasmus/search/embedding_cache.cr:1	EmbeddingCacheConfig	-	Ported as EmbeddingCacheConfig struct
 src/search/embedding-cache.ts::interface::PartitionResult	interface	ported	src/chiasmus/search/embedding_cache.cr:1	PartitionResult	-	Ported as PartitionResult struct
 src/search/embedding-cache.ts::method::EmbeddingCache.constructor	method	ported	src/chiasmus/search/embedding_cache.cr:1	EmbeddingCache#initialize	-	Ported as EmbeddingCache#initialize
-src/search/engine.ts::const::SNIPPET_LINES	const	ported	src/chiasmus/search/engine.cr:1	SNIPPET_LINES	-	Ported as SNIPPET_LINES
-src/search/engine.ts::function::buildSearchCorpus	function	ported	src/chiasmus/search/engine.cr:1	build_search_corpus	-	Ported as build_search_corpus
-src/search/engine.ts::function::makeEntryId	function	ported	src/chiasmus/search/engine.cr:1	make_entry_id	-	Ported as make_entry_id
-src/search/engine.ts::function::snippetAround	function	ported	src/chiasmus/search/engine.cr:1	snippet_around	-	Ported as snippet_around
+src/search/engine.ts::const::SNIPPET_LINES	const	ported	src/chiasmus/search/engine.cr::const::SNIPPET_LINES	SNIPPET_LINES	-	Ported as SNIPPET_LINES
+src/search/engine.ts::function::buildSearchCorpus	function	ported	src/chiasmus/search/engine.cr::method::SearchEngine.build_search_corpus	build_search_corpus	-	Ported as build_search_corpus
+src/search/engine.ts::function::makeEntryId	function	ported	src/chiasmus/search/engine.cr::method::SearchEngine.make_entry_id	make_entry_id	-	Ported as make_entry_id
+src/search/engine.ts::function::snippetAround	function	ported	src/chiasmus/search/engine.cr::method::SearchEngine.snippet_around	snippet_around	-	Ported as snippet_around
 src/search/engine.ts::interface::RunSearchOptions	interface	ported	src/chiasmus/search/engine.cr:1	RunSearchOptions	-	Ported as RunSearchOptions struct
 src/search/engine.ts::interface::SearchCorpusEntry	interface	ported	src/chiasmus/search/engine.cr:1	SearchCorpusEntry	-	Ported as SearchCorpusEntry struct
 src/search/engine.ts::interface::SearchHit	interface	ported	src/chiasmus/search/engine.cr:1	SearchHit	-	Ported as SearchHit struct
-src/search/vector-store.ts::class::VectorStore	class	ported	src/chiasmus/search/vector_store.cr:51	Search::VectorStore	-	Ported as Search::VectorStore
-src/search/vector-store.ts::const::SCHEMA_VERSION	const	ported	src/chiasmus/search/vector_store.cr:11	Search::SCHEMA_VERSION	-	Ported as Search::SCHEMA_VERSION
-src/search/vector-store.ts::function::l2Norm	function	ported	src/chiasmus/search/vector_store.cr:46	InternalRow#l2_norm	-	Ported as InternalRow#l2_norm
-src/search/vector-store.ts::interface::InternalRow	interface	ported	src/chiasmus/search/vector_store.cr:36	Search::InternalRow	-	Ported as Search::InternalRow (private struct)
+src/search/vector-store.ts::class::VectorStore	class	ported	src/chiasmus/search/vector_store.cr::class::VectorStore	Search::VectorStore	-	Ported as Search::VectorStore
+src/search/vector-store.ts::const::SCHEMA_VERSION	const	ported	src/chiasmus/search/vector_store.cr::const::SCHEMA_VERSION	Search::SCHEMA_VERSION	-	Ported as Search::SCHEMA_VERSION
+src/search/vector-store.ts::function::l2Norm	function	ported	src/chiasmus/search/vector_store.cr::method::InternalRow.l2_norm	InternalRow#l2_norm	-	Ported as InternalRow#l2_norm
+src/search/vector-store.ts::interface::InternalRow	interface	ported	src/chiasmus/search/vector_store.cr::class::InternalRow	Search::InternalRow	-	Ported as Search::InternalRow (private struct)
 src/search/vector-store.ts::interface::VectorRecord	interface	ported	src/chiasmus/search/vector_store.cr:13	Search::VectorRecord	-	Ported as Search::VectorRecord
 src/search/vector-store.ts::interface::VectorSearchHit	interface	ported	src/chiasmus/search/vector_store.cr:18	Search::VectorSearchHit	-	Ported as Search::VectorSearchHit
 src/search/vector-store.ts::interface::VectorStoreConfig	interface	ported	src/chiasmus/search/vector_store.cr:54	-	-	Ported via VectorStore.new(dimension:)
 src/search/vector-store.ts::method::VectorStore.constructor	method	ported	src/chiasmus/search/vector_store.cr:54	VectorStore#initialize	-	Ported as VectorStore#initialize(dimension:)
 src/skills/bm25.ts::function::addToIndex	function	intentional_divergence	lib/bm25/src/bm25/search.cr:55	Bm25::SearchEngine#upsert	-	Replaced by Bm25::SearchEngine#upsert
 src/skills/bm25.ts::function::removeFromIndex	function	intentional_divergence	lib/bm25/src/bm25/search.cr:55	Bm25::SearchEngine#delete	-	Replaced by Bm25::SearchEngine#delete
-src/solvers/prolog-solver.ts::class::CapReachedError	class	ported	src/chiasmus/solvers/prolog_solver.cr:1	CapReachedError	-	Ported as CapReachedError
-src/solvers/prolog-solver.ts::class::LimitExceededError	class	ported	src/chiasmus/solvers/prolog_solver.cr:1	LimitExceededError	-	Ported as LimitExceededError
+src/solvers/prolog-solver.ts::class::CapReachedError	class	ported	src/chiasmus/solvers/prolog_solver.cr::class::CapReachedError	CapReachedError	-	Ported as CapReachedError
+src/solvers/prolog-solver.ts::class::LimitExceededError	class	ported	src/chiasmus/solvers/prolog_solver.cr::class::LimitExceededError	LimitExceededError	-	Ported as LimitExceededError
 src/solvers/prolog-solver.ts::const::DEFAULT_MAX_INFERENCES	const	ported	src/chiasmus/solvers/prolog_solver.cr:1	DEFAULT_MAX_INFERENCES	-	Ported as DEFAULT_MAX_INFERENCES
 src/solvers/prolog-solver.ts::const::LIMIT_EXCEEDED_ATOM	const	ported	src/chiasmus/solvers/prolog_solver.cr:1	LIMIT_EXCEEDED_ATOM	-	Ported as LIMIT_EXCEEDED_ATOM
 src/solvers/prolog-solver.ts::const::LIMIT_MARKER_VAR	const	ported	src/chiasmus/solvers/prolog_solver.cr:1	LIMIT_MARKER_VAR	-	Ported as LIMIT_MARKER_VAR
@@ -441,7 +441,7 @@ src/solvers/prolog-solver.ts::function::collectErrorMessages	function	ported	src
 src/solvers/prolog-solver.ts::function::finalize	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	-	-	Ported as finalize
 src/solvers/prolog-solver.ts::function::findNeck	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	find_neck	-	Ported as find_neck
 src/solvers/prolog-solver.ts::function::isAtomBare	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	is_atom_bare?	-	Ported as is_atom_bare?
-src/solvers/prolog-solver.ts::function::normalizeQuery	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	normalize_query	-	Ported as normalize_query
+src/solvers/prolog-solver.ts::function::normalizeQuery	function	ported	src/chiasmus/solvers/prolog_solver.cr::method::PrologUtils.normalize_query	normalize_query	-	Ported as normalize_query
 src/solvers/prolog-solver.ts::function::runQuery	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	run_query	-	Ported as run_query
 src/solvers/prolog-solver.ts::function::termToProlog	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	term_to_prolog	-	Ported as term_to_prolog
 src/solvers/prolog-solver.ts::function::tryUnlink	function	ported	src/chiasmus/solvers/prolog_solver.cr:1	try_unlink	-	Ported as try_unlink
@@ -451,17 +451,17 @@ src/solvers/prolog-solver.ts::function::validateQuery	function	ported	src/chiasm
 src/solvers/prolog-solver.ts::interface::QueryOpts	interface	ported	src/chiasmus/solvers/prolog_solver.cr:1	QueryOpts	-	Ported as QueryOpts struct
 src/solvers/z3-solver.ts::const::DEFAULT_Z3_TIMEOUT_MS	const	ported	src/chiasmus/solvers/z3_solver.cr:1	DEFAULT_Z3_TIMEOUT_MS	-	Ported as DEFAULT_Z3_TIMEOUT_MS
 src/solvers/z3-solver.ts::function::prepareSmtlib	function	ported	src/chiasmus/solvers/z3_solver.cr:1	prepare_smtlib	-	Ported as prepare_smtlib
-src/formalize/engine.ts::function::l2Norm	function	ported	src/chiasmus/formalize/engine.cr:260	-	-	Ported as the private `l2_norm` helper used by embedding-based template reranking
+src/formalize/engine.ts::function::l2Norm	function	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).l2_norm	-	-	Ported as the private `l2_norm` helper used by embedding-based template reranking
 src/solvers/prolog-solver.ts::const::ERR_STR_VAR	const	intentional_divergence	src/chiasmus/solvers/prolog_solver.cr:42	-	-	Crystal's crolog/SWI runtime does not inject the upstream JS wrapper vars; equivalent output hygiene is covered by `spec/chiasmus/solvers/prolog_solver_spec.cr`
 src/solvers/prolog-solver.ts::const::ERR_VAR	const	intentional_divergence	src/chiasmus/solvers/prolog_solver.cr:42	-	-	Crystal's crolog/SWI runtime does not inject the upstream JS wrapper vars; equivalent output hygiene is covered by `spec/chiasmus/solvers/prolog_solver_spec.cr`
 src/solvers/prolog-solver.ts::const::INTERNAL_VARS	const	intentional_divergence	src/chiasmus/solvers/prolog_solver.cr:42	-	-	Crystal's crolog/SWI runtime does not need the upstream JS wrapper-var strip set because those synthetic vars are never injected
-src/graph/extractor.ts::function::collectRustUse	function	ported	src/chiasmus/graph/walkers/rust.cr:141	collect_rust_use	-	Ported as collect_rust_use
-src/graph/extractor.ts::function::extractRustCalls	function	ported	src/chiasmus/graph/walkers/rust.cr:107	extract_rust_calls	-	Ported as extract_rust_calls
-src/graph/extractor.ts::function::extractRustSignature	function	ported	src/chiasmus/graph/walkers/rust.cr:93	extract_rust_signature	-	Ported as extract_rust_signature
-src/graph/extractor.ts::function::extractRustUse	function	ported	src/chiasmus/graph/walkers/rust.cr:130	extract_rust_use	-	Ported as extract_rust_use
+src/graph/extractor.ts::function::collectRustUse	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.collect_rust_use	collect_rust_use	-	Ported as collect_rust_use
+src/graph/extractor.ts::function::extractRustCalls	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.extract_rust_calls	extract_rust_calls	-	Ported as extract_rust_calls
+src/graph/extractor.ts::function::extractRustSignature	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.extract_rust_signature	extract_rust_signature	-	Ported as extract_rust_signature
+src/graph/extractor.ts::function::extractRustUse	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.extract_rust_use	extract_rust_use	-	Ported as extract_rust_use
 src/graph/extractor.ts::function::isRustPub	function	ported	src/chiasmus/graph/walkers/rust.cr:82	is_rust_pub?	-	Ported as is_rust_pub?
-src/graph/extractor.ts::function::resolveRustCallee	function	ported	src/chiasmus/graph/walkers/rust.cr:115	resolve_rust_callee	-	Ported as resolve_rust_callee
-src/graph/extractor.ts::function::walkRust	function	ported	src/chiasmus/graph/walkers/rust.cr:6	walk_rust	-	Ported as walk_rust
+src/graph/extractor.ts::function::resolveRustCallee	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.resolve_rust_callee	resolve_rust_callee	-	Ported as resolve_rust_callee
+src/graph/extractor.ts::function::walkRust	function	ported	src/chiasmus/graph/walkers/rust.cr::method::Walkers.walk_rust	walk_rust	-	Ported as walk_rust
 src/search/engine.ts::function::tryDimension	function	intentional_divergence	src/chiasmus/search/engine.cr:82	-	-	Crig's EmbeddingModelDyn always knows dimension via ndims; lazy dimension discovery is unnecessary
 benchmark/chiasmus/p1-rbac.ts::function::solveChiasmus	function	ported	src/benchmark/chiasmus/p1_rbac.cr:7	Benchmark::Chiasmus.solve_rbac	spec/benchmark/p1_rbac_spec.cr	Ported Z3 benchmark solver.
 benchmark/chiasmus/p2-deps.ts::function::solveChiasmus	function	ported	src/benchmark/chiasmus/p2_deps.cr:7	Benchmark::Chiasmus.solve_deps	spec/benchmark/p2_deps_spec.cr	Ported Z3 benchmark solver.
@@ -473,51 +473,51 @@ benchmark/traditional/p2-deps.ts::function::solveTraditional	function	ported	src
 benchmark/traditional/p3-taint.ts::function::solveTraditional	function	ported	src/benchmark/traditional/p3_taint.cr:5	Benchmark::Traditional.solve_taint	spec/benchmark/p3_taint_spec.cr	Ported traditional benchmark solver.
 benchmark/traditional/p4-workflow.ts::function::solveTraditional	function	ported	src/benchmark/traditional/p4_workflow.cr:5	Benchmark::Traditional.solve_workflow	spec/benchmark/p4_workflow_spec.cr	Ported traditional benchmark solver.
 benchmark/traditional/p5-validation.ts::function::solveTraditional	function	ported	src/benchmark/traditional/p5_validation.cr:6	Benchmark::Traditional.solve_validation	spec/benchmark/p5_validation_spec.cr	Ported traditional benchmark solver.
-src/config.ts::const::DEFAULTS	const	intentional_divergence	src/chiasmus/utils/config.cr:75	Chiasmus::Utils::Config::DEFAULTS	spec/chiasmus/utils/config_spec.cr	Static Crystal adapter registration replaces adapterDiscovery; Node-only localEmbeddings is explicitly unsupported with Ollama documented as the local alternative.
-src/formalize/engine.ts::method::FormalizationEngine.buildInstructions	method	ported	src/chiasmus/formalize/engine.cr:256	Chiasmus::Formalize::Engine#build_instructions	spec/chiasmus/formalize/engine_spec.cr	Ported with equivalent slot, normalization, tip, example, and solver guidance assembly.
-src/formalize/engine.ts::method::FormalizationEngine.buildSolverInput	method	ported	src/chiasmus/formalize/engine.cr:343	Chiasmus::Formalize::Engine#build_solver_input	spec/chiasmus/formalize/prolog_input_spec.cr	Ported as typed Z3/Prolog input construction; Crystal extracts the final Prolog query inline.
-src/formalize/engine.ts::method::FormalizationEngine.cleanResponse	method	ported	src/chiasmus/formalize/engine.cr:366	Chiasmus::Formalize::Engine#clean_response	spec/chiasmus/formalize/engine_spec.cr	Ported markdown-fence cleanup at the Crig response boundary.
+src/config.ts::const::DEFAULTS	const	intentional_divergence	src/chiasmus/utils/config.cr::const::DEFAULTS	Chiasmus::Utils::Config::DEFAULTS	spec/chiasmus/utils/config_spec.cr	Static Crystal adapter registration replaces adapterDiscovery; Node-only localEmbeddings is explicitly unsupported with Ollama documented as the local alternative.
+src/formalize/engine.ts::method::FormalizationEngine.buildInstructions	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).build_instructions	Chiasmus::Formalize::Engine#build_instructions	spec/chiasmus/formalize/engine_spec.cr	Ported with equivalent slot, normalization, tip, example, and solver guidance assembly.
+src/formalize/engine.ts::method::FormalizationEngine.buildSolverInput	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).build_solver_input	Chiasmus::Formalize::Engine#build_solver_input	spec/chiasmus/formalize/prolog_input_spec.cr	Ported as typed Z3/Prolog input construction; Crystal extracts the final Prolog query inline.
+src/formalize/engine.ts::method::FormalizationEngine.cleanResponse	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).clean_response	Chiasmus::Formalize::Engine#clean_response	spec/chiasmus/formalize/engine_spec.cr	Ported markdown-fence cleanup at the Crig response boundary.
 src/formalize/engine.ts::method::FormalizationEngine.formalize	method	ported	src/chiasmus/formalize/engine.cr:81	Chiasmus::Formalize::Engine#formalize	spec/chiasmus/formalize/engine_spec.cr	Ported embedding reranking with BM25 and first-template fallback.
-src/formalize/engine.ts::method::FormalizationEngine.lintLoop	method	ported	src/chiasmus/formalize/engine.cr:376	Chiasmus::Formalize::Engine#lint_loop	spec/chiasmus/formalize/engine_spec.cr	Ported bounded auto-fix/LLM remediation loop with repeated-error oscillation detection.
-src/formalize/engine.ts::method::FormalizationEngine.llmFill	method	ported	src/chiasmus/formalize/engine.cr:303	Chiasmus::Formalize::Engine#llm_fill	spec/chiasmus/formalize/engine_spec.cr	Ported through the Crig agent async completion boundary.
-src/formalize/engine.ts::method::FormalizationEngine.llmFix	method	ported	src/chiasmus/formalize/engine.cr:311	Chiasmus::Formalize::Engine#llm_fix	spec/chiasmus/formalize/engine_spec.cr	Ported solver and lint feedback repair prompt through Crig.
-src/formalize/engine.ts::method::FormalizationEngine.selectByEmbedding	method	ported	src/chiasmus/formalize/engine.cr:217	Chiasmus::Formalize::Engine#select_by_embedding	spec/chiasmus/formalize/engine_spec.cr	Ported cosine reranking with failure fallback.
-src/formalize/engine.ts::method::FormalizationEngine.solve	method	ported	src/chiasmus/formalize/engine.cr:125	Chiasmus::Formalize::Engine#solve	spec/chiasmus/formalize/engine_spec.cr	Ported end-to-end fill, lint remediation, solver correction, and usage recording.
+src/formalize/engine.ts::method::FormalizationEngine.lintLoop	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).lint_loop	Chiasmus::Formalize::Engine#lint_loop	spec/chiasmus/formalize/engine_spec.cr	Ported bounded auto-fix/LLM remediation loop with repeated-error oscillation detection.
+src/formalize/engine.ts::method::FormalizationEngine.llmFill	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).llm_fill	Chiasmus::Formalize::Engine#llm_fill	spec/chiasmus/formalize/engine_spec.cr	Ported through the Crig agent async completion boundary.
+src/formalize/engine.ts::method::FormalizationEngine.llmFix	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).llm_fix	Chiasmus::Formalize::Engine#llm_fix	spec/chiasmus/formalize/engine_spec.cr	Ported solver and lint feedback repair prompt through Crig.
+src/formalize/engine.ts::method::FormalizationEngine.selectByEmbedding	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).select_by_embedding	Chiasmus::Formalize::Engine#select_by_embedding	spec/chiasmus/formalize/engine_spec.cr	Ported cosine reranking with failure fallback.
+src/formalize/engine.ts::method::FormalizationEngine.solve	method	ported	src/chiasmus/formalize/engine.cr::method::Engine(M).solve	Chiasmus::Formalize::Engine#solve	spec/chiasmus/formalize/engine_spec.cr	Ported end-to-end fill, lint remediation, solver correction, and usage recording.
 src/graph/adapter-registry.ts::function::loadAdapterModule	function	intentional_divergence	src/chiasmus/graph/adapter_registry.cr:1	Chiasmus::Graph::AdapterRegistry	spec/chiasmus/graph/adapter_registry_spec.cr	Crystal does not load Node ESM adapter modules; adapters are registered as Crystal implementations.
 src/graph/adapter-registry.ts::function::runDiscovery	function	intentional_divergence	src/chiasmus/graph/adapter_registry.cr:1	Chiasmus::Graph::AdapterRegistry	spec/chiasmus/graph/adapter_registry_spec.cr	Static Crystal registration replaces node_modules discovery and shared Promise state.
 src/graph/adapter-registry.ts::function::scanDirectory	function	intentional_divergence	src/chiasmus/graph/adapter_registry.cr:1	Chiasmus::Graph::AdapterRegistry	spec/chiasmus/graph/adapter_registry_spec.cr	No JavaScript module directory scan exists in the Crystal runtime.
-src/graph/analyses.ts::const::LAYER_ORDER	const	intentional_divergence	src/chiasmus/graph/layer_violation.cr:1	Chiasmus::Graph::LayerViolation	spec/chiasmus/graph/layer_violation_spec.cr	Layer ordering is encapsulated by the Crystal LayerViolation analyzer rather than exported as a mutable constant.
-src/graph/analyses.ts::function::runAnalysis	function	ported	src/chiasmus/graph/analyses.cr:155	Chiasmus::Graph::Analyses.run_analysis	spec/chiasmus/graph/analyses_spec.cr	Ported synchronous graph analysis with snapshot/cache options.
-src/graph/analyses.ts::function::runAnalysisFromGraph	function	ported	src/chiasmus/graph/analyses.cr:240	Chiasmus::Graph::Analyses.run_analysis_from_graph	spec/chiasmus/graph/analyses_spec.cr	Ported analysis over a prebuilt graph.
+src/graph/analyses.ts::const::LAYER_ORDER	const	intentional_divergence	src/chiasmus/graph/layer_violation.cr::const::LAYER_ORDER	Chiasmus::Graph::LayerViolation	spec/chiasmus/graph/layer_violation_spec.cr	Layer ordering is encapsulated by the Crystal LayerViolation analyzer rather than exported as a mutable constant.
+src/graph/analyses.ts::function::runAnalysis	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.run_analysis	Chiasmus::Graph::Analyses.run_analysis	spec/chiasmus/graph/analyses_spec.cr	Ported synchronous graph analysis with snapshot/cache options.
+src/graph/analyses.ts::function::runAnalysisFromGraph	function	ported	src/chiasmus/graph/analyses.cr::method::Analyses.run_analysis_from_graph	Chiasmus::Graph::Analyses.run_analysis_from_graph	spec/chiasmus/graph/analyses_spec.cr	Ported analysis over a prebuilt graph.
 src/graph/analyses.ts::function::runOnGraph	function	ported	src/chiasmus/graph/analyses.cr:295	Chiasmus::Graph::Analyses.handle_analysis_request	spec/chiasmus/graph/analyses_spec.cr	Private dispatch is represented by the Crystal analysis request handler.
-src/graph/cache.ts::function::checkFileCache	function	ported	src/chiasmus/graph/cache.cr:102	Chiasmus::Graph::GraphCache.check_file_cache	spec/chiasmus/graph/cache_spec.cr	Ported cache hit/miss lookup through SQLite WAL storage.
-src/graph/cache.ts::function::clearRepoCache	function	ported	src/chiasmus/graph/cache.cr:173	Chiasmus::Graph::GraphCache.clear_repo_cache	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported per-repository cache clearing.
-src/graph/cache.ts::function::deleteSnapshot	function	ported	src/chiasmus/graph/cache.cr:275	Chiasmus::Graph::GraphCache.delete_snapshot	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported snapshot deletion with a missing-file no-op.
+src/graph/cache.ts::function::checkFileCache	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.check_file_cache	Chiasmus::Graph::GraphCache.check_file_cache	spec/chiasmus/graph/cache_spec.cr	Ported cache hit/miss lookup through SQLite WAL storage.
+src/graph/cache.ts::function::clearRepoCache	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.clear_repo_cache	Chiasmus::Graph::GraphCache.clear_repo_cache	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported per-repository cache clearing.
+src/graph/cache.ts::function::deleteSnapshot	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.delete_snapshot	Chiasmus::Graph::GraphCache.delete_snapshot	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported snapshot deletion with a missing-file no-op.
 src/graph/cache.ts::function::ensureDir	function	intentional_divergence	src/chiasmus/graph/cache.cr:138	Chiasmus::Graph::GraphCache.save_file_cache	spec/chiasmus/graph/cache_spec.cr	SQLite creates its parent directory; no separate JSON-cache directory helper is needed.
 src/graph/cache.ts::function::ensureLockFile	function	intentional_divergence	src/chiasmus/graph/sqlite_cache_store.cr:1	Chiasmus::Graph::SQLiteCacheStore	spec/chiasmus/graph/cache_spec.cr	SQLite WAL transactions replace Node proper-lockfile bootstrap.
 src/graph/cache.ts::function::evictIfOverBudget	function	ported	src/chiasmus/graph/sqlite_cache_store.cr:87	Chiasmus::Graph::SQLiteCacheStore.evict_over_budget	spec/chiasmus/graph/cache_spec.cr	Ported budget eviction in the SQLite cache store.
 src/graph/cache.ts::function::evictLRU	function	ported	src/chiasmus/graph/cache.cr:169	Chiasmus::Graph::GraphCache.evict_lru	spec/chiasmus/graph/cache_spec.cr	Ported LRU eviction facade.
-src/graph/cache.ts::function::listSnapshots	function	ported	src/chiasmus/graph/cache.cr:264	Chiasmus::Graph::GraphCache.list_snapshots	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported named snapshot listing.
-src/graph/cache.ts::function::loadSnapshot	function	ported	src/chiasmus/graph/cache.cr:255	Chiasmus::Graph::GraphCache.load_snapshot	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported snapshot decoding with missing/corrupt cache tolerance.
+src/graph/cache.ts::function::listSnapshots	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.list_snapshots	Chiasmus::Graph::GraphCache.list_snapshots	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported named snapshot listing.
+src/graph/cache.ts::function::loadSnapshot	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.load_snapshot	Chiasmus::Graph::GraphCache.load_snapshot	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported snapshot decoding with missing/corrupt cache tolerance.
 src/graph/cache.ts::function::readManifest	function	intentional_divergence	src/chiasmus/graph/sqlite_cache_store.cr:1	Chiasmus::Graph::SQLiteCacheStore	spec/chiasmus/graph/cache_spec.cr	SQLite replaces the upstream JSON manifest protocol.
-src/graph/cache.ts::function::saveFileCache	function	ported	src/chiasmus/graph/cache.cr:138	Chiasmus::Graph::GraphCache.save_file_cache	spec/chiasmus/graph/cache_spec.cr	Ported persistent per-file graph cache writes.
-src/graph/cache.ts::function::saveSnapshot	function	ported	src/chiasmus/graph/cache.cr:202	Chiasmus::Graph::GraphCache.save_snapshot	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported atomic named graph snapshot writes.
+src/graph/cache.ts::function::saveFileCache	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.save_file_cache	Chiasmus::Graph::GraphCache.save_file_cache	spec/chiasmus/graph/cache_spec.cr	Ported persistent per-file graph cache writes.
+src/graph/cache.ts::function::saveSnapshot	function	ported	src/chiasmus/graph/cache.cr::method::GraphCache.save_snapshot	Chiasmus::Graph::GraphCache.save_snapshot	spec/chiasmus/graph/diff_snapshot_spec.cr	Ported atomic named graph snapshot writes.
 src/graph/cache.ts::function::withRepoLock	function	intentional_divergence	src/chiasmus/graph/sqlite_cache_store.cr:1	Chiasmus::Graph::SQLiteCacheStore	spec/chiasmus/graph/cache_spec.cr	SQLite WAL transactional writes replace proper-lockfile critical sections.
 src/graph/cache.ts::function::writeManifest	function	intentional_divergence	src/chiasmus/graph/sqlite_cache_store.cr:1	Chiasmus::Graph::SQLiteCacheStore	spec/chiasmus/graph/cache_spec.cr	SQLite replaces the upstream JSON manifest protocol.
 src/graph/extractor.ts::function::extractFileGraph	function	ported	src/chiasmus/graph/extractor.cr:219	Chiasmus::Graph::Extractor.extract_single_file	spec/chiasmus/graph/extractor_spec.cr	Ported per-file extraction as a private pure worker used by bounded graph extraction.
-src/graph/extractor.ts::function::extractGraph	function	ported	src/chiasmus/graph/extractor.cr:21	Chiasmus::Graph::Extractor.extract_graph	spec/chiasmus/graph/extractor_spec.cr	Ported graph extraction with bounded parallel workers and persistent cache support.
+src/graph/extractor.ts::function::extractGraph	function	ported	src/chiasmus/graph/extractor.cr::method::Extractor.extract_graph	Chiasmus::Graph::Extractor.extract_graph	spec/chiasmus/graph/extractor_spec.cr	Ported graph extraction with bounded parallel workers and persistent cache support.
 src/graph/parser.ts::const::EXT_MAP	const	ported	src/chiasmus/graph/parser_language_resolver.cr:15	Chiasmus::Graph::Parser::LanguageResolver	spec/chiasmus/graph/parser_spec.cr	Extension mapping is supplied by TreeSitterManager plus registered Crystal adapters.
 src/graph/parser.ts::const::LANGUAGE_CONFIG	const	intentional_divergence	src/chiasmus/graph/parser_service.cr:1	Chiasmus::Graph::Parser::Service	spec/chiasmus/graph/parser_spec.cr	Native grammar-manager configuration replaces upstream WASM language configuration.
 src/graph/parser.ts::function::initWasm	function	intentional_divergence	src/chiasmus/graph/parser.cr:17	Chiasmus::Graph::Parser.init	spec/chiasmus/graph/parser_spec.cr	Grammar manager initialization replaces tree-sitter WASM initialization.
 src/graph/parser.ts::function::loadLanguageAsync	function	ported	src/chiasmus/graph/parser.cr:58	Chiasmus::Graph::Parser.get_language_async	spec/chiasmus/graph/async_concurrency_spec.cr	Ported asynchronous, coalesced native grammar loading.
-src/graph/parser.ts::function::parseSourceAsync	function	ported	src/chiasmus/graph/parser.cr:45	Chiasmus::Graph::Parser.parse_source_async	spec/chiasmus/graph/parser_spec.cr	Ported asynchronous parse service API.
+src/graph/parser.ts::function::parseSourceAsync	function	ported	src/chiasmus/graph/parser.cr::method::Parser.parse_source_async	Chiasmus::Graph::Parser.parse_source_async	spec/chiasmus/graph/parser_spec.cr	Ported asynchronous parse service API.
 src/graph/suffix-index.ts::const::EMPTY_SUFFIX_INDEX	const	ported	src/chiasmus/graph/suffix_index.cr:37	Chiasmus::Graph::SuffixIndex.empty	spec/chiasmus/graph/suffix_index_spec.cr	Ported empty suffix-index factory.
-src/graph/suffix-index.ts::method::size	method	ported	src/chiasmus/graph/suffix_index.cr:26	Chiasmus::Graph::SuffixIndex#size	spec/chiasmus/graph/suffix_index_spec.cr	Ported suffix-index cardinality.
+src/graph/suffix-index.ts::method::size	method	ported	src/chiasmus/graph/suffix_index.cr::method::Graph.size	Chiasmus::Graph::SuffixIndex#size	spec/chiasmus/graph/suffix_index_spec.cr	Ported suffix-index cardinality.
 src/graph/tsconfig-aliases.ts::const::EMPTY_TSCONFIG_ALIASES	const	ported	src/chiasmus/graph/tsconfig_aliases.cr:31	Chiasmus::Graph::TsconfigAliasMap.empty	spec/chiasmus/graph/tsconfig_aliases_spec.cr	Ported empty alias-map factory.
-src/graph/tsconfig-aliases.ts::method::rewrite	method	ported	src/chiasmus/graph/tsconfig_aliases.cr:27	Chiasmus::Graph::TsconfigAliasMap#rewrite	spec/chiasmus/graph/tsconfig_aliases_spec.cr	Ported tsconfig path alias rewriting.
+src/graph/tsconfig-aliases.ts::method::rewrite	method	ported	src/chiasmus/graph/tsconfig_aliases.cr::method::TsconfigAliasMap.rewrite	Chiasmus::Graph::TsconfigAliasMap#rewrite	spec/chiasmus/graph/tsconfig_aliases_spec.cr	Ported tsconfig path alias rewriting.
 src/graph/type-env.ts::method::allBindings	method	intentional_divergence	src/chiasmus/graph/type_env.cr:1	Chiasmus::Graph::TypeEnv	spec/chiasmus/graph/type_env_spec.cr	Crystal resolves type evidence while collecting AST facts rather than exposing a mutable per-scope binding map.
-src/graph/type-env.ts::method::lookup	method	intentional_divergence	src/chiasmus/graph/resolve_calls.cr:1	Chiasmus::Graph::ResolveCalls	spec/chiasmus/graph/type_env_spec.cr	Qualified-call resolution consumes collected type evidence instead of a public TypeEnv lookup API.
-src/graph/type-env.ts::method::resolveChain	method	intentional_divergence	src/chiasmus/graph/resolve_calls.cr:157	Chiasmus::Graph::ResolveCalls.resolve_chain	spec/chiasmus/graph/type_env_spec.cr	Resolution-chain logic is private to the Crystal call resolver.
+src/graph/type-env.ts::method::lookup	method	intentional_divergence	src/chiasmus/index/project_index.cr::method::ProjectIndex.lookup	Chiasmus::Graph::ResolveCalls; symbol lives in src/chiasmus/index/project_index.cr	spec/chiasmus/graph/type_env_spec.cr	Qualified-call resolution consumes collected type evidence instead of a public TypeEnv lookup API.
+src/graph/type-env.ts::method::resolveChain	method	intentional_divergence	src/chiasmus/graph/resolve_calls.cr::method::CallResolver.resolve_chain	Chiasmus::Graph::ResolveCalls.resolve_chain	spec/chiasmus/graph/type_env_spec.cr	Resolution-chain logic is private to the Crystal call resolver.
 src/llm/anthropic.ts::method::AnthropicAdapter.complete	method	intentional_divergence	src/chiasmus/llm/types.cr:218	Chiasmus::LLM.agent	-	Crig owns Anthropic completion transport and timeout behavior.
 src/llm/azure-openai.ts::method::AzureOpenAIEmbeddingAdapter.dimension	method	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:151	Chiasmus::MCPServer::Tools::SearchTool	-	Crig embedding models expose their own dimensions; Azure's Node adapter is not duplicated.
 src/llm/azure-openai.ts::method::AzureOpenAIEmbeddingAdapter.embed	method	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:151	Chiasmus::MCPServer::Tools::SearchTool	-	Crig owns provider embedding transport; Azure provider credentials are supported by Crystal factory wiring.
@@ -529,8 +529,8 @@ src/llm/mock.ts::method::MockLLMAdapter.onMatch	method	intentional_divergence	sp
 src/llm/openai-compatible.ts::method::OpenAICompatibleAdapter.complete	method	intentional_divergence	src/chiasmus/llm/types.cr:218	Chiasmus::LLM.agent	-	Crig owns OpenAI-compatible completion transport.
 src/llm/openai-compatible.ts::method::OpenAICompatibleEmbeddingAdapter.dimension	method	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:151	Chiasmus::MCPServer::Tools::SearchTool	-	Crig embedding models own dimensions and request shape.
 src/llm/openai-compatible.ts::method::OpenAICompatibleEmbeddingAdapter.embed	method	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:151	Chiasmus::MCPServer::Tools::SearchTool	-	Crig owns OpenAI-compatible embedding transport.
-src/config.ts::function::parseLocalEmbeddings	function	ported	src/chiasmus/utils/config.cr:127	Chiasmus::Utils::Config.parse_local_embeddings	spec/chiasmus/utils/config_spec.cr	Ported field-by-field localEmbeddings normalization, including non-object rejection and preservation of valid sibling fields.
-src/config.ts::interface::LocalEmbeddingsConfig	interface	ported	src/chiasmus/utils/config.cr:10	Chiasmus::Utils::Config::LocalEmbeddingsConfig	spec/chiasmus/utils/config_spec.cr	Ported enabled/model/dimension/modelsDir configuration schema.
+src/config.ts::function::parseLocalEmbeddings	function	ported	src/chiasmus/utils/config.cr::method::Config.parse_local_embeddings	Chiasmus::Utils::Config.parse_local_embeddings	spec/chiasmus/utils/config_spec.cr	Ported field-by-field localEmbeddings normalization, including non-object rejection and preservation of valid sibling fields.
+src/config.ts::interface::LocalEmbeddingsConfig	interface	ported	src/chiasmus/utils/config.cr::class::LocalEmbeddingsConfig	Chiasmus::Utils::Config::LocalEmbeddingsConfig	spec/chiasmus/utils/config_spec.cr	Ported enabled/model/dimension/modelsDir configuration schema.
 src/llm/local-embeddings.ts::class::LocalEmbeddingAdapter	class	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:184	SearchTool.resolve_embedding_resolution	spec/mcp_server/tools/search_embedding_spec.cr	Ollama/Crig replaces Node node-llama-cpp sessions.
 src/llm/local-embeddings.ts::const::DEFAULT_BATCH_SIZE	const	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:184	SearchTool.resolve_embedding_resolution	-	Ollama owns batching.
 src/llm/local-embeddings.ts::function::defaultLoadModel	function	intentional_divergence	src/chiasmus/mcp_server/tools/search.cr:184	SearchTool.resolve_embedding_resolution	-	No Node GGUF loader in Crystal.
@@ -557,42 +557,39 @@ src/llm/local-embeddings.ts::type::LoadModelFn	type	intentional_divergence	src/c
 src/mcp-server.ts::function::createChiasmusServer	function	ported	src/chiasmus/mcp_server/server.cr:141	Chiasmus::MCPServer::Server#initialize	spec/chiasmus/mcp_server/repo_config_startup_spec.cr	Ported explicit Chiasmus home isolation and injected Crig-agent construction.
 src/mcp-server.ts::function::handleCraft	function	ported	src/chiasmus/mcp_server/tools/craft.cr:12	Chiasmus::MCPServer::Tools::CraftTool#invoke	spec/mcp_server/tools/craft_spec.cr	Ported typed MCP handler; verified examples serialize testResult on the wire.
 src/mcp-server.ts::function::handleFormalize	function	ported	src/chiasmus/mcp_server/tools/formalize.cr:10	Chiasmus::MCPServer::Tools::FormalizeTool#invoke	spec/mcp_server/tools/formalize_spec.cr	Ported handler as typed MCP tool.
-src/mcp-server.ts::function::handleGraph	function	ported	src/chiasmus/mcp_server/tools/graph.cr:13	Chiasmus::MCPServer::Tools::GraphTool#invoke	spec/chiasmus/graph/analyses_spec.cr, spec/mcp_server/tools/graph_spec.cr, spec/mcp_server/tools/graph_diff_spec.cr, spec/mcp_server/mcp_integration_spec.cr	Ported handler with native MCP result projection, raw request-shape validation, durable asynchronous snapshot receipts, partial-read warnings/10 MiB guard, and upstream boolean cache opt-in; object cache options remain a documented Crystal extension.
-src/mcp-server.ts::function::handleLearn	function	ported	src/chiasmus/mcp_server/tools/learn.cr:11	Chiasmus::MCPServer::Tools::LearnTool#invoke	spec/mcp_server/tools/learn_spec.cr	Ported upstream learned-template details and non-error rejection outcome; tool remains capability-gated without an LLM.
-src/mcp-server.ts::function::handleMap	function	ported	src/chiasmus/mcp_server/tools/map.cr:12	Chiasmus::MCPServer::Tools::MapTool#invoke	spec/mcp_server/tools/map_project_index_spec.cr	Ported handler with map payloads, overview controls, request validation, boolean cache opt-in, and upstream partial-read warnings/10 MiB guard.
 src/mcp-server.ts::function::handleSearch	function	ported	src/chiasmus/mcp_server/tools/search.cr:30	Chiasmus::MCPServer::Tools::SearchTool#invoke	spec/mcp_server/tools/search_spec.cr, spec/mcp_server/mcp_integration_spec.cr	Ported handler with raw request-shape validation, typed unreadable-file warnings, and successful empty-corpus responses; tool remains capability-gated without embeddings.
 src/mcp-server.ts::function::handleSolve	function	ported	src/chiasmus/mcp_server/tools/solve.cr:11	Chiasmus::MCPServer::Tools::SolveTool#invoke	spec/mcp_server/tools/solve_spec.cr	Normal responses serialize upstream templateUsed and compact correction history entries; no-LLM fallback returns upstream-compatible template, solver, and instructions.
 src/mcp-server.ts::function::handleVerify	function	ported	src/chiasmus/mcp_server/tools/verify.cr:11	Chiasmus::MCPServer::Tools::VerifyTool#invoke	spec/mcp_server/tools/verify_spec.cr	Ported typed MCP handler; schema advertises upstream input/Mermaid contracts and results serialize unsatCore.
 src/mcp-server.ts::method::complete	method	intentional_divergence	src/chiasmus/llm/mock_adapter.cr:46	Chiasmus::LLM::MockAdapter.create_agent	spec/chiasmus/formalize/engine_spec.cr	Crig agent completion boundary replaces the upstream LLMAdapter complete method.
-src/review.ts::const::VALID_FOCUS	const	ported	src/chiasmus/review.cr:33	Chiasmus::Review::VALID_FOCUS	spec/chiasmus/review_spec.cr	Ported exact review focus set and validation.
-src/search/embedding-cache.ts::method::EmbeddingCache.get	method	ported	src/chiasmus/search/embedding_cache.cr:32	EmbeddingCache#get	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.hash	method	ported	src/chiasmus/search/embedding_cache.cr:28	EmbeddingCache.hash	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.load	method	ported	src/chiasmus/search/embedding_cache.cr:94	EmbeddingCache#load	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.partitionMissing	method	ported	src/chiasmus/search/embedding_cache.cr:59	EmbeddingCache#partition_missing	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.put	method	ported	src/chiasmus/search/embedding_cache.cr:36	EmbeddingCache#put	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.putMany	method	ported	src/chiasmus/search/embedding_cache.cr:51	EmbeddingCache#put_many	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.save	method	ported	src/chiasmus/search/embedding_cache.cr:75	EmbeddingCache#save	-	Ported
-src/search/embedding-cache.ts::method::EmbeddingCache.size	method	ported	src/chiasmus/search/embedding_cache.cr:123	EmbeddingCache#size	-	Ported
-src/search/engine.ts::function::runSearch	function	ported	src/chiasmus/search/engine.cr:81	SearchEngine.run_search	-	Ported via Crig model and VectorStore
-src/search/vector-store.ts::method::VectorStore.add	method	ported	src/chiasmus/search/vector_store.cr:48	VectorStore#add	-	Ported
-src/search/vector-store.ts::method::VectorStore.has	method	ported	src/chiasmus/search/vector_store.cr:60	VectorStore#has?	-	Ported
-src/search/vector-store.ts::method::VectorStore.ids	method	ported	src/chiasmus/search/vector_store.cr:68	VectorStore#ids	-	Ported
-src/search/vector-store.ts::method::VectorStore.parse	method	ported	src/chiasmus/search/vector_store.cr:112	VectorStore.parse	-	Ported
-src/search/vector-store.ts::method::VectorStore.remove	method	ported	src/chiasmus/search/vector_store.cr:56	VectorStore#remove	-	Ported
-src/search/vector-store.ts::method::VectorStore.search	method	ported	src/chiasmus/search/vector_store.cr:72	VectorStore#search	-	Ported
-src/search/vector-store.ts::method::VectorStore.serialize	method	ported	src/chiasmus/search/vector_store.cr:92	VectorStore#serialize	-	Ported
-src/search/vector-store.ts::method::VectorStore.size	method	ported	src/chiasmus/search/vector_store.cr:64	VectorStore#size	-	Ported
-src/solvers/correction-loop.ts::function::correctionLoop	function	ported	src/chiasmus/solvers/correction_loop.cr:26	Solvers.correction_loop	spec/chiasmus/solvers/correction_loop_spec.cr	Ported bounded correction lifecycle with deterministic error history, bounded retries, and valid-UNSAT convergence.
+src/review.ts::const::VALID_FOCUS	const	ported	src/chiasmus/review.cr::const::VALID_FOCUS	Chiasmus::Review::VALID_FOCUS	spec/chiasmus/review_spec.cr	Ported exact review focus set and validation.
+src/search/embedding-cache.ts::method::EmbeddingCache.get	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.get	EmbeddingCache#get	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.hash	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.hash	EmbeddingCache.hash	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.load	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.load	EmbeddingCache#load	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.partitionMissing	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.partition_missing	EmbeddingCache#partition_missing	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.put	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.put	EmbeddingCache#put	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.putMany	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.put_many	EmbeddingCache#put_many	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.save	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.save	EmbeddingCache#save	-	Ported
+src/search/embedding-cache.ts::method::EmbeddingCache.size	method	ported	src/chiasmus/search/embedding_cache.cr::method::EmbeddingCache.size	EmbeddingCache#size	-	Ported
+src/search/engine.ts::function::runSearch	function	ported	src/chiasmus/search/engine.cr::method::SearchEngine.run_search	SearchEngine.run_search	-	Ported via Crig model and VectorStore
+src/search/vector-store.ts::method::VectorStore.add	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.add	VectorStore#add	-	Ported
+src/search/vector-store.ts::method::VectorStore.has	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.has?	VectorStore#has?	-	Ported
+src/search/vector-store.ts::method::VectorStore.ids	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.ids	VectorStore#ids	-	Ported
+src/search/vector-store.ts::method::VectorStore.parse	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.parse	VectorStore.parse	-	Ported
+src/search/vector-store.ts::method::VectorStore.remove	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.remove	VectorStore#remove	-	Ported
+src/search/vector-store.ts::method::VectorStore.search	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.search	VectorStore#search	-	Ported
+src/search/vector-store.ts::method::VectorStore.serialize	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.serialize	VectorStore#serialize	-	Ported
+src/search/vector-store.ts::method::VectorStore.size	method	ported	src/chiasmus/search/vector_store.cr::method::VectorStore.size	VectorStore#size	-	Ported
+src/solvers/correction-loop.ts::function::correctionLoop	function	ported	src/chiasmus/solvers/correction_loop.cr::method::Solvers.correction_loop	Solvers.correction_loop	spec/chiasmus/solvers/correction_loop_spec.cr	Ported bounded correction lifecycle with deterministic error history, bounded retries, and valid-UNSAT convergence.
 src/solvers/prolog-solver.ts::function::getPl	function	intentional_divergence	src/chiasmus/solvers/prolog_solver.cr:118	PrologRuntime.shared	-	Crolog owns the shared SWI runtime on a dedicated actor instead of exposing Node getPl
-src/solvers/prolog-solver.ts::method::dispose	method	ported	src/chiasmus/solvers/prolog_solver.cr:58	PrologSolver#dispose	-	Ported runtime client release
+src/solvers/prolog-solver.ts::method::dispose	method	ported	src/chiasmus/solvers/prolog_solver.cr::method::PrologSolver.dispose	PrologSolver#dispose	-	Ported runtime client release
 src/solvers/prolog-solver.ts::method::solve	method	ported	src/chiasmus/solvers/prolog_solver.cr:32	PrologSolver#solve	-	Ported through Crolog worker actor
 src/solvers/session.ts::method::SolverSession.constructor	method	ported	src/chiasmus/solvers/session.cr:25	SolverSession#initialize	-	Ported session initialization
-src/solvers/session.ts::method::SolverSession.create	method	ported	src/chiasmus/solvers/session.cr:31	SolverSession.create	spec/chiasmus/solvers/session_spec.cr	Ported factory with isolated IDs and Z3/Prolog session coverage.
-src/solvers/session.ts::method::SolverSession.dispose	method	ported	src/chiasmus/solvers/session.cr:126	SolverSession#dispose	spec/chiasmus/solvers/session_spec.cr	Ported worker teardown; disposing one Z3 facade does not interrupt another session.
-src/solvers/session.ts::method::SolverSession.solve	method	ported	src/chiasmus/solvers/session.cr:71	SolverSession#solve	spec/chiasmus/solvers/session_spec.cr	Ported dispatch through per-session Prolog actor and shared serialized Z3 runtime.
+src/solvers/session.ts::method::SolverSession.create	method	ported	src/chiasmus/solvers/session.cr::method::SolverSession.create	SolverSession.create	spec/chiasmus/solvers/session_spec.cr	Ported factory with isolated IDs and Z3/Prolog session coverage.
+src/solvers/session.ts::method::SolverSession.dispose	method	ported	src/chiasmus/solvers/session.cr::method::SolverSession.dispose	SolverSession#dispose	spec/chiasmus/solvers/session_spec.cr	Ported worker teardown; disposing one Z3 facade does not interrupt another session.
+src/solvers/session.ts::method::SolverSession.solve	method	ported	src/chiasmus/solvers/session.cr::method::SolverSession.solve	SolverSession#solve	spec/chiasmus/solvers/session_spec.cr	Ported dispatch through per-session Prolog actor and shared serialized Z3 runtime.
 src/solvers/z3-solver.ts::function::createZ3Solver	function	ported	src/chiasmus/solvers/z3_solver.cr:15	Z3Solver.new	-	Ported Crystal factory
-src/solvers/z3-solver.ts::method::dispose	method	ported	src/chiasmus/solvers/z3_solver.cr:35	Z3Solver#dispose	spec/chiasmus/solvers/z3_solver_spec.cr	Facade disposal is idempotent and rejects subsequent work without stopping the shared process runtime.
-src/solvers/z3-solver.ts::method::solve	method	ported	src/chiasmus/solvers/z3_solver.cr:24	Z3Solver#solve	spec/chiasmus/solvers/z3_solver_spec.cr	Ported serialized invocation, timeout recovery, concurrent-request handling, and disposed-facade rejection.
+src/solvers/z3-solver.ts::method::dispose	method	ported	src/chiasmus/solvers/z3_solver.cr::method::Z3Solver.dispose	Z3Solver#dispose	spec/chiasmus/solvers/z3_solver_spec.cr	Facade disposal is idempotent and rejects subsequent work without stopping the shared process runtime.
+src/solvers/z3-solver.ts::method::solve	method	ported	src/chiasmus/solvers/z3_solver.cr::method::Z3Solver.solve	Z3Solver#solve	spec/chiasmus/solvers/z3_solver_spec.cr	Ported serialized invocation, timeout recovery, concurrent-request handling, and disposed-facade rejection.
 src/graph/extract-sexp.ts::const::CL_BINDING_HEADS	const	ported	src/chiasmus/graph/sexp_source_extractor.cr:119	SexpSourceExtractor	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Absorbed into Common Lisp lexical-binding handling
 src/graph/extract-sexp.ts::const::CL_CLASS_HEADS	const	ported	src/chiasmus/graph/sexp_source_extractor.cr:117	SexpSourceExtractor	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Absorbed into COMMON_LISP_CLASSES
 src/graph/extract-sexp.ts::const::CL_CONTAINER_HEADS	const	ported	src/chiasmus/graph/sexp_source_extractor.cr:185	SexpSourceExtractor	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Absorbed into forms_to_scan
@@ -615,7 +612,7 @@ src/graph/extract-sexp.ts::const::SCM_SPECIAL_FORMS	const	ported	src/chiasmus/gr
 src/graph/extract-sexp.ts::const::SCM_STRUCT_HEADS	const	ported	src/chiasmus/graph/sexp_source_extractor.cr:284	SexpSourceExtractor	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Handled by Scheme structure definitions
 src/graph/extract-sexp.ts::const::SCM_SYNTAX_DEFINE_HEADS	const	ported	src/chiasmus/graph/sexp_source_extractor.cr:114	SexpSourceExtractor	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported as SCHEME_MACROS
 src/graph/extract-sexp.ts::function::addExports	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:148	SexpSourceExtractor.extract	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Inlined export emission
-src/graph/extract-sexp.ts::function::addImport	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:325	SexpSourceExtractor.add_import	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported as add_import
+src/graph/extract-sexp.ts::function::addImport	function	ported	src/chiasmus/graph/sexp_source_extractor.cr::method::SexpSourceExtractor.add_import	SexpSourceExtractor.add_import	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported as add_import
 src/graph/extract-sexp.ts::function::childScope	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:402	SexpSourceExtractor.walk_call	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Inlined lexical scope copies
 src/graph/extract-sexp.ts::function::clBindFlat	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:435	SexpSourceExtractor.walk_call	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Handled by multiple-value binding scope
 src/graph/extract-sexp.ts::function::clBindParams	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:486	SexpSourceExtractor.lambda_parameters	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported parameter binding extraction
@@ -630,9 +627,9 @@ src/graph/extract-sexp.ts::function::collapse	function	ported	src/chiasmus/graph
 src/graph/extract-sexp.ts::function::define	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:295	SexpSourceExtractor.add_definition	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported definition emission
 src/graph/extract-sexp.ts::function::makeEmit	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:457	SexpSourceExtractor.emit	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported call emission
 src/graph/extract-sexp.ts::function::packageOfCaller	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:527	SexpSourceExtractor.resolve_common_lisp_package_calls	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Inlined package lookup
-src/graph/extract-sexp.ts::function::qualify	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:542	SexpSourceExtractor.qualify	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported package qualification
+src/graph/extract-sexp.ts::function::qualify	function	ported	src/chiasmus/graph/sexp_source_extractor.cr::method::SexpSourceExtractor.qualify	SexpSourceExtractor.qualify	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported package qualification
 src/graph/extract-sexp.ts::function::resolve	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:537	SexpSourceExtractor.resolve_name	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported local call resolution
-src/graph/extract-sexp.ts::function::resolveCommonLispPackageCalls	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:510	SexpSourceExtractor.resolve_common_lisp_package_calls	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported cross-file package resolution
+src/graph/extract-sexp.ts::function::resolveCommonLispPackageCalls	function	ported	src/chiasmus/graph/sexp_source_extractor.cr::method::SexpSourceExtractor.resolve_common_lisp_package_calls	SexpSourceExtractor.resolve_common_lisp_package_calls	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported cross-file package resolution
 src/graph/extract-sexp.ts::function::scmArglist	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:566	SexpSourceExtractor.signature_from	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported signature extraction
 src/graph/extract-sexp.ts::function::scmBindFlat	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:402	SexpSourceExtractor.walk_call	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Inlined lexical binding scope
 src/graph/extract-sexp.ts::function::scmBindParams	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:486	SexpSourceExtractor.lambda_parameters	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported parameter binding extraction
@@ -643,17 +640,230 @@ src/graph/extract-sexp.ts::function::scmLambdaSignature	function	ported	src/chia
 src/graph/extract-sexp.ts::function::scmLibraryName	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:334	SexpSourceExtractor.import_name	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported import library normalization
 src/graph/extract-sexp.ts::function::scmTopLevelForms	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:185	SexpSourceExtractor.forms_to_scan	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported top-level form selection
 src/graph/extract-sexp.ts::function::scmWalkCalls	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:385	SexpSourceExtractor.walk_calls	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported call walker
-src/graph/extract-sexp.ts::function::stringValue	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:559	SexpSourceExtractor.string_value	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported string unquoting
+src/graph/extract-sexp.ts::function::stringValue	function	ported	src/chiasmus/graph/sexp_source_extractor.cr::method::SexpSourceExtractor.string_value	SexpSourceExtractor.string_value	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported string unquoting
 src/graph/extract-sexp.ts::function::visit	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:416	SexpSourceExtractor.walk_call	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Inlined recursive visit
 src/graph/extract-sexp.ts::function::walkCommonLisp	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:243	SexpSourceExtractor.extract	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported Common Lisp source extraction
 src/graph/extract-sexp.ts::function::walkScheme	function	ported	src/chiasmus/graph/sexp_source_extractor.cr:243	SexpSourceExtractor.extract	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported Scheme source extraction
 src/graph/extract-sexp.ts::interface::ClDefun	interface	ported	src/chiasmus/graph/sexp_source_extractor.cr:368	SexpSourceExtractor.collect_calls_for_definition	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Represented by local call-context variables
-src/graph/extract-sexp.ts::type::Emit	type	ported	src/chiasmus/graph/sexp_source_extractor.cr:457	SexpSourceExtractor.emit	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Represented by call emitter
+src/graph/extract-sexp.ts::type::Emit	type	ported	src/chiasmus/graph/sexp_source_extractor.cr::method::SexpSourceExtractor.emit	SexpSourceExtractor.emit	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Represented by call emitter
 src/graph/graph-util.ts::const::NAMESPACE_SEPARATORS	const	ported	src/chiasmus/graph/map.cr:221	CodebaseMap.resolve_symbol_names	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported package separator matching
-src/graph/graph-util.ts::function::resolveSymbolNames	function	ported	src/chiasmus/graph/map.cr:221	CodebaseMap.resolve_symbol_names	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported unqualified symbol matching
+src/graph/graph-util.ts::function::resolveSymbolNames	function	ported	src/chiasmus/graph/map.cr::method::CodebaseMap.resolve_symbol_names	CodebaseMap.resolve_symbol_names	 spec/chiasmus/graph/sexp_source_extractor_spec.cr	Ported unqualified symbol matching
 src/graph/parser.ts::const::PACKAGE_ROOT	const	intentional_divergence	src/chiasmus/graph/parser_service.cr:1	Parser::Service	 spec/chiasmus/graph/parser_spec.cr	Native grammar manager replaces upstream package-root WASM lookup
 src/solvers/prolog-solver.ts::function::solveProgram	function	ported	src/chiasmus/solvers/prolog_solver.cr:278	PrologRuntime.solve_batch_sync	spec/chiasmus/solvers/prolog_solver_spec.cr	Consults one isolated module and executes ordered batch queries
-src/solvers/prolog-solver.ts::function::solveSessionQuery	function	ported	src/chiasmus/solvers/prolog_solver.cr:307	PrologRuntime.solve_session_query	spec/chiasmus/solvers/prolog_solver_spec.cr	Runs one goal in the already-consulted module
+src/solvers/prolog-solver.ts::function::solveSessionQuery	function	ported	src/chiasmus/solvers/prolog_solver.cr::method::PrologRuntime.solve_session_query	PrologRuntime.solve_session_query	spec/chiasmus/solvers/prolog_solver_spec.cr	Runs one goal in the already-consulted module
 src/solvers/prolog-solver.ts::method::solveBatch	method	ported	src/chiasmus/solvers/prolog_solver.cr:55	PrologSolver.solve_batch	spec/chiasmus/solvers/prolog_solver_spec.cr	Ported ordered shared-program batch API
-src/solvers/session.ts::method::SolverSession.solveBatch	method	ported	src/chiasmus/solvers/session.cr:111	SolverSession.solve_batch	spec/chiasmus/solvers/prolog_solver_spec.cr	Session worker carries one batch request atomically
-src/solvers/types.ts::interface::PrologBatchInput	interface	ported	src/chiasmus/solvers/types.cr:94	PrologBatchInput	spec/chiasmus/solvers/prolog_solver_spec.cr	Ported batch input record
+src/solvers/session.ts::method::SolverSession.solveBatch	method	ported	src/chiasmus/solvers/session.cr::method::SolverSession.solve_batch	SolverSession.solve_batch	spec/chiasmus/solvers/prolog_solver_spec.cr	Session worker carries one batch request atomically
+src/solvers/types.ts::interface::PrologBatchInput	interface	ported	src/chiasmus/solvers/types.cr::class::PrologBatchInput	PrologBatchInput	spec/chiasmus/solvers/prolog_solver_spec.cr	Ported batch input record
+src/child/pool.ts::class::ChildPool	class	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::const::DISCONNECT_GRACE_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::const::LOADER_FLAGS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::const::MAX_TIMER_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::const::POOL_DEFAULTS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::childEntry	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::killOnExit	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::loaderFlags	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::messageOf	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::onAbort	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::positiveInt	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::setRef	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::function::switchedOff	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::ChildJob	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::ChildKind	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::ChildPoolOptions	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::JobMessage	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::Pending	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::ResultMessage	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::interface::Slot	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.armIdleTimer	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.cancel	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.cancelledResult	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.clearIdleTimer	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.clearJobTimer	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.close	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.constructor	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.entryAvailable	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.kill	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.onDeath	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.onDisconnect	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.onMessage	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.onTimeout	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.outOfService	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.pid	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.pump	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.retire	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.run	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::method::ChildPool.spawn	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/pool.ts::type::RecycleReason	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/serve.ts::const::WATCHDOG	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/serve.ts::function::send	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/child/serve.ts::function::serveJobs	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/formalize/engine.ts::type::FormalizationLibrary	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/adapter-registry.ts::function::addAdapter	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/adapter-registry.ts::function::discoveryStarted	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/adapter-registry.ts::function::hasCodeRegisteredAdapters	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/cache.ts::function::emptyManifest	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/cache.ts::function::loadManifest	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/cache.ts::function::markWriteInProgress	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/cache.ts::function::reclaimAbandonedWrite	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/cache.ts::function::removeEntries	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/cache.ts::function::writeMarkerPath	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::class::GraphChildPool	class	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::const::GRAPH	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::function::childEntryFor	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::function::currentCwd	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::function::getGraphChildPool	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::function::poolOptionsFromEnv	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::function::runGraphTool	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::function::shutdownGraphChild	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::interface::GraphJob	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::interface::GraphJobMessage	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::method::GraphChildPool.constructor	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::type::GraphChildPoolOptions	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::type::GraphResultMessage	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/child-pool.ts::type::GraphTool	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/extractor.ts::function::extractFileGraphUnguarded	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/graph-child.ts::function::adoptParentContext	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/graph-util.ts::function::entriesByName	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/graph-util.ts::interface::UndirectedView	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::const::BETWEENNESS_PIVOTS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::const::BETWEENNESS_PIVOT_SEED	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::const::EXACT_BETWEENNESS_MAX_NODES	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::function::analyzeBridges	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::function::mulberry32	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::function::sampledBetweenness	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::function::topBridges	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::interface::BetweennessApproximation	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::interface::BridgeAnalysis	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/insights.ts::interface::BridgeOptions	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::const::MAX_GROUP_EDGES	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::const::STATE_TRANSITION	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::addNode	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::afterSource	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::arrow	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::group	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::isClose	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::isIdChar	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::isLineTerminator	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::isLinkChar	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::isOpen	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::isWs	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::link	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::matchFlowchartChain	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::matchFlowchartEdge	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::node	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::skipId	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::function::skipWs	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::type::EdgeMatch	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/mermaid.ts::type::StatementNode	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/parser.ts::function::isFatalWasmError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/parser.ts::function::noteWasmError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/parser.ts::function::wasmFailure	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/tool-handlers.ts::const::GRAPH_ANALYSES	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/tool-handlers.ts::function::handleGraph	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/graph/tool-handlers.ts::function::handleMap	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::class::BodyTooLargeError	class	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::DEFAULT_HOST	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::DEFAULT_MAX_BODY_BYTES	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::DEFAULT_MAX_SESSIONS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::DEFAULT_PATH	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::DEFAULT_PORT	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::DEFAULT_SESSION_TTL_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::LOOPBACK_HOSTNAMES	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::MAX_TIMER_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::SHUTDOWN_DEADLINE_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::const::WILDCARD_HOSTNAMES	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::allowedHostnames	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::busy	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::closableEmbedding	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::close	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::closeSession	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::closeUnlessRegistered	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::disposeEmbedding	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::disposeSession	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::exitOnShutdownSignals	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::handle	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::headerCount	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::hostnameOf	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::hostnameOfAllowedHost	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::idleAgain	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::jsonRpcError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::normalizePath	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::parseHostList	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::parseHttpOptions	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::parseInteger	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::printHelp	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::readJsonBody	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::readValue	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::refreshSession	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::refusal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::release	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::requestPath	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::sendJson	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::startChiasmusHttpServer	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::stop	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::tooLarge	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::function::trackRequests	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::type::ChiasmusHttpServer	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::type::HttpOptions	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::type::JsonRpcErrorCode	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/mcp-http-server.ts::type::Session	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/skills/library.ts::const::ENSURE_METADATA_ROW_SQL	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/skills/library.ts::method::SkillLibrary.addLearned	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::class::SolverChildPool	class	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::const::MAX_RESULT_CHARS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::const::SOLVER_IDLE_TIMEOUT_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::const::SOLVER_MAX_JOBS_PER_CHILD	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::capResults	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::createChildSolver	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::fits	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::getSolverChildPool	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::jsonLength	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::run	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::shutdownSolverChildren	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::solverChildEnabled	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::solverKind	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::function::solverPoolOptionsFromEnv	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::interface::SolverJob	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::interface::SolverJobMessage	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::method::SolverChildPool.constructor	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::method::dispose	method	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/child-pool.ts::type::SolverChildPoolOptions	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::abortError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::exitOnFatalSolverError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::fatalWasmError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::isFatalWasmError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::reportFatalSolverError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::rethrowIfFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::function::setFatalSolverErrorHandler	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/fatal.ts::type::FatalSolverErrorHandler	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/prolog-solver.ts::function::isFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/prolog-solver.ts::function::markFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/prolog-solver.ts::function::onExit	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/prolog-solver.ts::function::rethrowIfFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/prolog-solver.ts::function::solveLoaded	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/prolog-solver.ts::function::unavailable	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/solver-child.ts::function::createSolver	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/solver-child.ts::function::messageOf	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/solver-child.ts::function::solve	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/types.ts::interface::SolveOptions	interface	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::checkSmtlib	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::evalConstant	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::markFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::markIfFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::readModel	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::readUnsatCore	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::runExclusive	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::solveInFreshContext	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::solveUnlessFatal	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::throwIfError	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::unavailable	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::function::z3AllocatedBytes	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+src/solvers/z3-solver.ts::type::Z3Core	type	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::const::SETTLE_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::const::STOP_AFTER_MS	const	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::function::alive	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::function::childPid	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::function::report	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::function::sleep	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::function::small	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
+tests/graph/fixtures/graph-job-mid-walk.ts::function::text	function	missing	-	-	-	vendor refresh e3e8aa5: not yet ported
