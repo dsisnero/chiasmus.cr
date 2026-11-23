@@ -56,6 +56,26 @@ PORT_PARSER=tree-sitter "${SKILL_DIR}/scripts/check_source_parity.sh" . plans/in
 PORT_PARSER=tree-sitter "${SKILL_DIR}/scripts/check_test_parity.sh" . plans/inventory/typescript_test_parity.tsv vendor/chiasmus typescript
 ```
 
+Additional skill scripts for porting work (skill `v1.12.0`+):
+
+```bash
+# gate the curated kind sets against what discovery emits, with row counts
+python3 "${SKILL_DIR}/scripts/check_kind_vocabulary.py" --scan rust=vendor/<upstream>
+# rewrite ledger refs from files to symbols in a copy (staged, never guesses)
+python3 "${SKILL_DIR}/scripts/migrate_crystal_refs.py" \
+  --ledger plans/inventory/<lang>_port_inventory.tsv --port-dir src --port-root . \
+  --out plans/inventory/<lang>_port_inventory.migrated.tsv
+# per-declaration vendor bump report (phase + ledger status per declaration)
+python3 "${SKILL_DIR}/scripts/vendor_drift.py" --vendor vendor/<upstream> \
+  --old <previous-tag> --new <new-tag> --scan-subdirs <src> <tests> \
+  --ledger plans/inventory/<lang>_port_inventory.tsv \
+  --triage plans/inventory/<version>_delta_triage.tsv \
+  --out plans/inventory/<version>_delta_symbols.tsv
+```
+
+`PORT_CRYSTAL_SOURCE=src` makes `check_port_inventory` verify symbol refs
+(`path::kind::name`) against Crystal discovery instead of only checking the file.
+
 Run the skill scripts directly or through thin forwarding wrappers. Do not use
 copied parity scripts: updating the installed skill does not update copies.
 Confirm `PARITY_DISCOVERY_BACKEND=chiasmus-tree-sitter` in each check's output;
