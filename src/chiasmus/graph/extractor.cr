@@ -612,6 +612,8 @@ module Chiasmus
           Walkers.walk_clojure(tree.root_node, file.content, file.path, defines, calls, imports, exports, call_set)
         when "python"
           Walkers.walk_python(tree.root_node, file.content, file.path, scope_stack, defines, calls, imports, exports, contains, call_set)
+        when "ruby"
+          Walkers.walk_ruby_definitions(tree.root_node, file.content, file.path, defines)
         when "go"
           Walkers.walk_go(tree.root_node, file.content, file.path, defines, calls, imports, exports, contains, call_set)
         when "crystal"

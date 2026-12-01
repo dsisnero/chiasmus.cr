@@ -5,6 +5,81 @@ require "tree-sitter-manager"
 require "file_utils"
 
 describe Chiasmus::DiscoverCLI do
+  it "emits Ruby modules as interface declarations alongside module predicates" do
+    dir = File.join(Dir.tempdir, "discover-cli-ruby-#{Random::Secure.hex(8)}")
+    source_dir = File.join(dir, "lib")
+    Dir.mkdir_p(source_dir)
+
+    begin
+      File.write(File.join(source_dir, "sample.rb"), <<-RUBY)
+        module Namespace
+          def self.build
+          end
+
+          class Widget
+            def ready?
+            end
+          end
+        end
+        RUBY
+
+      args = ["--language", "ruby", "--dir", dir]
+      output = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args + ["--parser", "tree-sitter"], output: output).should eq(0)
+      rows = output.to_s.lines.reject(&.starts_with?('#')).map(&.split('\t'))
+      rows.map(&.[4]).uniq!.should eq(["parser=tree-sitter"])
+      rows.map { |row| {row[0], row[1]} }.sort!.should eq([
+        {"lib/sample.rb::class::Widget", "class"},
+        {"lib/sample.rb::definition.module::Namespace", "definition.module"},
+        {"lib/sample.rb::interface::Namespace", "interface"},
+        {"lib/sample.rb::method::Namespace.build", "method"},
+        {"lib/sample.rb::method::Widget.ready?", "method"},
+      ])
+
+      regex_output = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args + ["--parser", "regex"], output: regex_output).should eq(0)
+      regex_output.to_s.lines.reject(&.starts_with?('#')).should be_empty
+    ensure
+      FileUtils.rm_rf(dir)
+    end
+  end
+
+  it "emits Rust source declarations and inline tests with native kinds" do
+    dir = File.join(Dir.tempdir, "discover-cli-rust-#{Random::Secure.hex(8)}")
+    source_dir = File.join(dir, "src")
+    Dir.mkdir_p(source_dir)
+
+    begin
+      File.write(File.join(source_dir, "lib.rs"), <<-RUST)
+        pub const VALUE: i32 = 1;
+        pub struct Demo;
+        pub enum Mode { First }
+        pub trait Action { fn apply(&self); }
+        pub fn free_function() {}
+        impl Demo { pub fn method(&self) {} }
+        #[cfg(test)]
+        mod tests { #[test] fn smoke() { assert_eq!(super::VALUE, 1); } }
+        RUST
+
+      output = IO::Memory.new
+      args = ["--language", "rust", "--dir", dir, "--parser", "tree-sitter"]
+      Chiasmus::DiscoverCLI.run(args, output: output).should eq(0)
+      rows = output.to_s.lines.reject(&.starts_with?('#')).map(&.split('\t'))
+      rows.map(&.[4]).uniq!.should eq(["parser=tree-sitter"])
+      rows.map { |row| {row[0], row[1]} }.sort!.should eq([
+        {"src/lib.rs::class::Demo", "class"},
+        {"src/lib.rs::class::Mode", "class"},
+        {"src/lib.rs::const::VALUE", "const"},
+        {"src/lib.rs::function::free_function", "function"},
+        {"src/lib.rs::interface::Action", "interface"},
+        {"src/lib.rs::method::Demo.method", "method"},
+        {"src/lib.rs::test::tests::smoke", "test"},
+      ])
+    ensure
+      FileUtils.rm_rf(dir)
+    end
+  end
+
   it "emits stable native Go declaration IDs alongside auxiliary kinds" do
     dir = File.join(Dir.tempdir, "discover-cli-go-#{Random::Secure.hex(8)}")
     source_dir = File.join(dir, "src")

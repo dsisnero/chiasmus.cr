@@ -65,11 +65,11 @@ For each feature:
 
 ## If the plan is split
 
-`plans/parity.md` currently carries the full history plus the **Where we are**
-block. If it is split later, every split file must be linked from
-`plans/parity.md`, and `plans/parity.md` must mark each file
-complete/in-progress and name the file being worked on plus the next
-file/phase to start.
+`plans/parity.md` carries the active **Where we are** block and links to the
+completed history in `plans/parity-history.md` and current feature records.
+Follow only the linked file for the current feature. Keep each linked feature's
+status accurate, and name the current file and next feature in the active plan.
+The installed skill limits the active roadmap to 200 lines / 16KB.
 
 ## Environment notes
 

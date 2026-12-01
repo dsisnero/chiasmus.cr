@@ -1,6 +1,7 @@
 require "./walkers/shared"
 require "./walkers/javascript"
 require "./walkers/python"
+require "./walkers/ruby"
 require "./walkers/go"
 require "./walkers/clojure"
 require "./walkers/crystal"

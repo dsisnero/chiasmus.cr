@@ -142,6 +142,29 @@ describe Chiasmus::Parity do
     end
   end
 
+  it "reports missing source definition evidence in an empty mapping report" do
+    dir = File.join(Dir.tempdir, "chiasmus-parity-empty-maps-#{Random::Secure.hex(8)}")
+    Dir.mkdir_p(dir)
+    begin
+      source_path = File.join(dir, "source.pl")
+      target_path = File.join(dir, "target.pl")
+      File.write(source_path, "% No definitions extracted.\n")
+      File.write(target_path, "% No definitions extracted.\n")
+      output = IO::Memory.new
+      error = IO::Memory.new
+
+      Chiasmus::Parity::CLI.run(
+        ["--source-facts", source_path, "--crystal-facts", target_path, "--format", "maps"],
+        output,
+        error
+      ).should eq(0), error.to_s
+
+      output.to_s.should contain("evidence=no_source_definitions")
+    ensure
+      FileUtils.rm_rf(dir)
+    end
+  end
+
   it "renders all reconciliation reports from a single bundle invocation" do
     dir = File.join(Dir.tempdir, "chiasmus-parity-bundle-#{Random::Secure.hex(8)}")
     Dir.mkdir_p(dir)

@@ -17,7 +17,14 @@ module Chiasmus
     record Evaluation,
       analysis : Parity::AnalysisResult,
       complete_ids : Array(String),
-      incomplete_ids : Array(String)
+      incomplete_ids : Array(String) do
+      def status : String
+        return "incomplete" unless incomplete_ids.empty?
+        return "no_evidence" if complete_ids.empty?
+
+        "complete"
+      end
+    end
 
     extend self
 
@@ -58,7 +65,7 @@ module Chiasmus
     end
 
     def render_status(output : IO, evaluation : Evaluation) : Nil
-      output.puts "status\t#{evaluation.incomplete_ids.empty? ? "complete" : "incomplete"}"
+      output.puts "status\t#{evaluation.status}"
       output.puts "complete_count\t#{evaluation.complete_ids.size}"
       output.puts "incomplete_count\t#{evaluation.incomplete_ids.size}"
     end
@@ -167,7 +174,7 @@ module Chiasmus
         case query_mode
         in .status?
           Complete.render_status(output, evaluation)
-          evaluation.incomplete_ids.empty? ? 0 : 2
+          evaluation.status == "complete" ? 0 : 2
         in .complete?
           Complete.render_rows(output, evaluation, evaluation.complete_ids, format)
           0

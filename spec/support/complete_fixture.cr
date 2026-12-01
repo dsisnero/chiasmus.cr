@@ -1,35 +1,9 @@
 require "../spec_helper"
+require "../../src/chiasmus/complete"
+require "../../src/chiasmus/facts_cli"
 
 def chiasmus_complete_cli_binary : String
   File.join(chiasmus_cli_cache_dir, "chiasmus-complete-cli-test")
-end
-
-def chiasmus_parity_skill_dir : String
-  candidates = [] of String
-  env_dir = ENV["CHIASMUS_PARITY_SKILL_DIR"]?
-  home = ENV["HOME"]? || raise "HOME is not set"
-  candidates << env_dir.not_nil! if env_dir && !env_dir.empty?
-  candidates << File.join(home, ".agents", "skills", "crystal_forge", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".agents", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".codex", "skills", "crystal_forge", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".codex", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".config", "opencode", "skills", "crystal_forge", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".config", "opencode", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".claude", "skills", "crystal_forge", "skills", "cross-language-crystal-parity")
-  candidates << File.join(home, ".claude", "skills", "cross-language-crystal-parity")
-
-  candidates.each do |dir|
-    return dir if File.directory?(dir) && File.exists?(File.join(dir, "scripts", "plan_with_chiasmus.sh"))
-  end
-
-  raise "Unable to locate installed cross-language-crystal-parity skill; set CHIASMUS_PARITY_SKILL_DIR"
-end
-
-def chiasmus_parity_skill_script(name : String) : String
-  script = File.join(chiasmus_parity_skill_dir, "scripts", name)
-  raise "Missing parity skill script: #{script}" unless File.exists?(script)
-
-  script
 end
 
 def chiasmus_complete_cli_sources : Array(String)
@@ -85,7 +59,8 @@ def chiasmus_complete_repo_bundle_current?(dir : String) : Bool
 
   bundle_mtime = required.map { |path| File.info(path).modification_time }.min
   inputs = [
-    chiasmus_parity_skill_script("plan_with_chiasmus.sh"),
+    __FILE__,
+    File.join(Dir.current, "src", "chiasmus", "facts_cli.cr"),
     File.join(Dir.current, "src", "chiasmus", "complete.cr"),
     File.join(Dir.current, "src", "chiasmus", "parity.cr"),
     # the bundle embeds this ledger's rows, so a ledger edit must rebuild it
@@ -99,28 +74,39 @@ def build_chiasmus_complete_repo_bundle : String
   dir = chiasmus_complete_repo_bundle_dir
   return dir if chiasmus_complete_repo_bundle_current?(dir)
 
+  binary = build_chiasmus_complete_cli
   CHIASMUS_CLI_BUILD_MUTEX.synchronize do
     return dir if chiasmus_complete_repo_bundle_current?(dir)
 
     FileUtils.rm_rf(dir)
     Dir.mkdir_p(dir)
 
-    script = chiasmus_parity_skill_script("plan_with_chiasmus.sh")
-    result = Process.run(
-      "bash",
-      [script, Dir.current, "vendor/chiasmus", "typescript", "src", dir],
-      env: {
-        "CRYSTAL_CACHE_DIR"     => chiasmus_cli_cache_dir,
-        "PORT_PARSER"           => "regex",
-        "PORT_CRYSTAL_DIRS"     => "src:spec",
-        "PORT_FACTS_CACHE_DIR"  => File.join(dir, "facts_cache"),
-        "CHIASMUS_COMPLETE_BIN" => build_chiasmus_complete_cli,
-      },
-      output: STDOUT,
-      error: STDERR,
-    )
+    root = Dir.current
+    source_facts = File.join(dir, "source_facts.pl")
+    target_facts = File.join(dir, "target_facts.pl")
+    report = File.join(dir, "parity.tsv")
+    inventory = File.join(root, "plans", "inventory", "typescript_port_inventory.tsv")
+    {"typescript" => {File.join(root, "vendor", "chiasmus"), source_facts}, "crystal" => {File.join(root, "src"), target_facts}}.each do |language, paths|
+      source_dir, facts_path = paths
+      File.open(facts_path, "w") do |output|
+        result = Chiasmus::FactsCLI.run(["--language", language, "--dir", source_dir, "--cache-dir", File.join(dir, "facts_cache")], output)
+        raise "Failed to generate #{language} facts for completion fixture: #{result}" unless result == 0
+      end
+    end
 
-    raise "Failed to build complete repo bundle fixture: #{result.exit_code}" unless result.success?
+    args = ["--inventory", inventory, "--root", root, "--source-facts", source_facts]
+    File.open(report, "w") do |output|
+      result = Chiasmus::Parity::CLI.run(args + ["--crystal-facts", target_facts, "--parser", "regex"], output)
+      raise "Failed to generate parity report for completion fixture: #{result}" unless result == 0
+    end
+
+    args += ["--parity-report", report]
+    {"status" => 2, "incomplete" => 0}.each do |query, expected_exit_code|
+      File.open(File.join(dir, "completion_#{query}.tsv"), "w") do |output|
+        result = Process.run(binary, args + ["--query", query], env: chiasmus_cli_env, output: output, error: STDERR)
+        raise "Unexpected completion fixture exit code for #{query}: #{result.exit_code}" unless result.exit_code == expected_exit_code
+      end
+    end
   end
 
   dir

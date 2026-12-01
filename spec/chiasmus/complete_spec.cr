@@ -97,6 +97,33 @@ TSV
 end
 
 describe Chiasmus::Complete::CLI do
+  it "reports no evidence when source facts contain no definitions" do
+    dir = build_completion_gate_fixture(mark_needs_test_complete: true)
+
+    begin
+      source_facts_path = File.join(dir, "source.pl")
+      File.write(source_facts_path, "% No definitions extracted.\n")
+      output = IO::Memory.new
+      error = IO::Memory.new
+
+      exit_code = Chiasmus::Complete::CLI.run(
+        [
+          "--inventory", File.join(dir, "plans", "inventory", "port.tsv"),
+          "--root", dir,
+          "--source-facts", source_facts_path,
+          "--parity-report", File.join(dir, "parity.tsv"),
+        ],
+        output,
+        error
+      )
+
+      exit_code.should eq(2), error.to_s
+      output.to_s.should eq("status\tno_evidence\ncomplete_count\t0\nincomplete_count\t0\n")
+    ensure
+      FileUtils.rm_rf(dir)
+    end
+  end
+
   it "returns a failing status when reachable work remains incomplete" do
     dir = build_completion_gate_fixture
 

@@ -8,7 +8,7 @@ module Chiasmus
     module BundleCache
       extend self
 
-      VERSION            = "parity-bundle-v1"
+      VERSION            = "parity-bundle-v2"
       MAX_BUNDLE_BYTES   = 8 * 1024 * 1024
       REQUIRED_ARTIFACTS = ["maps.tsv", "surfaces.tsv", "maps.pl", "port-concepts.jsonl"]
       OPTIONAL_ARTIFACTS = ["divergences.tsv"]

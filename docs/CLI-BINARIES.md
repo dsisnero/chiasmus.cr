@@ -105,6 +105,43 @@ kind column to select the declaration rows above. Check `parser=tree-sitter`
 in the notes column to confirm native extraction. Port completion is tracked
 separately in the curated parity inventory.
 
+### Native Ruby declaration kinds
+
+With `--language ruby --parser tree-sitter`, filter the kind column for
+`class`, `interface`, and `method` to select declaration rows.
+
+| Kind | Ruby declaration | Example ID |
+|---|---|---|
+| `class` | Class | `lib/sample.rb::class::Widget` |
+| `interface` | Module | `lib/sample.rb::interface::Namespace` |
+| `method` | Instance or singleton method | `lib/sample.rb::method::Namespace.build` |
+
+The auxiliary kind `definition.module` can also appear for a module. Parity
+consumers that accept historical Ruby kinds such as `module` should also
+accept `interface` and preserve the emitted IDs. Check for
+`parser=tree-sitter` in the notes column. The CLI's regex parser emits no Ruby
+declaration rows.
+
+### Native Rust declaration kinds
+
+With `--language rust --parser tree-sitter`, the kind column carries these
+labels.
+
+| Kind | Rust declaration | Example ID |
+|---|---|---|
+| `class` | Struct or enum | `src/lib.rs::class::Demo` |
+| `interface` | Trait | `src/lib.rs::interface::Action` |
+| `function` | Non-test function outside an `impl` | `src/lib.rs::function::free_function` |
+| `method` | Non-test function inside an `impl` | `src/lib.rs::method::Demo.method` |
+| `const` | Constant whose name starts with an uppercase letter and contains only uppercase letters, digits, or underscores | `src/lib.rs::const::VALUE` |
+| `test` | Function with a `#[test]` or namespaced test attribute | `src/lib.rs::test::tests::smoke` |
+
+Test names include their enclosing module path when present. Use the `test`
+kind to select test rows. Parity consumers that accept historical Rust kinds
+such as `struct`, `enum`, `trait`, and `func` should also accept the native
+kinds above and preserve the emitted IDs. Check for `parser=tree-sitter` in
+the notes column to confirm native extraction.
+
 ## `chiasmus-facts` — fact extraction
 
 Extracts language-neutral, layer-A Prolog facts from a source tree — the
@@ -161,7 +198,8 @@ chiasmus-parity --inventory FILE [options]
 - `completion-facts` — Prolog facts for the completion gate (consumed by
   `chiasmus-complete`).
 - `maps` — `maps_to` reconciliation: `matched` / `ambiguous` / `unmapped_source`,
-  with owner-aware `basis`.
+  with owner-aware `basis`. The summary includes `evidence=no_source_definitions`
+  when the source facts contain no definitions. This also appears in bundled `maps.tsv`.
 - `maps-prolog` — self-contained Prolog program (`maps_to/2`, `surface_ok/1`,
   `incomplete/1`) queryable via `swipl` or the MCP `chiasmus_verify` tool.
 - `surfaces` — typed surface diff (arity drift on matched method pairs).
@@ -232,7 +270,9 @@ chiasmus-complete --inventory FILE --source-facts FILE \
 ```
 
 - `--query status` prints `status`, `complete_count`, `incomplete_count` and
-  returns **exit code 2** when anything is incomplete, else `0`.
+  returns `0` for `complete`. It returns **exit code 2** for `incomplete` or
+  `no_evidence`. The latter means there were zero reachable inventory rows eligible
+  for the gate, for example when the source facts lacked definitions.
 - `--query complete|incomplete` lists rows (`tsv`) or ids (`ids`); returns `0`.
 
 Example:

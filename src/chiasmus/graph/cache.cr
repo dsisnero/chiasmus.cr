@@ -16,8 +16,8 @@ module Chiasmus
   module Graph
     DEFAULT_MAX_BYTES = 64 * 1024 * 1024 # 64 MB
     # Bump when cached graph or discovery output changes.
-    # Version 6 adds Go named type and alias discovery IDs.
-    EXTRACTION_CACHE_VERSION = "6"
+    # Version 7 adds Ruby graph definitions.
+    EXTRACTION_CACHE_VERSION = "7"
 
     # A durable receipt for an asynchronously requested named snapshot. The
     # snapshot JSON remains the authoritative graph data; this small sidecar

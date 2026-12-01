@@ -2269,8 +2269,9 @@ module Chiasmus
         counts = Hash(String, Int32).new(0)
         mappings.each { |mapping| counts[mapping.status] += 1 }
 
+        evidence = mappings.empty? ? " evidence=no_source_definitions" : ""
         output.puts "# rules=#{rules_path || "-"}"
-        output.puts "# total=#{mappings.size} matched=#{counts["matched"]} ambiguous=#{counts["ambiguous"]} unmapped=#{counts["unmapped_source"]}"
+        output.puts "# total=#{mappings.size} matched=#{counts["matched"]} ambiguous=#{counts["ambiguous"]} unmapped=#{counts["unmapped_source"]}#{evidence}"
         output.puts "source_id\tsource_name\tsource_kind\tsource_owner\tcanonical\ttarget_id\ttarget_name\ttarget_kind\ttarget_owner\tstatus\tbasis"
         mappings.each do |mapping|
           output.puts [

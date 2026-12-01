@@ -156,7 +156,7 @@ describe Chiasmus::Graph::Extractor do
 
     it "skips unsupported file extensions" do
       graph = Chiasmus::Graph::Extractor.extract_graph([
-        Chiasmus::Graph::SourceFile.new("test.rb", <<-RUBY
+        Chiasmus::Graph::SourceFile.new("test.unknown", <<-RUBY
           def hello; puts "hi"; end
         RUBY
         ),
