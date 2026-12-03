@@ -6,6 +6,29 @@ The format is based on Keep a Changelog, and the project uses semantic version t
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-03
+
+### Fixed
+
+- `chiasmus-facts` emits Ruby class, module, instance method, and singleton
+  method definitions. The graph cache is versioned so previously empty Ruby
+  scans are recomputed. Native tree-sitter discovery still lacks RSpec examples.
+  Existing RSpec inventories should keep regex discovery.
+- `chiasmus-complete --query status` reports `no_evidence` and exits with
+  status 2 when no applicable items exist. Empty parity maps report
+  `evidence=no_source_definitions`.
+- `chiasmus_search` batches embedding requests, applies per-request and overall
+  deadlines, and caches completed batches. Searches can return ranked partial
+  results with a coverage warning if the corpus exceeds the search budget.
+- Ollama discovery allows more time for a busy server, distinguishes unreachable
+  endpoints from missing models, and reports implicit hosted-provider fallback.
+
+### Changed
+
+- Reconciled the TypeScript parity inventories with upstream 0.1.40 and migrated
+  resolvable Crystal references to symbol-level IDs. The parity workflow docs
+  use the current installed Crystal Forge tooling.
+
 ## [0.3.4] - 2026-11-18
 
 ### Fixed

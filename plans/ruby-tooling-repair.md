@@ -65,5 +65,14 @@ Final gates on 2026-12-01: `make lint` (169 files, 0 failures), `make test`
 (1,653 examples, 0 failures/errors/pending), and `crystal build --no-codegen
 src/chiasmus.cr` pass. The full test run used permission for existing localhost
 HTTP fixtures. All three TypeScript parity gates pass. Existing cached v0.3.4
-release binaries remain unchanged; a rebuild/release is needed to consume the
-source repair. No release was published by this task.
+release binaries remain unchanged. The source repair is included in v0.3.5
+release preparation. Tagged builds, archive smoke tests, and publication are
+tracked in the [parity plan](parity.md). Native tree-sitter RSpec discovery remains
+unsupported. Keep the downstream RSpec inventory on regex discovery.
+
+Release preparation on 2026-12-03 passes `make lint` (169 files), `make test`
+(1,653 examples, zero failures/errors/pending), no-codegen server build, and
+11 workflow / 10 manifest / 16 archive smoke unit tests. The release manifest
+now advertises extraction-cache schema 7. Packaged Ruby smoke checks module,
+class, instance method and singleton method definitions and full spans; it
+rejects the old cached v0.3.4 binary and passes the patched local binary.

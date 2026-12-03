@@ -2,21 +2,30 @@
 
 ## Where we are
 
-**Current focus:** P86 complete: Ruby definition facts, native Ruby/Rust kind
-contracts, and explicit no-evidence completion. The [repair record](ruby-tooling-repair.md)
-contains scope, cache migration and lrama reproduction evidence. No parser migration
-or downstream regex ledger changes occurred.
+**Current focus:** Prepare the v0.3.5 patch release, which includes P86 Ruby
+definition facts and no-evidence completion, the upstream 0.1.40 parity inventory
+reconciliation, and bounded embedding requests. The [P86 repair record](ruby-tooling-repair.md)
+contains scope, cache migration and lrama reproduction evidence. Publication depends
+on the tagged workflow's archive builds and smoke tests. Keep regex discovery
+active for downstream RSpec inventories until native RSpec discovery is available.
 
-**Gates (2026-12-01):** `make lint` passes (169 files); `make test` passes
+**Gates (2026-12-03):** `make lint` passes (169 files); `make test` passes
 (1,653 examples, 0 failures/errors/pending); `crystal build --no-codegen
 src/chiasmus.cr` passes. TypeScript inventory 867, source parity 867 and test parity
 1,603 pass with `PARITY_DISCOVERY_BACKEND=chiasmus-tree-sitter`. Local socket tests
-need an execution context that permits binding localhost. Cached release v0.3.4
+need an execution context that permits binding localhost. Release contracts pass
+(11 workflow, 10 manifest, 16 smoke tests); packaged schema matches cache v7.
+The Ruby archive smoke rejects v0.3.4 and passes the patched local binary.
+Cached release v0.3.4
 binaries are unchanged; rebuild or update the toolchain to consume the source fix.
 
 **Next up** (take the first unchecked item):
 
-1. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+1. [ ] Verify the v0.3.5 tagged workflow and published toolchain archives.
+2. [ ] Add native Ruby RSpec declaration discovery with characterization fixtures
+   and an ID-by-ID comparison against the regex test manifest. Dynamic example
+   expansion and parser migration need separate review; keep regex active.
+3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.

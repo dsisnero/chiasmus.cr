@@ -149,6 +149,31 @@ def check_reports(report: Path, language: str) -> None:
             raise RuntimeError(f"{language} reconciliation wrote empty {name}")
 
 
+def check_ruby_facts(binary: str, environment: dict[str, str], scratch: Path) -> None:
+    source = scratch / "ruby"
+    source.mkdir()
+    (source / "worker.rb").write_text(
+        "module Demo\n  class Worker\n    def run\n    end\n\n    def self.build\n    end\n  end\nend\n",
+        encoding="utf-8",
+    )
+    facts = run(
+        [binary, "--language", "ruby", "--dir", "ruby",
+         "--cache-dir", str(scratch / "cache" / "extraction")],
+        environment, scratch,
+    )
+    expected = {
+        "defines('ruby/worker.rb', 'Demo', interface, 1, 9).",
+        "defines('ruby/worker.rb', 'Worker', class, 2, 8).",
+        "defines('ruby/worker.rb', run, method, 3, 4).",
+        "defines('ruby/worker.rb', build, method, 6, 7).",
+        "qualified_name('ruby/worker.rb', run, 'Worker.run').",
+        "qualified_name('ruby/worker.rb', build, 'Worker.build').",
+    }
+    missing = expected - set(facts.replace("ruby\\worker.rb", "ruby/worker.rb").splitlines())
+    if missing:
+        raise RuntimeError(f"Ruby facts missing expected clauses: {', '.join(sorted(missing))}")
+
+
 def check_planning(tool, environment: dict[str, str], scratch: Path) -> None:
     fixture = scratch / "planning"
     fixture.mkdir()
@@ -203,6 +228,8 @@ def smoke(root: Path, platform: str) -> None:
         check_cli_options(help_output)
         parity_cache_args = ["--cache-dir", str(scratch / "cache" / "parity")]
         check_planning(tool, environment, scratch)
+        check_ruby_facts(tool("facts"), environment, scratch)
+        print("ruby facts release smoke passed")
         target = scratch / "crystal"
         target.mkdir()
         (target / "widget.cr").write_text(CRYSTAL, encoding="utf-8")

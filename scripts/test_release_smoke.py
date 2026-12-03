@@ -220,6 +220,35 @@ class ReleaseSmokeTests(unittest.TestCase):
             with self.subTest(tool=tool, option=option), self.assertRaises(RuntimeError):
                 release_smoke.check_cli_options(help_output)
 
+    def test_ruby_facts_require_native_names_and_full_spans(self):
+        facts = "\n".join((
+            "defines('ruby/worker.rb', 'Demo', interface, 1, 9).",
+            "defines('ruby/worker.rb', 'Worker', class, 2, 8).",
+            "defines('ruby/worker.rb', run, method, 3, 4).",
+            "defines('ruby/worker.rb', build, method, 6, 7).",
+            "qualified_name('ruby/worker.rb', run, 'Worker.run').",
+            "qualified_name('ruby/worker.rb', build, 'Worker.build').",
+        ))
+        cases = (facts, facts.replace("/", "\\"), "% chiasmus-facts language=ruby files=1",
+                 facts.replace("method, 3, 4", "method, 3, 3"),
+                 facts.replace("Worker.build", "Demo.Worker.build"))
+        for stdout in cases:
+            with self.subTest(stdout=stdout), tempfile.TemporaryDirectory() as directory:
+                scratch = Path(directory)
+
+                def facts_child(command, environment, cwd):
+                    self.assertEqual(command[:5], ["packaged-facts", "--language", "ruby", "--dir", "ruby"])
+                    self.assertEqual(cwd, scratch)
+                    self.assertIn("def self.build", (cwd / "ruby" / "worker.rb").read_text())
+                    return stdout
+
+                with patch.object(release_smoke, "run", side_effect=facts_child):
+                    if stdout in cases[:2]:
+                        release_smoke.check_ruby_facts("packaged-facts", {}, scratch)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "Ruby facts missing"):
+                            release_smoke.check_ruby_facts("packaged-facts", {}, scratch)
+
     def planning_child(self, command, environment, cwd, **kwargs):
         self.assertEqual(cwd, self.scratch)
         if "rank" in command:

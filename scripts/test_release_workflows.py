@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -78,6 +79,14 @@ class ReleaseWorkflowTest(unittest.TestCase):
             self.assertIn(f"os: {runner}", build)
         self.assertIn("python scripts/test_release_workflows.py", build)
         self.assertIn("uses: actions/upload-artifact@", build)
+
+    def test_release_manifest_matches_graph_cache_version(self) -> None:
+        cache_source = (ROOT / "src" / "chiasmus" / "graph" / "cache.cr").read_text()
+        cache_version = re.search(r'(?m)^\s*EXTRACTION_CACHE_VERSION\s*=\s*"([^"]+)"', cache_source)
+        self.assertIsNotNone(cache_version)
+        schemas_argument = re.search(r"--schemas-json '([^']+)'", self.release)
+        self.assertIsNotNone(schemas_argument)
+        self.assertEqual(json.loads(schemas_argument.group(1))["extraction_cache"], cache_version.group(1))
 
     def test_release_smoke_unit_tests_run_in_all_matrix_jobs(self) -> None:
         build = job_block(self.release, "build")
