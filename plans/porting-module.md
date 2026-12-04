@@ -2,17 +2,17 @@
 
 ## Where we are
 
-**Status (2026-12-03):** design and implementation sequence recorded. No runtime
-code has moved and none of the proposed APIs below exist yet.
+**Status (2026-12-03):** M1 is complete.
+Existing naming and YAML rules now have a standalone entrypoint with legacy
+aliases. [M1 details and evidence](porting-module-m1.md) record the boundary.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M1, the dependency boundary and contract fixtures.
-Read [the design](design/porting-module.md) before touching source. M1 must make
-a useful leaf of the porting library independently compilable; a directory move
-that still requires the Chiasmus application does not close that phase.
+**Next implementation:** M2, the shared discovery extension contract. Read [the design](design/porting-module.md) before
+touching source. A directory move that still requires the Chiasmus application
+does not close the boundary phase.
 
 The previous operational prerequisite is complete: [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5)
 published after Linux, macOS and Windows archive smoke checks passed. Its Ruby
@@ -64,7 +64,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 
 | Phase | Deliverable | Prerequisites and exit evidence |
 | --- | --- | --- |
-| M1 [ ] | Library boundary and portable leaf contracts | Add `src/porting.cr`, domain records and a real existing leaf such as naming/rules. Compile a consumer requiring only `porting`; enforce no Chiasmus application imports. Capture existing CLI, identity, mapping and completion fixtures. |
+| M1 [x] | Library boundary and portable leaf contracts | Add `src/porting.cr`, domain records and a real existing leaf such as naming/rules. Compile a consumer requiring only `porting`; enforce no Chiasmus application imports. Capture existing CLI, identity, mapping and completion fixtures. |
 | M2 [ ] | Shared discovery extension contract | Add immutable contexts, augmenter registry, explicit result states and `discover_tests`. Standalone and shared-cache callers use one coordinator; prove parser/tree lifetime, one parse and unchanged existing language IDs. |
 | M3 [ ] | RSpec static provider | Depends on M2. Recognize reviewed RSpec forms; retain occurrences/spans and report dynamic cases. Compare candidate IDs against the pinned regex manifest, including the reported 453-row checkpoint; explain every difference. Test native API, CLI, cache invalidation and packaged binaries. No automatic parser migration. |
 | M4 [ ] | Identity and inventory read API | Move ledger loading, scope/kind policy and existing declaration/occurrence/concept identity contracts. Validate exact aliases and refs. Existing manifests, statuses and ID serialization remain unchanged. |
@@ -130,9 +130,11 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-Only the roadmap and design are complete. M1–M12 are unimplemented. The existing
-code gates at release commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
+M1 passes its standalone and compatibility gates; M2–M12 and
+the proposed project facade remain unimplemented. Existing code gates at release
+commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
 v0.3.5 archive matrix passed all three platforms. Those results describe the
-current implementation and do not certify the proposed module or APIs.
+release implementation. [M1's checkpoint](porting-module-m1.md) records its
+independent boundary, compatibility evidence and current gate results.

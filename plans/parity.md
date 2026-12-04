@@ -2,32 +2,32 @@
 
 ## Where we are
 
-**Current focus:** the [porting module roadmap](porting-module.md) and
-[design](design/porting-module.md) are recorded; implementation has not started.
-Build a standalone-capable `Porting` module under `src/porting/`, with extensible
-test discovery and deterministic ledger/verification/completion APIs. Next work
-is M1, the dependency boundary and contract fixtures, in `plans/porting-module.md`.
-Keep downstream regex inventories active until a reviewed parser migration.
+**Current focus:** M1 of [the porting module roadmap](porting-module.md) is
+complete. Existing naming and YAML rules now live behind `src/porting.cr`, with
+legacy aliases, standalone dependency enforcement and compatibility fixtures.
+[M1 evidence](porting-module-m1.md) records scope and gates. Next is M2, the shared
+discovery augmentation contract, in `plans/porting-module.md`. Keep downstream
+regex inventories active until a reviewed parser migration.
 
-**Gates (2026-12-03):** `make lint` passes (169 files); `make test` passes
-(1,653 examples, 0 failures/errors/pending); `crystal build --no-codegen
-src/chiasmus.cr` passes. TypeScript inventory 867, source parity 867 and test parity
-1,603 pass with `PARITY_DISCOVERY_BACKEND=chiasmus-tree-sitter`. Local socket tests
-need an execution context that permits binding localhost. Release contracts pass
-(11 workflow, 10 manifest, 16 smoke tests); packaged schema matches cache v7.
-The Ruby archive smoke rejects v0.3.4 and passes the patched local binary.
-[v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published:
-Linux, macOS and Windows archive jobs and publication passed in
-[run 47183619418](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418).
-That release fixes Ruby facts; native RSpec discovery remains unsupported.
-Existing pinned/offline v0.3.4 caches need an explicit toolchain update.
-Planning changes below are documentation only; runtime gates describe `ff7e0ca`.
+**Gates (2026-12-03, M1):** `make lint` passes (172 files); `make test` passes
+(1,658 examples, 0 failures/errors/pending); no-codegen server build passes.
+`make test-porting` passes the isolated consumer, dependency rejection tests and
+four standalone specs. Strict inventory/ref validation passes (867 items), plus
+source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.4).
+The final full suite used a disposable APFS temporary volume to avoid the full
+system disk and exFAT permission/AppleDouble behavior; assertions are unchanged.
+No TypeScript inventory rows, parser choices or identity schemes changed.
+
+[v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
+([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
+It fixes Ruby facts; native RSpec discovery remains pending M2/M3. Existing pinned
+or offline v0.3.4 caches need an explicit toolchain update.
 
 **Next up** (take the first unchecked item):
 
-1. [ ] Implement M1 from [the module roadmap](porting-module.md): independently
-   compilable contracts/leaf logic, dependency checks and compatibility fixtures.
-2. [ ] Continue M2/M3 there: one discovery augmentation coordinator, then an RSpec
+1. [ ] Implement M2 in [the module roadmap](porting-module.md): shared discovery
+   contexts, an augmentation coordinator and explicit capability/result states.
+2. [ ] Follow with M3: an RSpec
    static provider with an ID-by-ID regex comparison. Parser migration and runtime
    example collection remain separate decisions. M4–M12 cover the remaining engine.
 3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
@@ -75,13 +75,14 @@ Implementation detail and verification are recorded in
 [module roadmap](porting-module.md) owns the next porting/discovery work;
 embedding-dimension discovery remains a separate Chiasmus backlog item.
 
-## Porting module separation (planning complete; implementation pending)
+## Porting module separation (M1 complete)
 
 [Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
 identity, ledgers, reconciliation, verification, completion, planning, skill
 adoption and eventual shard extraction. [Design and ownership map](design/porting-module.md)
 define the one-way dependency boundary and proposed `update_id` / `complete`
-semantics. No source code, IDs, inventory rows or parser choices changed.
+semantics. [M1](porting-module-m1.md) moves the first reusable leaf and preserves
+legacy API/output contracts; inventory rows and parser choices are unchanged.
 
 ## Completed phases and reference material
 

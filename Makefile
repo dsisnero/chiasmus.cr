@@ -1,4 +1,4 @@
-.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test clean build build_release build-clis release dist setup-grammars warm-cache verify-runtime strip-appledouble
+.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting clean build build_release build-clis release dist setup-grammars warm-cache verify-runtime strip-appledouble
 
 # Default: show help.
 help:
@@ -11,6 +11,7 @@ help:
 	@echo ""
 	@echo "QA targets:"
 	@echo "  test               run specs"
+	@echo "  test-porting       verify the standalone Porting dependency boundary"
 	@echo "  lint               format check + ameba"
 	@echo "  format             auto-format src/ and spec/"
 	@echo ""
@@ -48,6 +49,11 @@ lint: strip-appledouble
 
 test: strip-appledouble
 	crystal spec spec/
+
+test-porting: strip-appledouble
+	python3 -B -m unittest scripts.test_porting_boundary
+	python3 scripts/verify_porting_boundary.py
+	crystal spec spec/porting
 
 SRC := $(shell find src -name "*.cr" -not -name "._*")
 SHARD_FILES := shard.yml shard.lock $(shell find lib -name "shard.yml" 2>/dev/null)

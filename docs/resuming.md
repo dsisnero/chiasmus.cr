@@ -55,8 +55,8 @@ Take the first unchecked item in the **Next up** list in
 
 For the porting/discovery separation, follow
 [`../plans/porting-module.md`](../plans/porting-module.md) and its linked design.
-Only planning is complete: M1 is the next implementation phase. Preserve current
-CLI/ledger contracts while introducing the standalone-capable module; keep
+Use its M1 checkpoint and phase statuses to select current work. Preserve current
+CLI/ledger contracts while extending the standalone-capable module; keep
 downstream regex inventories active until an explicitly reviewed migration.
 
 For each feature:
@@ -97,3 +97,6 @@ are already git-ignored.
 - `vendor/chiasmus` is a submodule. The pointer in git is authoritative for the
   port; a locally modified submodule checkout is not. Check it with
   `git ls-tree HEAD vendor/chiasmus` rather than trusting the working tree.
+- When relocating `TMPDIR` to a roomy volume, put runtime temporary projects
+  outside any Git checkout and outside scanner-ignored paths such as
+  `.crystal-cache`. Compiler caches may remain inside the ignored workspace cache.

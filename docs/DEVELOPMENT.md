@@ -43,7 +43,13 @@ git submodule update --init --recursive
 make format
 make lint
 make test
+make test-porting
 ```
+
+`make test-porting` runs the isolated Porting consumer, dependency-rejection
+regressions and standalone core specs. It needs Crystal, Python 3 and stdlib YAML's
+native libyaml, with no installed application shards. CI runs it before shard
+installation. See [the M1 boundary](../plans/porting-module-m1.md).
 
 ### Build binaries
 

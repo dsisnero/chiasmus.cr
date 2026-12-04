@@ -30,6 +30,16 @@ opencode / MCP client
 └──────────────────────────────────────────────────┘
 ```
 
+## Porting library boundary
+
+`src/porting.cr` is an independent entrypoint for existing name normalization
+and YAML reconciliation rules (`Porting::Naming`, `Porting::Rules`).
+The old `Chiasmus::Parity` require paths alias those same modules and types.
+This core uses Crystal stdlib and does not import the application, Crig or MCP.
+`make test-porting` compiles/runs a consumer from copied library sources and
+stdlib only, then runs standalone specs. The broader engine, discovery providers
+and state-changing APIs remain in [the staged roadmap](../plans/porting-module.md).
+
 ## Concurrency is the central design concern
 
 The server handles multiple LLM clients; extraction, search, and analysis can run in
