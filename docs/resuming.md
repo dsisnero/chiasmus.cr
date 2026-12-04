@@ -53,6 +53,12 @@ the documented upstream drift in the plan before changing the ledger.
 Take the first unchecked item in the **Next up** list in
 [`../plans/parity.md`](../plans/parity.md).
 
+For the porting/discovery separation, follow
+[`../plans/porting-module.md`](../plans/porting-module.md) and its linked design.
+Only planning is complete: M1 is the next implementation phase. Preserve current
+CLI/ledger contracts while introducing the standalone-capable module; keep
+downstream regex inventories active until an explicitly reviewed migration.
+
 For each feature:
 
 1. Read the upstream source under `vendor/chiasmus` and the nearest upstream

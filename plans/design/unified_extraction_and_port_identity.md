@@ -1,5 +1,10 @@
 # Unified extraction, PortDOM identity, and caching plan
 
+**Current module ownership and delivery sequence:** see the
+[porting module roadmap](../porting-module.md) and
+[extraction design](porting-module.md). Existing identity/schema contracts and
+implementation checkpoints below remain references; they are not a new work queue.
+
 ## Goal and boundaries
 
 Make one source parse produce enough structured, provenance-bearing information for

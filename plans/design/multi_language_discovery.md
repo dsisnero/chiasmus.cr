@@ -1,5 +1,10 @@
 # P3.1 / P3.2: Multi-Language Tree-Sitter Discovery Design
 
+**Current extension work:** the [porting module roadmap](../porting-module.md)
+and [design](porting-module.md) add a common discovery augmentation coordinator
+and static framework providers. The P3.1/P3.2 architecture below is historical
+context; follow M1–M3 in the current roadmap for new implementation.
+
 ## Architecture Overview
 
 ```

@@ -1,0 +1,138 @@
+# Porting module extraction and deterministic workflow
+
+## Where we are
+
+**Status (2026-12-03):** design and implementation sequence recorded. No runtime
+code has moved and none of the proposed APIs below exist yet.
+
+**Current focus:** establish a standalone-capable `Porting` namespace under
+`src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
+The eventual shard name and repository are deliberately undecided.
+
+**Next implementation:** M1, the dependency boundary and contract fixtures.
+Read [the design](design/porting-module.md) before touching source. M1 must make
+a useful leaf of the porting library independently compilable; a directory move
+that still requires the Chiasmus application does not close that phase.
+
+The previous operational prerequisite is complete: [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5)
+published after Linux, macOS and Windows archive smoke checks passed. Its Ruby
+facts fix does not add RSpec discovery. Keep downstream regex inventories active.
+
+## Outcome
+
+Crystal Forge should call a deterministic library/CLI for discovery, inventory
+maintenance, mapping, verification, completion and work planning. An agent can
+write code and propose changes; the engine validates inputs, applies explicit
+commands and records evidence. None of these operations requires an LLM.
+
+Examples of the intended public facade:
+
+```crystal
+project.discover_tests(request) # static AST discovery, with capability status
+project.update_id(id, patch, expected_revision: revision, operation_id: request_id)
+project.verify(id, profile: profile)
+project.check(id, profile: profile)
+project.complete(id, evidence: evidence, expected_revision: revision,
+  operation_id: request_id)
+```
+
+These are proposed signatures. Long-running operations return
+`Channel(Outcome(T))`; callers receive a typed result. Updating a row is distinct
+from renaming its ID. Completion is an evidence-checked state transition, with
+specific rejection reasons, rather than an unchecked status assignment.
+
+## Scope
+
+| Area | Direction |
+| --- | --- |
+| Discovery, framework providers and source/test manifests | Move into the porting module through one shared extraction coordinator. |
+| Identity, ledgers, rule data, reconciliation and typed surfaces | Move existing implementations behind the new API, preserving external identities. |
+| Completion and port work planning | Separate compatibility reports from the new verified command workflow. |
+| Facts, typed declarations, snapshots and cache | Define portable contracts and adapters; untangle shared graph dependencies before moving implementations. |
+| Crystal Forge Ruby/Python/shell tools | Gradually become thin clients of the engine; keep install/bootstrap and skill guidance in Crystal Forge. |
+| Chiasmus MCP, LLMs, solvers, search and general graph analyses | Remain application responsibilities; consume porting APIs through adapters where needed. |
+
+Existing identity and extraction work is reused. See the implementation checkpoint
+in [unified extraction and identity](design/unified_extraction_and_port_identity.md);
+this plan changes ownership and delivery order, not the meaning of existing IDs.
+
+## Ordered implementation phases
+
+Each unchecked row is a separate feature/commit. Preserve existing contracts
+before introducing stronger behavior. Later phases may be split into smaller
+feature commits if their dependency audit shows the stated outcome is too broad.
+
+| Phase | Deliverable | Prerequisites and exit evidence |
+| --- | --- | --- |
+| M1 [ ] | Library boundary and portable leaf contracts | Add `src/porting.cr`, domain records and a real existing leaf such as naming/rules. Compile a consumer requiring only `porting`; enforce no Chiasmus application imports. Capture existing CLI, identity, mapping and completion fixtures. |
+| M2 [ ] | Shared discovery extension contract | Add immutable contexts, augmenter registry, explicit result states and `discover_tests`. Standalone and shared-cache callers use one coordinator; prove parser/tree lifetime, one parse and unchanged existing language IDs. |
+| M3 [ ] | RSpec static provider | Depends on M2. Recognize reviewed RSpec forms; retain occurrences/spans and report dynamic cases. Compare candidate IDs against the pinned regex manifest, including the reported 453-row checkpoint; explain every difference. Test native API, CLI, cache invalidation and packaged binaries. No automatic parser migration. |
+| M4 [ ] | Identity and inventory read API | Move ledger loading, scope/kind policy and existing declaration/occurrence/concept identity contracts. Validate exact aliases and refs. Existing manifests, statuses and ID serialization remain unchanged. |
+| M5 [ ] | Reconciliation service | Move rule normalization, inventory joins, PortDOM surface comparisons and bundle reports behind portable inputs. Preserve owner/overload behavior, explicit reviewed mappings and existing TSV/Prolog/JSONL projections. |
+| M6 [ ] | Transactional `update_id` | Depends on M4. Typed row patches, expected revisions, interprocess coordination, recoverable writes, idempotent operation IDs and receipts. Tests cover two writers, stale revisions, retries and interrupted commits. Ordinary patches cannot mark rows ported or rename IDs. |
+| M7 [ ] | Verification and evidence | Depends on M4/M5. Configured verification profiles, bounded runners, recorded test selections/results, input/tool fingerprints and freshness checking. Referencing a spec path alone cannot produce verified test evidence. |
+| M8 [ ] | `check` and `complete(id)` | Depends on M6/M7. Structured unmet criteria and explicit no-evidence outcomes; successful completion commits the row and receipt transactionally. Legacy reachable-only completion remains an explicitly identified compatibility policy. |
+| M9 [ ] | Baseline refresh and explicit identity migration | Depends on M4/M6. Reproducible drift reports, additions/removals, alias migration and candidate rebases. Preserve decisions only for exact surviving or explicitly reviewed mapped identities; retain retirement evidence. |
+| M10 [ ] | Deterministic work planning | Depends on M5/M8/M9. Move port-specific planning behind explicit inputs, dependency constraints and stable tie-breaks. Structural graph scores remain explainable priorities; they cannot certify completion. |
+| M11 [ ] | Standalone backends and CLI/skill adoption | Remove the temporary dependency on Chiasmus-hosted graph/cache adapters. Move neutral extraction primitives once, expose standalone CLI commands and migrate canonical skill wrappers with equivalence tests. Keep old Chiasmus commands available during a documented transition. |
+| M12 [ ] | Extract and release a shard | Standalone consumer/CI builds and runs without Chiasmus, Crig, MCP, Z3 or SWI-Prolog. Publish compatible schemas/capabilities and verified archives, then point Chiasmus and Crystal Forge at the released dependency. |
+
+M1/M2 precede new RSpec work so the first provider exercises the intended boundary.
+Only the `Tests` augmentation surface is implemented initially. Additional
+surfaces require a concrete consumer and contract fixtures, not empty hook sets.
+Runtime framework collection is a separate optional capability.
+
+## Migration and evidence rules
+
+- Keep curated TSVs authoritative initially. New receipts, verification data and
+  identity aliases use versioned sidecars. A different ledger backend requires an
+  explicit migration and compatible import/export.
+- Preserve parser mode, kind vocabulary, file scope, existing IDs and public
+  output formats. A namespace/file move never authorizes a parser/identity change.
+- Mechanically update affected Crystal symbol refs when implementation files
+  move, and run strict ref validation. Do not regenerate or replace upstream
+  source/test manifests merely because local code moved.
+- Preserve all existing curated statuses while introducing derived verification
+  state. A fresh scan may report stale evidence; it does not silently rewrite
+  human decisions or treat old claims as newly verified.
+- Keep legacy read-only completion behavior under characterization. The new
+  verified command API applies the stronger evidence contract explicitly.
+- Reject absent required capabilities, failed scans and stale evidence. An empty
+  result is successful only when the requested capability ran successfully and
+  its scope is known.
+- Move implementations and their characterization specs together. Avoid parallel
+  copies in Chiasmus, the new module and installed skill scripts.
+
+## Validation and extraction gate
+
+For each implementation feature, follow [AGENTS.md](../AGENTS.md): failing
+characterization first, appropriate focused checks, `make lint`, `make test`,
+affected inventory refs and an atomic commit. This roadmap is a local extension;
+planning alone changes no TypeScript inventory rows.
+
+Required architecture checks accumulate with the implementation:
+
+1. The library entrypoint and independent fixture consumer compile without
+   requiring the Chiasmus application; inspect direct and transitive dependencies.
+2. Native, cached and CLI discovery share provider selection, diagnostic semantics
+   and parser ownership. Provider/config changes invalidate affected caches.
+3. Run identical fixtures under different checkout roots, repeated runs and
+   concurrent callers. Normalize only explicitly volatile receipt fields.
+4. Test evidence freshness after source, target, test, configuration, command and
+   relevant tool/provider version changes. Test zero collected tests separately
+   from passing tests.
+5. Exercise transaction conflicts, repeat operation IDs, interrupted writes,
+   recovery and failed completion with no ledger mutation.
+6. Keep TSV/Prolog/JSONL compatibility fixtures and all prior assertions.
+7. Before shard extraction, build from its own minimal manifest in clean CI,
+   run standalone CLI/provider/ledger scenarios, and verify Linux/macOS/Windows
+   release archives and legacy Chiasmus forwarding commands.
+
+## Planning checkpoint
+
+Only the roadmap and design are complete. M1–M12 are unimplemented. The existing
+code gates at release commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
+1,653 examples with zero failures/errors/pending, and no-codegen server build.
+Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
+v0.3.5 archive matrix passed all three platforms. Those results describe the
+current implementation and do not certify the proposed module or APIs.

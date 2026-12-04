@@ -20,6 +20,8 @@
 ## Reference Material
 
 - [../plans/parity.md](../plans/parity.md): curated parity roadmap
+- [../plans/porting-module.md](../plans/porting-module.md): staged extraction of the deterministic porting engine
+- [../plans/design/porting-module.md](../plans/design/porting-module.md): proposed module boundary, discovery extensions, ledger commands and verification evidence
 - [../plans/inventory/](../plans/inventory/): source, test, and port inventory artifacts
 - [../shards_issues/](../shards_issues/): upstream shard and dependency issue notes
 - [chiasmus-snapshot-code-flow.md](chiasmus-snapshot-code-flow.md): graph snapshot/save/diff call flow

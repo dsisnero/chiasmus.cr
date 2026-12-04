@@ -76,3 +76,10 @@ Release preparation on 2026-12-03 passes `make lint` (169 files), `make test`
 now advertises extraction-cache schema 7. Packaged Ruby smoke checks module,
 class, instance method and singleton method definitions and full spans; it
 rejects the old cached v0.3.4 binary and passes the patched local binary.
+
+Release verification on 2026-12-03: [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5)
+is published from `ff7e0ca`; Linux, macOS and Windows archive smoke checks and
+publication passed in [run 47183619418](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418).
+This closes the release prerequisite. Native RSpec work now follows M1–M3 in
+[the porting module roadmap](porting-module.md), with regex inventories retained
+until an explicit migration.

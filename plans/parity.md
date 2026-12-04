@@ -2,12 +2,12 @@
 
 ## Where we are
 
-**Current focus:** Prepare the v0.3.5 patch release, which includes P86 Ruby
-definition facts and no-evidence completion, the upstream 0.1.40 parity inventory
-reconciliation, and bounded embedding requests. The [P86 repair record](ruby-tooling-repair.md)
-contains scope, cache migration and lrama reproduction evidence. Publication depends
-on the tagged workflow's archive builds and smoke tests. Keep regex discovery
-active for downstream RSpec inventories until native RSpec discovery is available.
+**Current focus:** the [porting module roadmap](porting-module.md) and
+[design](design/porting-module.md) are recorded; implementation has not started.
+Build a standalone-capable `Porting` module under `src/porting/`, with extensible
+test discovery and deterministic ledger/verification/completion APIs. Next work
+is M1, the dependency boundary and contract fixtures, in `plans/porting-module.md`.
+Keep downstream regex inventories active until a reviewed parser migration.
 
 **Gates (2026-12-03):** `make lint` passes (169 files); `make test` passes
 (1,653 examples, 0 failures/errors/pending); `crystal build --no-codegen
@@ -16,15 +16,20 @@ src/chiasmus.cr` passes. TypeScript inventory 867, source parity 867 and test pa
 need an execution context that permits binding localhost. Release contracts pass
 (11 workflow, 10 manifest, 16 smoke tests); packaged schema matches cache v7.
 The Ruby archive smoke rejects v0.3.4 and passes the patched local binary.
-Cached release v0.3.4
-binaries are unchanged; rebuild or update the toolchain to consume the source fix.
+[v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published:
+Linux, macOS and Windows archive jobs and publication passed in
+[run 47183619418](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418).
+That release fixes Ruby facts; native RSpec discovery remains unsupported.
+Existing pinned/offline v0.3.4 caches need an explicit toolchain update.
+Planning changes below are documentation only; runtime gates describe `ff7e0ca`.
 
 **Next up** (take the first unchecked item):
 
-1. [ ] Verify the v0.3.5 tagged workflow and published toolchain archives.
-2. [ ] Add native Ruby RSpec declaration discovery with characterization fixtures
-   and an ID-by-ID comparison against the regex test manifest. Dynamic example
-   expansion and parser migration need separate review; keep regex active.
+1. [ ] Implement M1 from [the module roadmap](porting-module.md): independently
+   compilable contracts/leaf logic, dependency checks and compatibility fixtures.
+2. [ ] Continue M2/M3 there: one discovery augmentation coordinator, then an RSpec
+   static provider with an ID-by-ID regex comparison. Parser migration and runtime
+   example collection remain separate decisions. M4–M12 cover the remaining engine.
 3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -39,8 +44,8 @@ binaries are unchanged; rebuild or update the toolchain to consume the source fi
   recovery commands live in `docs/resuming.md`.
 - `AGENTS.md` points parity checks at the current installed skill scripts.
   On 2026-12-01 all three TypeScript gates passed using cached Chiasmus `v0.3.4`.
-  The canonical Crystal Forge Ruby kind fix is local commit `57c8615`; release
-  toolchain caches are immutable and were not replaced.
+  The canonical Crystal Forge Ruby kind fix shipped in `v1.13.1` (`57c8615`).
+  Skill and binary toolchain versions are distinct; published caches are immutable.
 - `bin/chiasmus` is a local artifact, not a supported release binary: after a
   SWI-Prolog upgrade it fails to load (`libswipl.10.dylib` vs an installed
   `swi-prolog 11`). Run `make build` before using it for end-to-end checks.
@@ -66,8 +71,17 @@ vacuous completion on zero applicable items. Preserve the downstream regex
 vocabulary, scope, and IDs; parser migration requires separate review.
 
 Implementation detail and verification are recorded in
-[the completed Ruby tooling repair](ruby-tooling-repair.md). Next work is the
-embedding-dimension item above, starting in `src/chiasmus/search/engine.cr`.
+[the completed Ruby tooling repair](ruby-tooling-repair.md). The active
+[module roadmap](porting-module.md) owns the next porting/discovery work;
+embedding-dimension discovery remains a separate Chiasmus backlog item.
+
+## Porting module separation (planning complete; implementation pending)
+
+[Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
+identity, ledgers, reconciliation, verification, completion, planning, skill
+adoption and eventual shard extraction. [Design and ownership map](design/porting-module.md)
+define the one-way dependency boundary and proposed `update_id` / `complete`
+semantics. No source code, IDs, inventory rows or parser choices changed.
 
 ## Completed phases and reference material
 
