@@ -25,10 +25,11 @@ end
 describe Chiasmus::DiscoverCLI do
   it "distinguishes missing Ruby test support from a successful empty scan" do
     with_surface_fixture("spec/sample_spec.rb", "RSpec.describe('sample') { it('works') {} }") do |dir|
+      pipeline = Chiasmus::Discovery::Pipeline.new([Chiasmus::Discovery::RubyExtractor.new])
       output = IO::Memory.new
       error = IO::Memory.new
       args = ["--language", "ruby", "--dir", dir, "--surface", "tests", "--format", "json"]
-      Chiasmus::DiscoverCLI.run(args, output: output, error: error).should eq(2)
+      Chiasmus::DiscoverCLI.run(args, output: output, error: error, pipeline: pipeline).should eq(2)
 
       report = JSON.parse(output.to_s)
       report["schema_version"].as_i.should eq(1)
@@ -39,6 +40,78 @@ describe Chiasmus::DiscoverCLI do
       file_report["file_path"].as_s.should eq("spec/sample_spec.rb")
       file_report["status"].as_s.should eq("unsupported")
       error.to_s.should contain("unsupported")
+    end
+  end
+
+  it "reports equivalent RSpec results directly and through a cold and warm cache" do
+    with_surface_fixture("spec/sample_spec.rb", "RSpec.describe('sample') { it('works') {} }") do |dir|
+      args = ["--language", "ruby", "--dir", dir, "--surface", "tests", "--format", "json"]
+      direct = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args, output: direct).should eq(0)
+
+      expected = JSON.parse(direct.to_s)
+      expected["items"].as_a.map { |item| item["id"].as_s }.should eq(["spec/sample_spec.rb::test::works"])
+      report = expected["test_reports"].as_a.first
+      report["file_path"].as_s.should eq("spec/sample_spec.rb")
+      provider = report["providers"].as_a.first
+      provider["descriptor"]["id"].as_s.should eq("chiasmus.rspec")
+      provider["candidates"].as_a.first["span"]["start_line"].as_i.should eq(1)
+
+      2.times do
+        cached = IO::Memory.new
+        Chiasmus::DiscoverCLI.run(args + ["--cache-dir", File.join(dir, "cache")], output: cached).should eq(0)
+        JSON.parse(cached.to_s).should eq(expected)
+      end
+    end
+  end
+
+  it "resolves custom RSpec scope relative to the scan root in both CLI paths" do
+    with_surface_fixture("checks/sample.rb", "RSpec.describe('sample') { it('works') {} }") do |dir|
+      pipeline = Chiasmus::Discovery::Pipeline.new(
+        [Chiasmus::Discovery::RubyExtractor.new],
+        augmenters: [Chiasmus::Discovery::Providers::RSpec.new],
+        options: {Chiasmus::Discovery::Providers::RSpec::GLOB_OPTION => "checks/*.rb"},
+      )
+      args = ["--language", "ruby", "--surface", "tests", "--format", "json"]
+      cache_args = ["--cache-dir", File.join(dir, "cache")]
+      included = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args + ["--dir", dir], output: included, pipeline: pipeline).should eq(0)
+      JSON.parse(included.to_s)["items"].as_a.map { |item| item["id"].as_s }.should eq(["checks/sample.rb::test::works"])
+      cached = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args + ["--dir", dir] + cache_args, output: cached, pipeline: pipeline).should eq(0)
+      JSON.parse(cached.to_s).should eq(JSON.parse(included.to_s))
+
+      excluded = IO::Memory.new
+      excluded_args = args + ["--dir", File.join(dir, "checks")]
+      Chiasmus::DiscoverCLI.run(excluded_args, output: excluded, pipeline: pipeline).should eq(0)
+      report = JSON.parse(excluded.to_s)
+      report["items"].as_a.should be_empty
+      diagnostics = report["test_reports"][0]["providers"][0]["diagnostics"]
+      diagnostics[0]["code"].as_s.should eq("rspec_scope_excluded")
+      cached = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(excluded_args + cache_args, output: cached, pipeline: pipeline).should eq(0)
+      JSON.parse(cached.to_s).should eq(report)
+    end
+  end
+
+  it "reports successful empty RSpec scans and unsupported regex-only scans" do
+    with_surface_fixture("sample_spec.rb", "class Helper; end") do |dir|
+      args = ["--language", "ruby", "--dir", dir, "--surface", "tests", "--format", "json"]
+      output = IO::Memory.new
+      error = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args, output: output, error: error).should eq(0)
+      report = JSON.parse(output.to_s)
+      report["items"].as_a.should be_empty
+      provider = report["test_reports"][0]["providers"][0]
+      provider["status"].as_s.should eq("ok")
+      provider["diagnostics"].as_a.should be_empty
+      error.to_s.should be_empty
+
+      output = IO::Memory.new
+      Chiasmus::DiscoverCLI.run(args + ["--parser", "regex"], output: output, error: error).should eq(2)
+      provider = JSON.parse(output.to_s)["test_reports"][0]["providers"][0]
+      provider["status"].as_s.should eq("unsupported")
+      provider["diagnostics"][0]["code"].as_s.should eq("native_provider_unavailable")
     end
   end
 

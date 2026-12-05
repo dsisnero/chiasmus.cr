@@ -37,6 +37,8 @@ module Chiasmus
     module GraphCache
       extend self
 
+      SHARED_EXTRACTION_LANGUAGES = {"java", "crystal", "go", "rust", "ruby"}
+
       # Raised when cache access is attempted after the stores were closed for
       # shutdown. Post-shutdown callers must not silently reopen the database.
       alias CacheClosedError = Graph::CacheClosedError
@@ -270,7 +272,7 @@ module Chiasmus
           context.try { |ctx| repo_relative_path(ctx.repo_root, abs_path) } || abs_path
         end.uniq!
         extraction_keys = keys.flat_map do |key|
-          ["java", "crystal", "go", "rust"].map { |language| "extraction:#{language}:#{key}" }
+          SHARED_EXTRACTION_LANGUAGES.map { |language| "extraction:#{language}:#{key}" }.to_a
         end
         sqlite_store(paths["database_path"]).apply_batch([] of SQLiteCacheEntry, keys + extraction_keys)
       end

@@ -48,7 +48,8 @@ The current packaging loop attempts to include these native grammars:
 
 Crystal, Go, Java, JavaScript, Python, Ruby, Rust, Scala, TypeScript, and TSX.
 
-Only Java, Go, and Crystal are mandatory in the manifest. Inspect the archive's
+Java, Go, and Crystal are mandatory in the manifest; release smoke checks also
+require Ruby for facts and static RSpec discovery. Inspect the archive's
 manifest for the actual shipped files. Library/extractor support for other
 languages does not imply that their grammars are packaged. In particular, the
 current loop does not ship C#.
@@ -60,6 +61,13 @@ Crystal Forge installs and verifies one release into
 SHA-256 digest and every manifest file hash and size. Archive names and manifest
 capabilities must remain compatible with its resolver. The manifest includes
 all packaged runtime libraries and documentation.
+
+New archives advertise `discover.test-reports` for the versioned tests-only JSON
+contract and `discover.rspec-static` for the compiled static RSpec provider.
+The archive smoke check exercises these capabilities using its bundled Ruby
+grammar. Older releases advertising only `discover.tree-sitter` do not establish
+RSpec support. These capabilities describe source declarations; they do not
+promise runtime example expansion or require Ruby/RSpec to execute project code.
 
 The shell wrappers need Bash, Ruby, and Python 3; Windows users can use Git Bash.
 Export `CHIASMUS_VERSION=<exact-tag>` to pin the skill. Offline operation requires

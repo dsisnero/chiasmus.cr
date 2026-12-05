@@ -1,0 +1,4822 @@
+{
+  "baseline": {
+    "exclude_patterns": [],
+    "include_paths": [
+      "."
+    ],
+    "manifest": "plans/inventory/ruby_test_parity.tsv",
+    "manifest_revision": "99926df4d813360fc5a2efe892bdfa36dc842057",
+    "manifest_sha256": "84e35f09aa57d166b47754f3e399ff1ca4fa8eb7cfd30eb13af5afd6cbee3375",
+    "parser": "regex",
+    "repository": "ruby/lrama",
+    "revision": "6e5d75d9679195e0973e87b7d0736da0dfb6549c",
+    "ruby_files": 182,
+    "source_root": "lrama",
+    "version": "v0.8.0-193-g6e5d75d9"
+  },
+  "candidate": {
+    "binary_sha256": "52b8ee47deedb23595d18be2bd10cfccc4a53678345557d105d194d9c8e32c12",
+    "diagnostic_counts": {
+      "rspec_anonymous_example": 10,
+      "rspec_dynamic_context": 60,
+      "rspec_dynamic_description": 54,
+      "rspec_dynamic_group": 3,
+      "rspec_scope_excluded": 142,
+      "test_id_collision": 142
+    },
+    "exit_code": 2,
+    "parser": "tree-sitter",
+    "provider": "chiasmus.rspec",
+    "provider_version": "1",
+    "report_statuses": {
+      "ok": 154,
+      "partial": 28
+    }
+  },
+  "candidate_only": [],
+  "collisions": [
+    {
+      "id": "spec/lrama/command_spec.rb::test::ends successfully",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "ends successfully",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 11,
+          "owner": "Lrama::Command / #run / when grammar file is specified"
+        },
+        {
+          "byte_column": 6,
+          "description": "ends successfully",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 43,
+          "owner": "Lrama::Command / #run / when STDIN mode and a grammar file is specified"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/counterexamples_spec.rb::test::build counterexamples of R/R conflicts",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "build counterexamples of R/R conflicts",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 273,
+          "owner": "Lrama::Counterexamples / #compute / R/R conflicts"
+        },
+        {
+          "byte_column": 8,
+          "description": "build counterexamples of R/R conflicts",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 358,
+          "owner": "Lrama::Counterexamples / #compute / R/R conflicts / when the grammar has a long rule name"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/counterexamples_spec.rb::test::build counterexamples of S/R conflicts",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "build counterexamples of S/R conflicts",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 72,
+          "owner": "Lrama::Counterexamples / #compute / Example of 'Finding Counterexamples from Parsing Conflicts'"
+        },
+        {
+          "byte_column": 6,
+          "description": "build counterexamples of S/R conflicts",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 438,
+          "owner": "Lrama::Counterexamples / #compute / target state item will be start item when finding shift conflict shortest state items"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/diagram_spec.rb::test::renders a diagram",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "renders a diagram",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 24,
+          "owner": "Lrama::Diagram / .render"
+        },
+        {
+          "byte_column": 4,
+          "description": "renders a diagram",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 58,
+          "owner": "Lrama::Diagram / #render"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:$'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 24,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 29,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '@n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 34,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 39,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$$'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 48,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '@$'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 53,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:$'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 58,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 63,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '@n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 68,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 73,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:$'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 94,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 99,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '@n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 104,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 109,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:$'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 130,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 135,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '@n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 140,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error for '$:n'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 145,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+        }
+      ],
+      "reason": "different descriptions share the projected legacy name"
+    },
+    {
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "translates '$$' to 'yylval'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 14,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '@$' to 'yylloc'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 19,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '$$' to '((*yyvaluep).val)'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 84,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '@$' to '(*yylocationp)'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 89,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '$$' to '((*yyvaluep).val)'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 120,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '@$' to '(*yylocationp)'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 125,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '$$' to '(yyval)' with member",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 267,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '@$' to '(yyloc)'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 272,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '$n' to '(yyvsp)' with index and member",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 277,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+        },
+        {
+          "byte_column": 6,
+          "description": "translates '@n' to '(yylsp)' with index",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 282,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+        },
+        {
+          "byte_column": 8,
+          "description": "translates '$:$' to '-yylen' and '$:n' to index from the last of array",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 386,
+          "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code / $: is used"
+        }
+      ],
+      "reason": "different descriptions share the projected legacy name"
+    },
+    {
+      "id": "spec/lrama/grammar/rule_builder_spec.rb::test::raises error",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 146,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / variables in mid action rule refer to correct name and correct position"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 200,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / variables refer to wrong position"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 235,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / variables in mid action rule refer to following component"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 269,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / variables refer with wrong name"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 307,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / component name is duplicated / components in RHS are duplicated"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 339,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / component name is duplicated / components in LHS and RHS are duplicated"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 371,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / component name is duplicated / components in LHS and RHS are duplicated by alias name"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 403,
+          "owner": "Lrama::Grammar::RuleBuilder / #preprocess_references / component name is duplicated / components in LHS and RHS are duplicated by alias name"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns ",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns 'YYSYMBOL_YYACCEPT'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 25,
+          "owner": "Lrama::Grammar::Symbol / #enum_name / symbol is accept_symbol"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns 'YYSYMBOL_YYEOF'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 34,
+          "owner": "Lrama::Grammar::Symbol / #enum_name / symbol is eof_symbol"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns 'YYSYMBOL_number_[alias_name_]'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 44,
+          "owner": "Lrama::Grammar::Symbol / #enum_name / symbol's token_id is less than 128"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns 'YYSYMBOL_number_ref",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 56,
+          "owner": "Lrama::Grammar::Symbol / #enum_name / symbol includes $ or @"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns 'YYSYMBOL_number_ref",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 87,
+          "owner": "Lrama::Grammar::Symbol / #enum_name / symbol's token_id is greater than 127"
+        }
+      ],
+      "reason": "different descriptions share the projected legacy name"
+    },
+    {
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns alias_name or name",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns alias_name or name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 118,
+          "owner": "Lrama::Grammar::Symbol / #comment / symbol's token_id is less than 128"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns alias_name or name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 140,
+          "owner": "Lrama::Grammar::Symbol / #comment / symbol's token_id is greater than 127"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns name",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 99,
+          "owner": "Lrama::Grammar::Symbol / #comment / symbol is accept_symbol"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 130,
+          "owner": "Lrama::Grammar::Symbol / #comment / symbol includes $ or @"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/symbols/resolver_spec.rb::test::finds symbol by id",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "finds symbol by id",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 124,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_id"
+        },
+        {
+          "byte_column": 4,
+          "description": "finds symbol by id",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 147,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_id!"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/symbols/resolver_spec.rb::test::finds symbol by s_value",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "finds symbol by s_value",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 102,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_s_value"
+        },
+        {
+          "byte_column": 4,
+          "description": "finds symbol by s_value",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 113,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_s_value!"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/symbols/resolver_spec.rb::test::raises error if symbol not found",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "raises error if symbol not found",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 118,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_s_value!"
+        },
+        {
+          "byte_column": 4,
+          "description": "raises error if symbol not found",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 152,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_id!"
+        },
+        {
+          "byte_column": 4,
+          "description": "raises error if symbol not found",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 188,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_number!"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar/symbols/resolver_spec.rb::test::returns nil if symbol not found",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "returns nil if symbol not found",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 107,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_s_value"
+        },
+        {
+          "byte_column": 4,
+          "description": "returns nil if symbol not found",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 141,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_id"
+        },
+        {
+          "byte_column": 4,
+          "description": "returns nil if symbol not found",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 176,
+          "owner": "Lrama::Grammar::Symbols::Resolver / #find_symbol_by_token_id"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar_spec.rb::test::does not raise error",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not raise error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 36,
+          "owner": "Lrama::Grammar / #validate! / when all rules have valid precedence"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not raise error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 141,
+          "owner": "Lrama::Grammar / #validate! / when rules array is empty"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar_spec.rb::test::raises error with all messages joined",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "raises error with all messages joined",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 66,
+          "owner": "Lrama::Grammar / #validate! / when multiple rules have precedence on lhs"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error with all messages joined",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 131,
+          "owner": "Lrama::Grammar / #validate! / when multiple rules have term as lhs"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/grammar_spec.rb::test::raises error with message",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "raises error with message",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 49,
+          "owner": "Lrama::Grammar / #validate! / when a rule has precedence on lhs (which should be term)"
+        },
+        {
+          "byte_column": 6,
+          "description": "raises error with message",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 92,
+          "owner": "Lrama::Grammar / #validate! / when a rule has term as lhs"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/integration_spec.rb::test::returns 9 for ",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "returns 9 for '(1+2)*3'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 222,
+          "owner": "integration / calculator"
+        },
+        {
+          "byte_column": 4,
+          "description": "returns 9 for '(1+2)*3'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 242,
+          "owner": "integration / YYDEBUG and multiple parameters are enabled"
+        },
+        {
+          "byte_column": 4,
+          "description": "returns 9 for '(1+2)*3'",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 367,
+          "owner": "integration / after_shift, before_reduce & after_reduce"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/integration_spec.rb::test::works without errors",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "works without errors",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 441,
+          "owner": "integration / sample files / calc.y"
+        },
+        {
+          "byte_column": 6,
+          "description": "works without errors",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 447,
+          "owner": "integration / sample files / parse.y"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::@grammar_file is file name",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "@grammar_file is file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 250,
+          "owner": "Lrama::OptionParser / @grammar_file / file is specified"
+        },
+        {
+          "byte_column": 6,
+          "description": "@grammar_file is file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 259,
+          "owner": "Lrama::OptionParser / @grammar_file / file name is specified after '-'"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns empty option hash",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "returns empty option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 162,
+          "owner": "Lrama::OptionParser / #validate_report / when valid options are passed / when none is passed"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns empty option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 206,
+          "owner": "Lrama::OptionParser / #validate_trace / when no options are passed"
+        },
+        {
+          "byte_column": 8,
+          "description": "returns empty option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 234,
+          "owner": "Lrama::OptionParser / #validate_trace / when valid options are passed / when none is passed"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns hash of define options",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "returns hash of define options",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 399,
+          "owner": "Lrama::OptionParser / @define / when define option is passed / when value includes equal sign"
+        },
+        {
+          "byte_column": 8,
+          "description": "returns hash of define options",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 408,
+          "owner": "Lrama::OptionParser / @define / when define option is passed / when value doesn't include equal sign"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns hash of define options",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 418,
+          "owner": "Lrama::OptionParser / @define / when multiple define options are passed"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns option hash",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 120,
+          "owner": "Lrama::OptionParser / #validate_report / when valid options are passed"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 175,
+          "owner": "Lrama::OptionParser / #validate_report / invalid options are passed"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 217,
+          "owner": "Lrama::OptionParser / #validate_trace / when valid options are passed"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns option hash",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 242,
+          "owner": "Lrama::OptionParser / #validate_trace / invalid options are passed"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns option hash all flags enabled",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "returns option hash all flags enabled",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 133,
+          "owner": "Lrama::OptionParser / #validate_report / when valid options are passed / when all is passed"
+        },
+        {
+          "byte_column": 8,
+          "description": "returns option hash all flags enabled",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 225,
+          "owner": "Lrama::OptionParser / #validate_trace / when valid options are passed / when all is passed"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns option hash states flag enabled",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns option hash states flag enabled",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 181,
+          "owner": "Lrama::OptionParser / #validate_report / when -v option is passed"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns option hash states flag enabled",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 195,
+          "owner": "Lrama::OptionParser / #validate_report / when --verbose option is passed"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns stderr",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns stderr",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 8,
+          "owner": "Lrama::OptionParser / invalid argv / when grammar file isn't specified"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns stderr",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 17,
+          "owner": "Lrama::OptionParser / invalid argv / when STDIN mode, but a grammar file isn't specified"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/option_parser_spec.rb::test::returns true",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "returns true",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 368,
+          "owner": "Lrama::OptionParser / @warnings / when warnings option is passed / when --warnings is passed"
+        },
+        {
+          "byte_column": 8,
+          "description": "returns true",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 377,
+          "owner": "Lrama::OptionParser / @warnings / when warnings option is passed / when -W is passed"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/output_spec.rb::test::doesn",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "doesn't include [@oline@] and [@ofile@] in files",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 327,
+          "owner": "Lrama::Output / #render / header_file_path is specified"
+        },
+        {
+          "byte_column": 6,
+          "description": "doesn't include [@oline@] and [@ofile@] in a file",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 352,
+          "owner": "Lrama::Output / #render / header_file_path is not specified"
+        }
+      ],
+      "reason": "different descriptions share the projected legacy name"
+    },
+    {
+      "id": "spec/lrama/output_spec.rb::test::returns blank",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns blank",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 138,
+          "owner": "Lrama::Output / #user_formals / when parse_param does not exist"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns blank",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 169,
+          "owner": "Lrama::Output / #user_args / when parse_param does not exist"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/output_spec.rb::test::returns the file name",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns the file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 241,
+          "owner": "Lrama::Output / #include_header / header file is in the current directory"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns the file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 250,
+          "owner": "Lrama::Output / #include_header / header file and output file are in the same parent directory"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns the file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 259,
+          "owner": "Lrama::Output / #include_header / header file and output file are in the same subdirectory"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns the file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 268,
+          "owner": "Lrama::Output / #include_header / the same directory is spelled differently"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns the file name",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 277,
+          "owner": "Lrama::Output / #include_header / directory name starts with ~"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/output_spec.rb::test::returns the path as specified",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "returns the path as specified",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 285,
+          "owner": "Lrama::Output / #include_header / header file is in a different directory from output file"
+        },
+        {
+          "byte_column": 6,
+          "description": "returns the path as specified",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 308,
+          "owner": "Lrama::Output / #include_header / output directory path goes through a symlink and .."
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::@yydebug is false",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "@yydebug is false",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 90,
+          "owner": "Lrama::Parser / #initialize / when debug is false and define is not include `parse.trace` / with define is not specified"
+        },
+        {
+          "byte_column": 10,
+          "description": "@yydebug is false",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 99,
+          "owner": "Lrama::Parser / #initialize / when debug is false and define is not include `parse.trace` / with define is specified / with `api.pure`"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::@yydebug is true",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "@yydebug is true",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 62,
+          "owner": "Lrama::Parser / #initialize / when debug is true and define is not include `parse.trace` / with define is not specified"
+        },
+        {
+          "byte_column": 10,
+          "description": "@yydebug is true",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 71,
+          "owner": "Lrama::Parser / #initialize / when debug is true and define is not include `parse.trace` / with define is specified / with `api.pure`"
+        },
+        {
+          "byte_column": 10,
+          "description": "@yydebug is true",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 79,
+          "owner": "Lrama::Parser / #initialize / when debug is true and define is not include `parse.trace` / with define is specified / with `parse.trace`"
+        },
+        {
+          "byte_column": 10,
+          "description": "@yydebug is true",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 107,
+          "owner": "Lrama::Parser / #initialize / when debug is false and define is not include `parse.trace` / with define is specified / with `parse.trace`"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::contains line number and column",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "contains line number and column",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 4906,
+          "owner": "Lrama::Parser / #parse / error messages / error_value has line number and column"
+        },
+        {
+          "byte_column": 8,
+          "description": "contains line number and column",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 4931,
+          "owner": "Lrama::Parser / #parse / error messages / error_value doesn't have line number and column"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::expands inlining rules",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3287,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline"
+        },
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3417,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline have rhs include parameterized rule"
+        },
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3502,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline with parameters"
+        },
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3565,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when parameterized rule's arguments include inline"
+        },
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3634,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline with resolve index `@n` style"
+        },
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3698,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline with resolve index"
+        },
+        {
+          "byte_column": 8,
+          "description": "expands inlining rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3762,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline with resolve reverse index"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::expands parameterized rules",
+      "occurrences": [
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1307,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when option"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1399,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when option with whitespece before parentheses"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1487,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when option between rhs"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1547,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when option with tag"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1639,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when ioption"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1685,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when preceded"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1735,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when terminated"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1785,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when delimited"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1836,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when nonempty list"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1930,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when list"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2020,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when separated_nonempty_list"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2082,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when stdlib / when separated_list"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2179,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when basic"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2274,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / with tag"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2348,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when multi arguments"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2448,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / with action"
+        },
+        {
+          "byte_column": 12,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2500,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / with action / with named references"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2554,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested rules"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2654,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested rules with tag"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2760,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested rules with symbols and parameterized rules suffix"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2843,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested multi arguments rules"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2955,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested rules in rhs"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3023,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested rules in rhs with named ref"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3096,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when nested rules in args"
+        },
+        {
+          "byte_column": 10,
+          "description": "expands parameterized rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3199,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when user defined rules / when recursive"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::is not duplicated",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "is not duplicated",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 4338,
+          "owner": "Lrama::Parser / #parse / symbol number"
+        },
+        {
+          "byte_column": 8,
+          "description": "is not duplicated",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 4441,
+          "owner": "Lrama::Parser / #parse / user codes / (anonymous describe)"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::raise an error",
+      "occurrences": [
+        {
+          "byte_column": 10,
+          "description": "raise an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3270,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when error case / when invalid argument number"
+        },
+        {
+          "byte_column": 10,
+          "description": "raise an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3278,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when error case / when invalid rule name"
+        },
+        {
+          "byte_column": 10,
+          "description": "raise an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 4799,
+          "owner": "Lrama::Parser / #parse / user codes / (anonymous describe) / includes invalid named references"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::raises an error",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "raises an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3409,
+          "owner": "Lrama::Parser / #parse / when parameterized rules / when inline is recursive"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 4981,
+          "owner": "Lrama::Parser / #parse / error messages / when pass the terminal symbol to `%nterm`"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 5007,
+          "owner": "Lrama::Parser / #parse / error messages / when multiple %empty"
+        },
+        {
+          "byte_column": 8,
+          "description": "raises an error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 5030,
+          "owner": "Lrama::Parser / #parse / error messages / when symbol after %empty"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/parser_spec.rb::test::rejects #{rhs}",
+      "occurrences": [
+        {
+          "byte_column": 12,
+          "description": "rejects #{rhs}",
+          "description_kind": "interpolated",
+          "dynamic_context": true,
+          "line": 4247,
+          "owner": "Lrama::Parser / #parse / %prec in rule definitions / with #{directive}"
+        },
+        {
+          "byte_column": 10,
+          "description": "rejects #{rhs}",
+          "description_kind": "interpolated",
+          "dynamic_context": true,
+          "line": 5061,
+          "owner": "Lrama::Parser / #parse / error messages / when %empty is misused in a later alternative"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/states_spec.rb::test::does not set look_ahead_sets",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not set look_ahead_sets",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1272,
+          "owner": "Lrama::States / #compute_look_ahead_sets / state has 1 reduces and no transitions"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not set look_ahead_sets",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1343,
+          "owner": "Lrama::States / #compute_look_ahead_sets / state has 1 reduces and no term transitions"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/states_spec.rb::test::recompute states",
+      "occurrences": [
+        {
+          "byte_column": 4,
+          "description": "recompute states",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2597,
+          "owner": "Lrama::States / #compute_ielr"
+        },
+        {
+          "byte_column": 4,
+          "description": "recompute states",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2822,
+          "owner": "Lrama::States / #compute_ielr"
+        },
+        {
+          "byte_column": 4,
+          "description": "recompute states",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 2934,
+          "owner": "Lrama::States / #compute_ielr"
+        },
+        {
+          "byte_column": 4,
+          "description": "recompute states",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3109,
+          "owner": "Lrama::States / #compute_ielr"
+        },
+        {
+          "byte_column": 4,
+          "description": "recompute states",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 3383,
+          "owner": "Lrama::States / #compute_ielr"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/states_spec.rb::test::resolved as ",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "resolved as 'run-time' error",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1654,
+          "owner": "Lrama::States / #compute_conflicts / conflict happens on %nonassoc operator"
+        },
+        {
+          "byte_column": 6,
+          "description": "resolved as 'run-time' error so that conflict is kept",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 1760,
+          "owner": "Lrama::States / #compute_conflicts / conflict happens on %precedence operator"
+        }
+      ],
+      "reason": "different descriptions share the projected legacy name"
+    },
+    {
+      "id": "spec/lrama/trace/actions_spec.rb::test::does not print anything",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 43,
+          "owner": "Lrama::Tracer::Actions / #trace / when actions: false"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 51,
+          "owner": "Lrama::Tracer::Actions / #trace / when empty options"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/closure_spec.rb::test::does not print anything",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 66,
+          "owner": "Lrama::Tracer::Closure / #trace / when automaton: false and closure: false"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 74,
+          "owner": "Lrama::Tracer::Closure / #trace / when empty options"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/closure_spec.rb::test::prints the all rules",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "prints the all rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 20,
+          "owner": "Lrama::Tracer::Closure / #trace / when automaton: true"
+        },
+        {
+          "byte_column": 6,
+          "description": "prints the all rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 43,
+          "owner": "Lrama::Tracer::Closure / #trace / when closure: true"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/only_explicit_rules_spec.rb::test::does not print anything",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 63,
+          "owner": "Lrama::Tracer::OnlyExplicitRules / #trace / when only_explicit: false"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 71,
+          "owner": "Lrama::Tracer::OnlyExplicitRules / #trace / when empty options"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/only_explicit_rules_spec.rb::test::prints the only explicit rules",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "prints the only explicit rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 15,
+          "owner": "Lrama::Tracer::OnlyExplicitRules / #trace / when rules: true and only_explicit: true"
+        },
+        {
+          "byte_column": 6,
+          "description": "prints the only explicit rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 39,
+          "owner": "Lrama::Tracer::OnlyExplicitRules / #trace / when rules: false and only_explicit: true"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/rules_spec.rb::test::does not print anything",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 43,
+          "owner": "Lrama::Tracer::Rules / #trace / when rules: true and only_explicit: true"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 51,
+          "owner": "Lrama::Tracer::Rules / #trace / when rules: false"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 59,
+          "owner": "Lrama::Tracer::Rules / #trace / when empty options"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/state_spec.rb::test::does not print anything",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 40,
+          "owner": "Lrama::Tracer::State / #trace / when automaton: false and closure: false"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 48,
+          "owner": "Lrama::Tracer::State / #trace / when empty options"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 92,
+          "owner": "Lrama::Tracer::State / #trace_list_append / when automaton: false and closure: false"
+        },
+        {
+          "byte_column": 6,
+          "description": "does not print anything",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 100,
+          "owner": "Lrama::Tracer::State / #trace_list_append / when empty options"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/trace/state_spec.rb::test::prints the all rules",
+      "occurrences": [
+        {
+          "byte_column": 6,
+          "description": "prints the all rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 20,
+          "owner": "Lrama::Tracer::State / #trace / when automaton: true"
+        },
+        {
+          "byte_column": 6,
+          "description": "prints the all rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 30,
+          "owner": "Lrama::Tracer::State / #trace / when closure: true"
+        },
+        {
+          "byte_column": 6,
+          "description": "prints the all rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 72,
+          "owner": "Lrama::Tracer::State / #trace_list_append / when automaton: true"
+        },
+        {
+          "byte_column": 6,
+          "description": "prints the all rules",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 82,
+          "owner": "Lrama::Tracer::State / #trace_list_append / when closure: true"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/warnings/name_conflicts_spec.rb::test::does not warn",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "does not warn",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 39,
+          "owner": "Lrama::Warnings::NameConflicts / #warn / when parameterized rule name conflicts with terminal symbol / when warnings false"
+        },
+        {
+          "byte_column": 8,
+          "description": "does not warn",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 86,
+          "owner": "Lrama::Warnings::NameConflicts / #warn / when parameterized rule name conflicts with non-terminal symbol / when warnings false"
+        },
+        {
+          "byte_column": 8,
+          "description": "does not warn",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 120,
+          "owner": "Lrama::Warnings::NameConflicts / #warn / when there are no conflicts / when warnings true"
+        },
+        {
+          "byte_column": 8,
+          "description": "does not warn",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 151,
+          "owner": "Lrama::Warnings::NameConflicts / #warn / when there are no parameterized rules / when warnings true"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/warnings/name_conflicts_spec.rb::test::warns about the conflict",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "warns about the conflict",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 25,
+          "owner": "Lrama::Warnings::NameConflicts / #warn / when parameterized rule name conflicts with terminal symbol / when warnings true"
+        },
+        {
+          "byte_column": 8,
+          "description": "warns about the conflict",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 72,
+          "owner": "Lrama::Warnings::NameConflicts / #warn / when parameterized rule name conflicts with non-terminal symbol / when warnings true"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/warnings/useless_precedence_spec.rb::test::has not warns for unused precedences",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "has not warns for unused precedences",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 7,
+          "owner": "Lrama::Warnings::UselessPrecedence / #warn / when warnings true / when precedences are used"
+        },
+        {
+          "byte_column": 6,
+          "description": "has not warns for unused precedences",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 56,
+          "owner": "Lrama::Warnings::UselessPrecedence / #warn / when warnings false"
+        }
+      ],
+      "reason": "repeated description in one file"
+    },
+    {
+      "id": "spec/lrama/warnings/useless_precedence_spec.rb::test::has warns for unused precedences",
+      "occurrences": [
+        {
+          "byte_column": 8,
+          "description": "has warns for unused precedences",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 23,
+          "owner": "Lrama::Warnings::UselessPrecedence / #warn / when warnings true / when precedences are unused"
+        },
+        {
+          "byte_column": 8,
+          "description": "has warns for unused precedences",
+          "description_kind": "literal",
+          "dynamic_context": false,
+          "line": 39,
+          "owner": "Lrama::Warnings::UselessPrecedence / #warn / when warnings true / when precedences are defined but not used in any rule"
+        }
+      ],
+      "reason": "repeated description in one file"
+    }
+  ],
+  "counts": {
+    "candidate_ids": 452,
+    "candidate_only_ids": 0,
+    "colliding_ids": 55,
+    "colliding_occurrences_beyond_first": 142,
+    "dynamic_context_occurrences": 60,
+    "interpolated_occurrences": 54,
+    "matching_ids": 452,
+    "named_occurrences": 594,
+    "quote_truncated_ids": 18,
+    "quote_truncated_occurrences": 53,
+    "regex_ids": 453,
+    "regex_only_ids": 1
+  },
+  "interpolated_occurrences": [
+    {
+      "byte_column": 4,
+      "description": "detects a change in #{artifact}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/ielr/differential_spec.rb::test::detects a change in #{artifact}",
+      "line": 55,
+      "owner": "IELRDifferential"
+    },
+    {
+      "byte_column": 4,
+      "description": "builds parser tables for seed #{seed}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/ielr/grammar_spec.rb::test::builds parser tables for seed #{seed}",
+      "line": 99,
+      "owner": "IELRGrammar"
+    },
+    {
+      "byte_column": 4,
+      "description": "exercises IELR state splitting with seed #{seed}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/ielr/grammar_spec.rb::test::exercises IELR state splitting with seed #{seed}",
+      "line": 40,
+      "owner": "IELRGrammar"
+    },
+    {
+      "byte_column": 4,
+      "description": "reproduces the saved grammar for seed #{seed}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/ielr/grammar_spec.rb::test::reproduces the saved grammar for seed #{seed}",
+      "line": 32,
+      "owner": "IELRGrammar"
+    },
+    {
+      "byte_column": 6,
+      "description": "honors %expect 0 after discarding #{lr_type} reduction lookaheads",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/command_spec.rb::test::honors %expect 0 after discarding #{lr_type} reduction lookaheads",
+      "line": 142,
+      "owner": "Lrama::Command / #run"
+    },
+    {
+      "byte_column": 6,
+      "description": "honors %expect 0 after resolving a previously recorded #{lr_type} shift conflict",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/command_spec.rb::test::honors %expect 0 after resolving a previously recorded #{lr_type} shift conflict",
+      "line": 131,
+      "owner": "Lrama::Command / #run"
+    },
+    {
+      "byte_column": 8,
+      "description": "counts #{description} in #{lr_type}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/conflict_counts_spec.rb::test::counts #{description} in #{lr_type}",
+      "line": 46,
+      "owner": "Lrama::States / conflict counts"
+    },
+    {
+      "byte_column": 8,
+      "description": "builds #{lr_type} tables for duplicate alternatives #{alternatives.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/context_spec.rb::test::builds #{lr_type} tables for duplicate alternatives #{alternatives.inspect}",
+      "line": 265,
+      "owner": "Lrama::Context / compute_yydefact"
+    },
+    {
+      "byte_column": 6,
+      "description": "omits #{lr_type} reductions already discarded by precedence",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/context_spec.rb::test::omits #{lr_type} reductions already discarded by precedence",
+      "line": 219,
+      "owner": "Lrama::Context / compute_yydefact"
+    },
+    {
+      "byte_column": 8,
+      "description": "resolves #{lr_type} R/R conflicts by rule order with #{rules.lines.first.strip} first",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/context_spec.rb::test::resolves #{lr_type} R/R conflicts by rule order with #{rules.lines.first.strip} first",
+      "line": 242,
+      "owner": "Lrama::Context / compute_yydefact"
+    },
+    {
+      "byte_column": 6,
+      "description": "finds both derivations for duplicate alternatives #{alternatives.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/counterexamples_spec.rb::test::finds both derivations for duplicate alternatives #{alternatives.inspect}",
+      "line": 10,
+      "owner": "Lrama::Counterexamples / #compute"
+    },
+    {
+      "byte_column": 8,
+      "description": "preserves multibyte text when translating references with suffix #{suffix.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/grammar/code_spec.rb::test::preserves multibyte text when translating references with suffix #{suffix.inspect}",
+      "line": 251,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+    },
+    {
+      "byte_column": 8,
+      "description": "distinguishes hyphens and periods from underscores for term=#{term}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::distinguishes hyphens and periods from underscores for term=#{term}",
+      "line": 67,
+      "owner": "Lrama::Grammar::Symbol / #enum_name / symbol name is not a C identifier"
+    },
+    {
+      "byte_column": 6,
+      "description": "prefers symbol destructors over tag destructors with tag_first=#{tag_first}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/grammar/symbols/resolver_spec.rb::test::prefers symbol destructors over tag destructors with tag_first=#{tag_first}",
+      "line": 229,
+      "owner": "Lrama::Grammar::Symbols::Resolver / #fill_destructor"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects a duplicate token code without changing the original term with replace=#{replace}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/grammar/symbols/resolver_spec.rb::test::rejects a duplicate token code without changing the original term with replace=#{replace}",
+      "line": 68,
+      "owner": "Lrama::Grammar::Symbols::Resolver / #add_term"
+    },
+    {
+      "byte_column": 4,
+      "description": "does not create errors from discarded shifts in #{lr_type} parsers",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/integration_spec.rb::test::does not create errors from discarded shifts in #{lr_type} parsers",
+      "line": 93,
+      "owner": "integration"
+    },
+    {
+      "byte_column": 4,
+      "description": "honors discarded reduction lookaheads in #{lr_type} parsers",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/integration_spec.rb::test::honors discarded reduction lookaheads in #{lr_type} parsers",
+      "line": 107,
+      "owner": "integration"
+    },
+    {
+      "byte_column": 4,
+      "description": "prefers the earlier empty rule in #{lr_type} R/R conflicts",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/integration_spec.rb::test::prefers the earlier empty rule in #{lr_type} R/R conflicts",
+      "line": 121,
+      "owner": "integration"
+    },
+    {
+      "byte_column": 4,
+      "description": "preserves nonassociative errors after removing obsolete #{lr_type} S/R conflicts",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/integration_spec.rb::test::preserves nonassociative errors after removing obsolete #{lr_type} S/R conflicts",
+      "line": 79,
+      "owner": "integration"
+    },
+    {
+      "byte_column": 6,
+      "description": "ignores references in a continued line comment with #{newline.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer/token/user_code_spec.rb::test::ignores references in a continued line comment with #{newline.inspect}",
+      "line": 66,
+      "owner": "Lrama::Lexer::Token::UserCode / #references"
+    },
+    {
+      "byte_column": 4,
+      "description": "finds the action terminator after #{code.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::finds the action terminator after #{code.inspect}",
+      "line": 589,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 4,
+      "description": "lexes a single-line prologue containing #{code.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::lexes a single-line prologue containing #{code.inspect}",
+      "line": 561,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 4,
+      "description": "lexes an action containing an escaped C string in #{code.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::lexes an action containing an escaped C string in #{code.inspect}",
+      "line": 642,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 4,
+      "description": "lexes the escaped character literal #{literal.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::lexes the escaped character literal #{literal.inspect}",
+      "line": 540,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 4,
+      "description": "lexes the escaped string alias #{literal.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::lexes the escaped string alias #{literal.inspect}",
+      "line": 662,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 4,
+      "description": "preserves C operators and comments in #{code.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::preserves C operators and comments in #{code.inspect}",
+      "line": 745,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 8,
+      "description": "rejects #{directive} instead of matching a directive prefix",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::rejects #{directive} instead of matching a directive prefix",
+      "line": 59,
+      "owner": "Lrama::Lexer / #next_token / directives"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects an unterminated C comment #{code.inspect} before #{end_symbol.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/lexer_spec.rb::test::rejects an unterminated C comment #{code.inspect} before #{end_symbol.inspect}",
+      "line": 719,
+      "owner": "Lrama::Lexer"
+    },
+    {
+      "byte_column": 6,
+      "description": "accepts equivalent character spellings with #{declaration.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::accepts equivalent character spellings with #{declaration.inspect}",
+      "line": 195,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "assigns character code #{code} to #{literal.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::assigns character code #{code} to #{literal.inspect}",
+      "line": 159,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "assigns unused token codes like Bison for #{declarations.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::assigns unused token codes like Bison for #{declarations.inspect}",
+      "line": 5092,
+      "owner": "Lrama::Parser / #fill_symbol_number"
+    },
+    {
+      "byte_column": 6,
+      "description": "attaches an additional literal to a later named token: #{declaration.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::attaches an additional literal to a later named token: #{declaration.inspect}",
+      "line": 999,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "preserves metadata when repeating a numbered token: #{declaration.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::preserves metadata when repeating a numbered token: #{declaration.inspect}",
+      "line": 933,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "preserves the EOF symbol when naming token zero#{alias_name}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::preserves the EOF symbol when naming token zero#{alias_name}",
+      "line": 987,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "preserves token metadata across declarations: #{declarations.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::preserves token metadata across declarations: #{declarations.inspect}",
+      "line": 895,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 10,
+      "description": "rejects #{description}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects #{description}",
+      "line": 4859,
+      "owner": "Lrama::Parser / #parse / error messages / when the grammar has no rules"
+    },
+    {
+      "byte_column": 12,
+      "description": "rejects #{rhs}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects #{rhs}",
+      "line": 4247,
+      "owner": "Lrama::Parser / #parse / %prec in rule definitions / with #{directive}"
+    },
+    {
+      "byte_column": 10,
+      "description": "rejects #{rhs}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects #{rhs}",
+      "line": 5061,
+      "owner": "Lrama::Parser / #parse / error messages / when %empty is misused in a later alternative"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects a duplicate token code when the rule uses #{rhs.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects a duplicate token code when the rule uses #{rhs.inspect}",
+      "line": 962,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects a redeclared token type: #{declarations.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects a redeclared token type: #{declarations.inspect}",
+      "line": 924,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects an explicit token code that conflicts with #{literal.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects an explicit token code that conflicts with #{literal.inspect}",
+      "line": 179,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects an out-of-range character code in #{literal.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects an out-of-range character code in #{literal.inspect}",
+      "line": 238,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects assigning an occupied code to an existing token: #{declaration}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects assigning an occupied code to an existing token: #{declaration}",
+      "line": 971,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "rejects conflicting character token codes with #{declarations.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::rejects conflicting character token codes with #{declarations.inspect}",
+      "line": 187,
+      "owner": "Lrama::Parser / #parse"
+    },
+    {
+      "byte_column": 6,
+      "description": "keeps unconditional, empty and conditional contributions distinct with reverse order #{reverse}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/state_spec.rb::test::keeps unconditional, empty and conditional contributions distinct with reverse order #{reverse}",
+      "line": 687,
+      "owner": "Lrama::State / #append_annotation_list"
+    },
+    {
+      "byte_column": 8,
+      "description": "reports #{shared_token ? 'only the remaining' : 'no'} #{lr_type} R/R conflict after precedence resolution",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::reports #{shared_token ? ",
+      "line": 1493,
+      "owner": "Lrama::States / #compute_conflicts"
+    },
+    {
+      "byte_column": 8,
+      "description": "reports only remaining #{lr_type} S/R conflicts after #{description}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::reports only remaining #{lr_type} S/R conflicts after #{description}",
+      "line": 1434,
+      "owner": "Lrama::States / #compute_conflicts"
+    },
+    {
+      "byte_column": 6,
+      "description": "repropagates changed and new annotations to every predecessor when contributions become #{contributions.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::repropagates changed and new annotations to every predecessor when contributions become #{contributions.inspect}",
+      "line": 2320,
+      "owner": "Lrama::States / #compute_inadequacy_annotations"
+    },
+    {
+      "byte_column": 6,
+      "description": "reuses lookahead sets without changing transitions or tables for #{description} when no states split",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::reuses lookahead sets without changing transitions or tables for #{description} when no states split",
+      "line": 2529,
+      "owner": "Lrama::States / #compute_ielr"
+    },
+    {
+      "byte_column": 6,
+      "description": "splits nested reductions with the shared tail #{rhs} without conflicts",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::splits nested reductions with the shared tail #{rhs} without conflicts",
+      "line": 238,
+      "owner": "Lrama::States / IELR lookaheads through nested rules"
+    },
+    {
+      "byte_column": 6,
+      "description": "splits reductions with the shared RHS #{rhs} without conflicts",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::splits reductions with the shared RHS #{rhs} without conflicts",
+      "line": 201,
+      "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+    },
+    {
+      "byte_column": 8,
+      "description": "stops comparing discarded shifts after #{description} in #{lr_type}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::stops comparing discarded shifts after #{description} in #{lr_type}",
+      "line": 1466,
+      "owner": "Lrama::States / #compute_conflicts"
+    },
+    {
+      "byte_column": 6,
+      "description": "unions every predecessor's goto follows with reverse order #{reverse}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::unions every predecessor",
+      "line": 180,
+      "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+    },
+    {
+      "byte_column": 8,
+      "description": "reports token redeclarations with warnings=#{warnings}: #{declarations.inspect}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/warnings_spec.rb::test::reports token redeclarations with warnings=#{warnings}: #{declarations.inspect}",
+      "line": 12,
+      "owner": "Lrama::Warnings / #warn"
+    }
+  ],
+  "limitations": [
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/ielr/differential_spec.rb",
+      "line": 55,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "detects a change in #{artifact}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRDifferential"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/ielr/differential_spec.rb",
+      "line": 55,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "detects a change in #{artifact}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRDifferential"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/ielr/grammar_spec.rb",
+      "line": 32,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reproduces the saved grammar for seed #{seed}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRGrammar"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/ielr/grammar_spec.rb",
+      "line": 32,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reproduces the saved grammar for seed #{seed}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRGrammar"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/ielr/grammar_spec.rb",
+      "line": 40,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "exercises IELR state splitting with seed #{seed}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRGrammar"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/ielr/grammar_spec.rb",
+      "line": 40,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "exercises IELR state splitting with seed #{seed}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRGrammar"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/ielr/grammar_spec.rb",
+      "line": 99,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "builds parser tables for seed #{seed}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRGrammar"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/ielr/grammar_spec.rb",
+      "line": 99,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "builds parser tables for seed #{seed}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "IELRGrammar"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/command_spec.rb",
+      "line": 131,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "honors %expect 0 after resolving a previously recorded #{lr_type} shift conflict",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Command / #run"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/command_spec.rb",
+      "line": 131,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "honors %expect 0 after resolving a previously recorded #{lr_type} shift conflict",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Command / #run"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/command_spec.rb",
+      "line": 142,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "honors %expect 0 after discarding #{lr_type} reduction lookaheads",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Command / #run"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/command_spec.rb",
+      "line": 142,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "honors %expect 0 after discarding #{lr_type} reduction lookaheads",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Command / #run"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/conflict_counts_spec.rb",
+      "line": 46,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "counts #{description} in #{lr_type}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / conflict counts"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/conflict_counts_spec.rb",
+      "line": 46,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "counts #{description} in #{lr_type}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / conflict counts"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 69,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Context / basic"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 219,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "omits #{lr_type} reductions already discarded by precedence",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Context / compute_yydefact"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 219,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "omits #{lr_type} reductions already discarded by precedence",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Context / compute_yydefact"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 242,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "resolves #{lr_type} R/R conflicts by rule order with #{rules.lines.first.strip} first",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Context / compute_yydefact"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 242,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "resolves #{lr_type} R/R conflicts by rule order with #{rules.lines.first.strip} first",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Context / compute_yydefact"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 265,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "builds #{lr_type} tables for duplicate alternatives #{alternatives.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Context / compute_yydefact"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/context_spec.rb",
+      "line": 265,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "builds #{lr_type} tables for duplicate alternatives #{alternatives.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Context / compute_yydefact"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/counterexamples_spec.rb",
+      "line": 10,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "finds both derivations for duplicate alternatives #{alternatives.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Counterexamples / #compute"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/counterexamples_spec.rb",
+      "line": 10,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "finds both derivations for duplicate alternatives #{alternatives.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Counterexamples / #compute"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/code_spec.rb",
+      "line": 251,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves multibyte text when translating references with suffix #{suffix.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/grammar/code_spec.rb",
+      "line": 251,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves multibyte text when translating references with suffix #{suffix.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_group",
+      "file": "spec/lrama/grammar/code_spec.rb",
+      "line": 334,
+      "message": "Group description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "with #{rhs} on the right-hand side",
+        "description_kind": "interpolated",
+        "dsl": "context",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code / $0 is used"
+      }
+    },
+    {
+      "byte_column": 12,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/code_spec.rb",
+      "line": 345,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "requires an explicit tag when a union is defined",
+        "description_kind": "literal",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code / $0 is used / with #{rhs} on the right-hand side"
+      }
+    },
+    {
+      "byte_column": 14,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/code_spec.rb",
+      "line": 353,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "uses the explicit tag",
+        "description_kind": "literal",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code / $0 is used / with #{rhs} on the right-hand side / with an explicit tag"
+      }
+    },
+    {
+      "byte_column": 14,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/code_spec.rb",
+      "line": 361,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "uses the default semantic value type",
+        "description_kind": "literal",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code / $0 is used / with #{rhs} on the right-hand side / without a union"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/symbol_spec.rb",
+      "line": 67,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "distinguishes hyphens and periods from underscores for term=#{term}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Symbol / #enum_name / symbol name is not a C identifier"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/grammar/symbol_spec.rb",
+      "line": 67,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "distinguishes hyphens and periods from underscores for term=#{term}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Symbol / #enum_name / symbol name is not a C identifier"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/symbols/resolver_spec.rb",
+      "line": 68,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects a duplicate token code without changing the original term with replace=#{replace}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Symbols::Resolver / #add_term"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/grammar/symbols/resolver_spec.rb",
+      "line": 68,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects a duplicate token code without changing the original term with replace=#{replace}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Symbols::Resolver / #add_term"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/grammar/symbols/resolver_spec.rb",
+      "line": 229,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "prefers symbol destructors over tag destructors with tag_first=#{tag_first}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Symbols::Resolver / #fill_destructor"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/grammar/symbols/resolver_spec.rb",
+      "line": 229,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "prefers symbol destructors over tag destructors with tag_first=#{tag_first}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Grammar::Symbols::Resolver / #fill_destructor"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 79,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves nonassociative errors after removing obsolete #{lr_type} S/R conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 79,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves nonassociative errors after removing obsolete #{lr_type} S/R conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 93,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "does not create errors from discarded shifts in #{lr_type} parsers",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 93,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "does not create errors from discarded shifts in #{lr_type} parsers",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 107,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "honors discarded reduction lookaheads in #{lr_type} parsers",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 107,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "honors discarded reduction lookaheads in #{lr_type} parsers",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 121,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "prefers the earlier empty rule in #{lr_type} R/R conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/integration_spec.rb",
+      "line": 121,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "prefers the earlier empty rule in #{lr_type} R/R conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "integration"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer/token/user_code_spec.rb",
+      "line": 66,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "ignores references in a continued line comment with #{newline.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer::Token::UserCode / #references"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer/token/user_code_spec.rb",
+      "line": 66,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "ignores references in a continued line comment with #{newline.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer::Token::UserCode / #references"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 59,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{directive} instead of matching a directive prefix",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer / #next_token / directives"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 59,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{directive} instead of matching a directive prefix",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer / #next_token / directives"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 96,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Lexer / #next_token / basic.y"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 365,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Lexer / #next_token / nullable.y"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 426,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Lexer / #next_token / precedence.y"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 503,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Lexer / unexpected_token.y"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 540,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes the escaped character literal #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 540,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes the escaped character literal #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 561,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes a single-line prologue containing #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 561,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes a single-line prologue containing #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 589,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "finds the action terminator after #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 589,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "finds the action terminator after #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 642,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes an action containing an escaped C string in #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 642,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes an action containing an escaped C string in #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 662,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes the escaped string alias #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 662,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "lexes the escaped string alias #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 687,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Lexer / unexpected_c_code.y"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 719,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects an unterminated C comment #{code.inspect} before #{end_symbol.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 719,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects an unterminated C comment #{code.inspect} before #{end_symbol.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 745,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves C operators and comments in #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/lexer_spec.rb",
+      "line": 745,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves C operators and comments in #{code.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Lexer"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 159,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "assigns character code #{code} to #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 159,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "assigns character code #{code} to #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 179,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects an explicit token code that conflicts with #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 179,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects an explicit token code that conflicts with #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 187,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects conflicting character token codes with #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 187,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects conflicting character token codes with #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 195,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "accepts equivalent character spellings with #{declaration.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 195,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "accepts equivalent character spellings with #{declaration.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 238,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects an out-of-range character code in #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 238,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects an out-of-range character code in #{literal.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 895,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves token metadata across declarations: #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 895,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves token metadata across declarations: #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 924,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects a redeclared token type: #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 924,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects a redeclared token type: #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 933,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves metadata when repeating a numbered token: #{declaration.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 933,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves metadata when repeating a numbered token: #{declaration.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 962,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects a duplicate token code when the rule uses #{rhs.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 962,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects a duplicate token code when the rule uses #{rhs.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 971,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects assigning an occupied code to an existing token: #{declaration}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 971,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects assigning an occupied code to an existing token: #{declaration}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 987,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves the EOF symbol when naming token zero#{alias_name}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 987,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves the EOF symbol when naming token zero#{alias_name}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 999,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "attaches an additional literal to a later named token: #{declaration.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 999,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "attaches an additional literal to a later named token: #{declaration.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_group",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 1229,
+      "message": "Group description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "with #{suffix}",
+        "description_kind": "interpolated",
+        "dsl": "context",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / when parameterized rules / when parameterized arguments have suffixes"
+      }
+    },
+    {
+      "byte_column": 12,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 1240,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "expands suffixes in every argument position and in rule definitions",
+        "description_kind": "literal",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / when parameterized rules / when parameterized arguments have suffixes / with #{suffix}"
+      }
+    },
+    {
+      "byte_column": 12,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 1249,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "preserves each suffixed argument's source range",
+        "description_kind": "literal",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / when parameterized rules / when parameterized arguments have suffixes / with #{suffix}"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_group",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4240,
+      "message": "Group description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "with #{directive}",
+        "description_kind": "interpolated",
+        "dsl": "context",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / %prec in rule definitions"
+      }
+    },
+    {
+      "byte_column": 12,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4247,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{rhs}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / %prec in rule definitions / with #{directive}"
+      }
+    },
+    {
+      "byte_column": 12,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4247,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{rhs}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / %prec in rule definitions / with #{directive}"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4261,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "allows one %prec per alternative and resets the state between rules",
+        "description_kind": "literal",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / %prec in rule definitions / with #{directive}"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4280,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Parser / #parse / \\\" in user code"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4309,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::Parser / #parse / ' in user code"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4859,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{description}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / error messages / when the grammar has no rules"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 4859,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{description}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / error messages / when the grammar has no rules"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 5061,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{rhs}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / error messages / when %empty is misused in a later alternative"
+      }
+    },
+    {
+      "byte_column": 10,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 5061,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "rejects #{rhs}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #parse / error messages / when %empty is misused in a later alternative"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 5092,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "assigns unused token codes like Bison for #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #fill_symbol_number"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/parser_spec.rb",
+      "line": 5092,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "assigns unused token codes like Bison for #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Parser / #fill_symbol_number"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/state_spec.rb",
+      "line": 687,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "keeps unconditional, empty and conditional contributions distinct with reverse order #{reverse}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::State / #append_annotation_list"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/state_spec.rb",
+      "line": 687,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "keeps unconditional, empty and conditional contributions distinct with reverse order #{reverse}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::State / #append_annotation_list"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 180,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "unions every predecessor's goto follows with reverse order #{reverse}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 180,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "unions every predecessor's goto follows with reverse order #{reverse}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 201,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "splits reductions with the shared RHS #{rhs} without conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 201,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "splits reductions with the shared RHS #{rhs} without conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 238,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "splits nested reductions with the shared tail #{rhs} without conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / IELR lookaheads through nested rules"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 238,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "splits nested reductions with the shared tail #{rhs} without conflicts",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / IELR lookaheads through nested rules"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 651,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::States / #reads_relation"
+      }
+    },
+    {
+      "byte_column": 4,
+      "code": "rspec_anonymous_example",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 986,
+      "message": "Example has no source description",
+      "metadata": {
+        "description": "",
+        "description_kind": "anonymous",
+        "dsl": "it",
+        "owner": "Lrama::States / #includes_relation"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 1434,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reports only remaining #{lr_type} S/R conflicts after #{description}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_conflicts"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 1434,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reports only remaining #{lr_type} S/R conflicts after #{description}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_conflicts"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 1466,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "stops comparing discarded shifts after #{description} in #{lr_type}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_conflicts"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 1466,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "stops comparing discarded shifts after #{description} in #{lr_type}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_conflicts"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 1493,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reports #{shared_token ? 'only the remaining' : 'no'} #{lr_type} R/R conflict after precedence resolution",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_conflicts"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 1493,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reports #{shared_token ? 'only the remaining' : 'no'} #{lr_type} R/R conflict after precedence resolution",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_conflicts"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 2320,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "repropagates changed and new annotations to every predecessor when contributions become #{contributions.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_inadequacy_annotations"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 2320,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "repropagates changed and new annotations to every predecessor when contributions become #{contributions.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_inadequacy_annotations"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 2529,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reuses lookahead sets without changing transitions or tables for #{description} when no states split",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_ielr"
+      }
+    },
+    {
+      "byte_column": 6,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/states_spec.rb",
+      "line": 2529,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reuses lookahead sets without changing transitions or tables for #{description} when no states split",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::States / #compute_ielr"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_context",
+      "file": "spec/lrama/warnings_spec.rb",
+      "line": 12,
+      "message": "Example is declared in a conditional or generated context",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reports token redeclarations with warnings=#{warnings}: #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Warnings / #warn"
+      }
+    },
+    {
+      "byte_column": 8,
+      "code": "rspec_dynamic_description",
+      "file": "spec/lrama/warnings_spec.rb",
+      "line": 12,
+      "message": "Example description depends on Ruby evaluation",
+      "metadata": {
+        "context_kind": "each",
+        "description": "reports token redeclarations with warnings=#{warnings}: #{declarations.inspect}",
+        "description_kind": "interpolated",
+        "dsl": "it",
+        "dynamic_context": "true",
+        "owner": "Lrama::Warnings / #warn"
+      }
+    }
+  ],
+  "matching_ids_sha256": "d4a9723fc1c80195d8b5aff6aaf826da134b0cb6c4019e74aa2cf532c92a43f3",
+  "quote_truncated_occurrences": [
+    {
+      "byte_column": 6,
+      "description": "propagates the last node's bitmap through a long chain",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/digraph_spec.rb::test::propagates the last node",
+      "line": 31,
+      "owner": "Lrama::Digraph / #compute / with a deep dependency graph"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:$'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 24,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 29,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '@n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 34,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 39,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$$'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 48,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '@$'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 53,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:$'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 58,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 63,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '@n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 68,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 73,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::NoReferenceCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:$'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 94,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 99,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '@n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 104,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 109,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:$'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 130,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 135,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '@n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 140,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "raises error for '$:n'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::raises error for ",
+      "line": 145,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '$$' to 'yylval'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 14,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '@$' to 'yylloc'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 19,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::InitialActionCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '$$' to '((*yyvaluep).val)'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 84,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '@$' to '(*yylocationp)'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 89,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::DestructorCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '$$' to '((*yyvaluep).val)'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 120,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '@$' to '(*yylocationp)'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 125,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::PrinterCode / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '$$' to '(yyval)' with member",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 267,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '@$' to '(yyloc)'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 272,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '$n' to '(yyvsp)' with index and member",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 277,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+    },
+    {
+      "byte_column": 6,
+      "description": "translates '@n' to '(yylsp)' with index",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 282,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code"
+    },
+    {
+      "byte_column": 8,
+      "description": "translates '$:$' to '-yylen' and '$:n' to index from the last of array",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/code_spec.rb::test::translates ",
+      "line": 386,
+      "owner": "Lrama::Grammar::Code / Lrama::Grammar::Code::RuleAction / #translated_code / $: is used"
+    },
+    {
+      "byte_column": 8,
+      "description": "doesn't change @line",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/rule_builder_spec.rb::test::doesn",
+      "line": 33,
+      "owner": "Lrama::Grammar::RuleBuilder / #add_rhs / @line / @line is not nil"
+    },
+    {
+      "byte_column": 6,
+      "description": "returns 'YYSYMBOL_YYACCEPT'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns ",
+      "line": 25,
+      "owner": "Lrama::Grammar::Symbol / #enum_name / symbol is accept_symbol"
+    },
+    {
+      "byte_column": 6,
+      "description": "returns 'YYSYMBOL_YYEOF'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns ",
+      "line": 34,
+      "owner": "Lrama::Grammar::Symbol / #enum_name / symbol is eof_symbol"
+    },
+    {
+      "byte_column": 6,
+      "description": "returns 'YYSYMBOL_number_[alias_name_]'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns ",
+      "line": 44,
+      "owner": "Lrama::Grammar::Symbol / #enum_name / symbol's token_id is less than 128"
+    },
+    {
+      "byte_column": 6,
+      "description": "returns 'YYSYMBOL_number_ref",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns ",
+      "line": 56,
+      "owner": "Lrama::Grammar::Symbol / #enum_name / symbol includes $ or @"
+    },
+    {
+      "byte_column": 6,
+      "description": "returns 'YYSYMBOL_number_ref",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/grammar/symbol_spec.rb::test::returns ",
+      "line": 87,
+      "owner": "Lrama::Grammar::Symbol / #enum_name / symbol's token_id is greater than 127"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 101 for '(1+)'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 101 for ",
+      "line": 429,
+      "owner": "integration / error_recovery"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 3 for '1 2 +",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 3 for ",
+      "line": 252,
+      "owner": "integration / named references"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 4 for '1 2 +",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 4 for ",
+      "line": 258,
+      "owner": "integration / typed midrule actions"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 6 for '1 + 2 + 3'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 6 for ",
+      "line": 228,
+      "owner": "integration / parser without %union (YYSTYPE defaults to int)"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 9 for '(1+2)*3'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 9 for ",
+      "line": 222,
+      "owner": "integration / calculator"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 9 for '(1+2)*3'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 9 for ",
+      "line": 242,
+      "owner": "integration / YYDEBUG and multiple parameters are enabled"
+    },
+    {
+      "byte_column": 4,
+      "description": "returns 9 for '(1+2)*3'",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/integration_spec.rb::test::returns 9 for ",
+      "line": 367,
+      "owner": "integration / after_shift, before_reduce & after_reduce"
+    },
+    {
+      "byte_column": 6,
+      "description": "doesn't include [@oline@] and [@ofile@] in files",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/output_spec.rb::test::doesn",
+      "line": 327,
+      "owner": "Lrama::Output / #render / header_file_path is specified"
+    },
+    {
+      "byte_column": 6,
+      "description": "doesn't include [@oline@] and [@ofile@] in a file",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/output_spec.rb::test::doesn",
+      "line": 352,
+      "owner": "Lrama::Output / #render / header_file_path is not specified"
+    },
+    {
+      "byte_column": 8,
+      "description": "preserves each nested call's source range",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/parser_spec.rb::test::preserves each nested call",
+      "line": 1293,
+      "owner": "Lrama::Parser / #parse / when parameterized rules / when parameterized arguments contain nested calls"
+    },
+    {
+      "byte_column": 12,
+      "description": "preserves each suffixed argument's source range",
+      "description_kind": "literal",
+      "dynamic_context": true,
+      "id": "spec/lrama/parser_spec.rb::test::preserves each suffixed argument",
+      "line": 1249,
+      "owner": "Lrama::Parser / #parse / when parameterized rules / when parameterized arguments have suffixes / with #{suffix}"
+    },
+    {
+      "byte_column": 4,
+      "description": "shares the LALR isocore's filters with split states",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/state_spec.rb::test::shares the LALR isocore",
+      "line": 377,
+      "owner": "Lrama::State / #lookahead_set_filters"
+    },
+    {
+      "byte_column": 4,
+      "description": "translates contributions to the predecessor's kernel order",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/state_spec.rb::test::translates contributions to the predecessor",
+      "line": 498,
+      "owner": "Lrama::State / #annotate_predecessor"
+    },
+    {
+      "byte_column": 8,
+      "description": "reports #{shared_token ? 'only the remaining' : 'no'} #{lr_type} R/R conflict after precedence resolution",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::reports #{shared_token ? ",
+      "line": 1493,
+      "owner": "Lrama::States / #compute_conflicts"
+    },
+    {
+      "byte_column": 6,
+      "description": "resolved as 'run-time' error",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/states_spec.rb::test::resolved as ",
+      "line": 1654,
+      "owner": "Lrama::States / #compute_conflicts / conflict happens on %nonassoc operator"
+    },
+    {
+      "byte_column": 6,
+      "description": "resolved as 'run-time' error so that conflict is kept",
+      "description_kind": "literal",
+      "dynamic_context": false,
+      "id": "spec/lrama/states_spec.rb::test::resolved as ",
+      "line": 1760,
+      "owner": "Lrama::States / #compute_conflicts / conflict happens on %precedence operator"
+    },
+    {
+      "byte_column": 6,
+      "description": "unions every predecessor's goto follows with reverse order #{reverse}",
+      "description_kind": "interpolated",
+      "dynamic_context": true,
+      "id": "spec/lrama/states_spec.rb::test::unions every predecessor",
+      "line": 180,
+      "owner": "Lrama::States / IELR lookaheads from multiple predecessors"
+    }
+  ],
+  "regex_only": [
+    {
+      "id": "spec/lrama/integration_spec.rb::test::test_parser",
+      "line": 28,
+      "reason": "The regex recognized a def test_ helper inside an example group."
+    }
+  ],
+  "schema_version": 1
+}

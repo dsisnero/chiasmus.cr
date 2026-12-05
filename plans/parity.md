@@ -2,35 +2,35 @@
 
 ## Where we are
 
-**Current focus:** M2 of [the porting module roadmap](porting-module.md) is
-complete. `Porting::Discovery` adds portable provider contracts and explicit
-test coverage reports through native, asynchronous, CLI and shared-cache paths.
-[M2 evidence](porting-module-m2.md) records APIs, compatibility and gates;
+**Current focus:** M3 of [the porting module roadmap](porting-module.md) is complete.
+Static RSpec discovery runs through native, async, CLI and shared-cache paths.
+[M3 evidence](porting-module-m3.md) records 452 exact matches to lrama's 453-row
+regex baseline, one non-RSpec helper difference and explicit dynamic/collision
+limitations. [M2](porting-module-m2.md) (`ff05f0b`) established shared contracts;
 [M1](porting-module-m1.md) established naming/rules and the standalone boundary.
-Next is M3, static RSpec discovery. Keep downstream regex inventories active
-until a reviewed parser migration. M4 evaluates format-neutral Prism/Parquet storage.
+Next is M4, format-neutral identity/inventory APIs with Prism/Parquet evaluation.
+Keep downstream regex inventories active until a reviewed parser migration.
 
-**Gates (2026-12-04, M2):** `make lint` passes (174 files); `make test` passes
-(1,683 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Gates (2026-12-04, M3):** `make lint` passes (175 files); `make test` passes
+(1,700 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-10 standalone specs. Strict inventory/ref validation passes (867 items), plus
+12 standalone specs. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
-Release workflow contracts (11) and the freshly compiled discovery CLI smoke pass.
+Python comparison/release tests (46) and release-mode RSpec packaging smoke pass.
 The full suite uses the normal system temporary directory; assertions are unchanged.
 No TypeScript inventory rows, parser choices or identity schemes changed.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
 ([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
-It fixes Ruby facts; native RSpec discovery remains pending M3. Existing pinned
+It fixes Ruby facts; the new RSpec provider is local and awaits release. Existing pinned
 or offline v0.3.4 caches need an explicit toolchain update.
 
 **Next up** (take the first unchecked item):
 
-1. [x] Implement M2: shared contexts, augmentation coordinator, capability/result
-   states and native/cache/CLI integration; see [the checkpoint](porting-module-m2.md).
-2. [ ] Implement M3: an RSpec
-   static provider with an ID-by-ID regex comparison. Parser migration and runtime
-   example collection remain separate decisions. M4–M12 cover the remaining engine.
+1. [x] Implement M3: static RSpec provider and ID-by-ID regex comparison;
+   see [the checkpoint](porting-module-m3.md). No parser migration.
+2. [ ] Implement M4: identity/inventory read APIs, lossless legacy adapters and
+   Prism/Arrow/Parquet evaluation with schema, version-floor and transaction decisions.
 3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -76,7 +76,7 @@ Implementation detail and verification are recorded in
 [module roadmap](porting-module.md) owns the next porting/discovery work;
 embedding-dimension discovery remains a separate Chiasmus backlog item.
 
-## Porting module separation (M1/M2 complete)
+## Porting module separation (M1–M3 complete)
 
 [Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
 identity, ledgers, reconciliation, verification, completion, planning, skill
@@ -84,7 +84,8 @@ adoption and eventual shard extraction. [Design and ownership map](design/portin
 define the one-way dependency boundary and proposed `update_id` / `complete`
 semantics. [M1](porting-module-m1.md) moves the first reusable leaf and preserves
 legacy API/output contracts. [M2](porting-module-m2.md) adds shared test discovery
-contracts and strict tests-only reports; inventory rows and parser choices are unchanged.
+contracts and strict tests-only reports. [M3](porting-module-m3.md) adds static RSpec;
+inventory rows and parser choices are unchanged.
 
 ## Completed phases and reference material
 

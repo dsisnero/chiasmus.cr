@@ -57,7 +57,7 @@ def resolve_tools(root: Path, platform: str) -> dict[str, str]:
 
 def check_cli_options(help_output: dict[str, str]) -> None:
     required = {
-        "discover": ("--cache-dir",),
+        "discover": ("--cache-dir", "--surface", "--format"),
         "facts": ("--cache-dir", "--declarations-out"),
         "parity": ("--source-declarations", "--target-declarations", "--bundle-dir", "--cache-dir"),
     }
@@ -174,6 +174,62 @@ def check_ruby_facts(binary: str, environment: dict[str, str], scratch: Path) ->
         raise RuntimeError(f"Ruby facts missing expected clauses: {', '.join(sorted(missing))}")
 
 
+def check_rspec_output(stdout: str, status: str, examples: list[str],
+                       diagnostics: dict[str, int]) -> dict:
+    path = "spec/account_spec.rb"
+    try:
+        result = json.loads(stdout)
+        report, = result["test_reports"]
+        provider, = report["providers"]
+        items = result["items"]
+        if (result["schema_version"], result["surface"], result["parser_mode"]) != (1, "tests", "tree-sitter"):
+            raise RuntimeError("RSpec discovery returned an unexpected JSON schema or parser")
+        if (report["file_path"], report["language"], report["status"], provider["status"]) != (path, "ruby", status, status):
+            raise RuntimeError("RSpec discovery returned an unexpected file or status")
+        if provider["descriptor"] != {"id": "chiasmus.rspec", "version": "1", "language": "ruby", "surface": "tests"}:
+            raise RuntimeError("RSpec discovery lacks the expected versioned provider")
+        projected = list(dict.fromkeys(examples))
+        rows = [(item["id"], item["kind"], item["scope"], item["file"]) for item in items]
+        if rows != [(f"{path}::test::{name}", "test", "test", path) for name in projected]:
+            raise RuntimeError("RSpec discovery returned unexpected test IDs")
+        candidates = provider["candidates"]
+        if ([candidate["name"] for candidate in candidates] != examples
+                or [candidate["span"]["start_line"] for candidate in candidates] != list(range(2, 2 + len(examples)))
+                or [item["span"] for item in items] != [candidates[examples.index(name)]["span"] for name in projected]):
+            raise RuntimeError("RSpec discovery failed to preserve example occurrences and spans")
+        findings = provider["diagnostics"]
+        if (len(findings) != len(diagnostics)
+                or {finding["code"]: finding["span"]["start_line"] for finding in findings} != diagnostics):
+            raise RuntimeError("RSpec discovery returned unexpected diagnostics")
+    except (IndexError, KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(f"RSpec discovery returned malformed JSON: {error}") from error
+    return result
+
+
+def check_rspec_discovery(binary: str, environment: dict[str, str], scratch: Path) -> None:
+    for fixture, status, expected_code, examples, diagnostics in (
+        ("complete", "ok", 0, ["opens"], {}),
+        ("partial", "partial", 2, ["opens", "opens", "changes #{kind}"],
+         {"test_id_collision": 3, "rspec_dynamic_description": 4}),
+    ):
+        root = scratch / "rspec" / fixture
+        spec = root / "spec"
+        spec.mkdir(parents=True)
+        declarations = "".join(f'  it("{name}") {{}}\n' for name in examples)
+        (spec / "account_spec.rb").write_text('RSpec.describe("Account") do\n' + declarations + "end\n",
+                                             encoding="utf-8")
+        command = [binary, "--language", "ruby", "--dir", str(root), "--parser", "tree-sitter",
+                   "--surface", "tests", "--format", "json"]
+        result = check_rspec_output(run(command, environment, scratch, expected_code=expected_code),
+                                    status, examples, diagnostics)
+        command += ["--cache-dir", str(scratch / "cache" / "extraction")]
+        for _ in range(2):
+            cached = check_rspec_output(run(command, environment, scratch, expected_code=expected_code),
+                                        status, examples, diagnostics)
+            if cached != result:
+                raise RuntimeError("RSpec discovery changed through the shared cache")
+
+
 def check_planning(tool, environment: dict[str, str], scratch: Path) -> None:
     fixture = scratch / "planning"
     fixture.mkdir()
@@ -230,6 +286,8 @@ def smoke(root: Path, platform: str) -> None:
         check_planning(tool, environment, scratch)
         check_ruby_facts(tool("facts"), environment, scratch)
         print("ruby facts release smoke passed")
+        check_rspec_discovery(tool("discover"), environment, scratch)
+        print("RSpec discovery release smoke passed")
         target = scratch / "crystal"
         target.mkdir()
         (target / "widget.cr").write_text(CRYSTAL, encoding="utf-8")

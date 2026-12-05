@@ -9,6 +9,8 @@ module Chiasmus
     # Structured declarations produced during the same tree walk as the legacy
     # graph and discovery projections. Unknown fields remain nil, not false.
     module FileExtraction
+      TYPED_LANGUAGES = {"java", "crystal", "go", "rust"}
+
       struct Parameter
         include JSON::Serializable
 

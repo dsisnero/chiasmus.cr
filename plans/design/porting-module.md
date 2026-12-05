@@ -1,6 +1,6 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-04. M1/M2 are implemented;
+**Status:** staged design, updated 2026-12-04. M1–M3 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
@@ -35,7 +35,7 @@ whole graph algorithms to manufacture dependency independence.
 | `src/chiasmus/parity.cr` | Split ledger/report records, loading, structural analysis, joins, completion policy and CLI into separate engine services and compatibility projections. |
 | `src/chiasmus/parity/{naming,rules,reconcile,surface,port_concepts}.cr` | Naming/rules already alias the portable core (M1). Adapt existing graph/PortDOM inputs before moving remaining matching policy. |
 | `src/chiasmus/{complete,plan}.cr` | Porting completion and work-planning services; move CLI parsing/rendering to adapters. |
-| `src/chiasmus/discovery{.cr,/}` and `language_registry.cr` | M2 supplies portable contracts and a hosted coordinator. M3 adds RSpec; standalone parser backends remain later work. Preserve existing language contracts. |
+| `src/chiasmus/discovery{.cr,/}` and `language_registry.cr` | M2 supplies portable contracts and a hosted coordinator; M3 adds static RSpec. Standalone parser backends remain later work. Preserve existing language contracts. |
 | `graph/{declaration_identity,file_extraction,span,port_dom,ir}.cr` | Audit shared analysis ownership. Reuse existing identities and typed projections; extract only neutral primitives needed by both consumers, with forwarding adapters. |
 | `graph/{extractor,cache,sqlite_cache_store,facts,facts_snapshot}.cr` and language walkers | Shared extraction/storage/projection boundary; reuse the existing SQLite payload store through a portable adapter and keep general Chiasmus graph consumers working. |
 | `parity/bundle_cache.cr`, `utils/config.cr`, `utils/atomic_file.cr`, bounded work and directory scanning | Move porting configuration/contracts and introduce reusable adapters; separate app configuration and avoid importing the server utility umbrella. |

@@ -2,16 +2,17 @@
 
 ## Where we are
 
-**Status (2026-12-04):** M1 and M2 are complete.
-Existing naming/rules and the generic discovery contract have a standalone
-entrypoint. [M1](porting-module-m1.md) and [M2](porting-module-m2.md) record the
-boundary, shared native/cache/CLI execution and gate evidence.
+**Status (2026-12-04):** M1–M3 are complete.
+Existing naming/rules and generic discovery contracts have a standalone
+entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
+[M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
+provider and pinned regex comparison.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M3, the static RSpec provider. Read [the design](design/porting-module.md) before
+**Next implementation:** M4, identity and inventory read/storage APIs. Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
 
@@ -67,7 +68,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | --- | --- | --- |
 | M1 [x] | Library boundary and portable leaf contracts | Add `src/porting.cr`, domain records and a real existing leaf such as naming/rules. Compile a consumer requiring only `porting`; enforce no Chiasmus application imports. Capture existing CLI, identity, mapping and completion fixtures. |
 | M2 [x] | Shared discovery extension contract | Portable contexts, augmenter registry, explicit result states and `discover_tests`; native/shared-cache/CLI adapters use one coordinator with parser lifetime, one-parse, cache invalidation and identity characterization. [Evidence](porting-module-m2.md). |
-| M3 [ ] | RSpec static provider | Depends on M2. Recognize reviewed RSpec forms; retain occurrences/spans and report dynamic cases. Compare candidate IDs against the pinned regex manifest, including the reported 453-row checkpoint; explain every difference. Test native API, CLI, cache invalidation and packaged binaries. No automatic parser migration. |
+| M3 [x] | RSpec static provider | Reviewed AST forms, occurrences/spans, explicit scope and dynamic diagnostics; native/CLI/cache/package smoke plus pinned 453-row comparison (452 exact matches, one regex helper, zero new IDs). [Evidence](porting-module-m3.md). No parser migration. |
 | M4 [ ] | Identity and inventory read/storage API | Move ledger loading and identity/scope policy behind format-neutral contracts. Evaluate Prism/Arrow/Parquet for new storage and analytical tables; preserve legacy import/export and exact aliases. Record format/dependency/schema and transaction decisions before migration. |
 | M5 [ ] | Reconciliation service | Move rule normalization, inventory joins, PortDOM surface comparisons and bundle reports behind portable inputs. Preserve owner/overload behavior, explicit reviewed mappings and existing TSV/Prolog/JSONL projections. |
 | M6 [ ] | Transactional `update_id` | Depends on M4. Typed row patches, expected revisions, interprocess coordination, recoverable writes, idempotent operation IDs and receipts. Tests cover two writers, stale revisions, retries and interrupted commits. Ordinary patches cannot mark rows ported or rename IDs. |
@@ -133,12 +134,13 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-M1/M2 establish the standalone boundary and shared discovery contract;
-M3–M12 and the proposed project facade remain unimplemented. Existing code gates at release
+M1–M3 establish the standalone boundary, shared discovery and static RSpec provider;
+M4–M12 and the proposed project facade remain unimplemented. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
 v0.3.5 archive matrix passed all three platforms. Those results describe the
 release implementation. [M1's checkpoint](porting-module-m1.md) records its
 independent boundary and compatibility evidence. [M2's checkpoint](porting-module-m2.md)
-records the current contract and gate results.
+records the generic contract; [M3's checkpoint](porting-module-m3.md) records the
+current 1,700-example gate results and exact downstream comparison.

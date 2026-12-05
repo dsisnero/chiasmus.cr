@@ -52,7 +52,7 @@ module Chiasmus
         return 0
       end
 
-      if declarations_out && !language.in?("java", "crystal", "go", "rust")
+      if declarations_out && !Graph::FileExtraction::TYPED_LANGUAGES.includes?(language)
         error.puts "typed declaration export currently supports java, crystal, go, and rust"
         return 1
       end

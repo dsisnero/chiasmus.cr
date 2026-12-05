@@ -92,6 +92,17 @@ class ReleaseWorkflowTest(unittest.TestCase):
         build = job_block(self.release, "build")
         self.assertIn("python scripts/test_release_smoke.py", build)
 
+    def test_release_advertises_and_verifies_static_rspec_discovery(self) -> None:
+        capabilities_argument = re.search(r"--capabilities-json '([^']+)'", self.release)
+        self.assertIsNotNone(capabilities_argument)
+        discover = json.loads(capabilities_argument.group(1))["discover"]
+        self.assertTrue({"test-reports", "rspec-static"} <= set(discover))
+        archive = self.release.split("- name: Verify and smoke-test packaged archive", 1)[1]
+        archive = archive.split("- name: Upload artifact", 1)[0]
+        self.assertIn("--require-capability discover.test-reports", archive)
+        self.assertIn("--require-capability discover.rspec-static", archive)
+        self.assertIn("python scripts/release_smoke.py", archive)
+
     def test_release_workflow_contract_uses_bash_on_all_platforms(self) -> None:
         step = re.search(
             r"(?ms)^    - name: Test release workflow contract\n(.*?)(?=^    - |\Z)",

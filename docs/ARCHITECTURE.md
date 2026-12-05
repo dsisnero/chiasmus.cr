@@ -50,7 +50,11 @@ integration. It passes the same live root through native extraction and all
 providers without a second parse. Versioned extraction caches include provider,
 option and extractor identities, and retain report provenance on warm hits.
 
-Static RSpec support, standalone parser backends and state-changing APIs remain
+The default Ruby adapter registers `Providers::RSpec`, a static AST provider
+with explicit file scope and diagnostics for generated/shared/dynamic cases.
+Ruby graph/discovery results use the shared cache while typed Ruby export stays
+unsupported. See [M3's contract and comparison](../plans/porting-module-m3.md).
+Standalone parser backends and state-changing APIs remain
 in [the staged roadmap](../plans/porting-module.md). Storage contracts will remain
 format-neutral; the roadmap evaluates Prism/Arrow/Parquet before adopting a backend.
 

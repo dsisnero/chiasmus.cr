@@ -73,8 +73,11 @@ module Chiasmus
 
       # Run the registered language extractor and providers against a borrowed root.
       # The caller keeps the owning tree alive until this method returns.
-      def extract_result_from_tree(language : String, root_node : TreeSitter::Node, source : String, file_path : String) : Result
-        @coordinator.extract(root_node, source, file_path, language, @registry.for_language(language))
+      def extract_result_from_tree(
+        language : String, root_node : TreeSitter::Node, source : String, file_path : String,
+        *, discovery_path : String = file_path,
+      ) : Result
+        @coordinator.extract(root_node, source, file_path, language, @registry.for_language(language), discovery_path: discovery_path)
       end
 
       def extract_from_tree(language : String, root_node : TreeSitter::Node, source : String, file_path : String) : Array(Item)

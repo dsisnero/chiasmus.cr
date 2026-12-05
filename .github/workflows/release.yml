@@ -157,11 +157,13 @@ jobs:
           --platform "$platform" \
           --source-commit "${{ github.sha }}" \
           --build-id "${{ github.sha }}-${platform}-${{ github.run_id }}-${{ github.run_attempt }}" \
-          --capabilities-json '{"discover":["tree-sitter"],"facts":["typed-declarations"],"parity":["bundle","typed-declarations","maps-prolog","surfaces"],"plan":[],"complete":[]}' \
+          --capabilities-json '{"discover":["tree-sitter","test-reports","rspec-static"],"facts":["typed-declarations"],"parity":["bundle","typed-declarations","maps-prolog","surfaces"],"plan":[],"complete":[]}' \
           --schemas-json '{"extraction_cache":"7","declaration_id":"v1","port_concept":1,"report":1}'
         python scripts/release_manifest.py verify \
           --root dist/chiasmus --platform "$platform" \
           --require-capability discover.tree-sitter \
+          --require-capability discover.test-reports \
+          --require-capability discover.rspec-static \
           --require-capability facts.typed-declarations \
           --require-capability parity.bundle
 
@@ -198,6 +200,8 @@ jobs:
         python scripts/release_manifest.py verify \
           --root unpacked/chiasmus --platform "$platform" \
           --require-capability discover.tree-sitter \
+          --require-capability discover.test-reports \
+          --require-capability discover.rspec-static \
           --require-capability facts.typed-declarations \
           --require-capability parity.bundle
         python scripts/release_smoke.py --root unpacked/chiasmus --platform "$platform"

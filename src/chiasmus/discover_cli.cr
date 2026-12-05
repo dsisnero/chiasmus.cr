@@ -95,7 +95,7 @@ module Chiasmus
     private def discover(options : Options, files : Array(Tuple(String, String)), pipeline : Discovery::Pipeline) : Discovery::Result
       language = options.language
       force_parser = options.force_parser
-      if (cache_dir = options.cache_dir) && language.in?("java", "crystal", "go", "rust") &&
+      if (cache_dir = options.cache_dir) && Graph::GraphCache::SHARED_EXTRACTION_LANGUAGES.includes?(language) &&
          (force_parser.nil? || force_parser == "tree-sitter") && Discovery.tree_sitter_available?(language)
         return discover_with_shared_cache(language, options.dir, files, cache_dir, pipeline)
       end
@@ -112,7 +112,10 @@ module Chiasmus
       files.each do |relative_path, content|
         absolute_path = File.expand_path(File.join(dir, relative_path))
         source = Graph::SourceFile.new(path: absolute_path, content: content)
-        result = Graph::Extractor.extract_with_discovery(source, language, cache_dir: cache_dir, discovery_pipeline: pipeline)
+        # Ruby provider scope is matched against the same scan-relative path
+        # that the uncached CLI uses.
+        discovery_path = language == "ruby" ? relative_path : nil
+        result = Graph::Extractor.extract_with_discovery(source, language, cache_dir: cache_dir, discovery_pipeline: pipeline, discovery_path: discovery_path)
         if result
           result.discovery.items.each do |item|
             id_suffix = item.id.lchop("#{item.file}::")

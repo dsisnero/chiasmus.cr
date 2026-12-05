@@ -161,9 +161,10 @@ describe NativeDiscovery do
     result.test_reports.first.diagnostics.size.should eq(1)
   end
 
-  it "distinguishes a supported test scan with no matches from an unsupported language" do
+  it "distinguishes a supported empty test scan from a pipeline without a test provider" do
     rust = NativeDiscovery.discover_tests("rust", "fn helper() {}", "fixture.rs").receive.value || raise "test discovery failed"
-    ruby = NativeDiscovery.discover_tests("ruby", "def helper; end", "fixture.rb").receive.value || raise "test discovery failed"
+    ruby_pipeline = NativeDiscovery::Pipeline.new([NativeDiscovery::RubyExtractor.new])
+    ruby = NativeDiscovery.discover_tests("ruby", "def helper; end", "fixture.rb", pipeline: ruby_pipeline).receive.value || raise "test discovery failed"
 
     rust.items.should be_empty
     rust.test_reports.first.status.should eq(TestDiscovery::Status::Ok)

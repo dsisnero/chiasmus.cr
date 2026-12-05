@@ -46,8 +46,20 @@ module Porting
     end
 
     # A provider-reported limitation or error.
-    record Diagnostic, code : String, message : String do
+    record Diagnostic,
+      code : String,
+      message : String,
+      span : Span? = nil,
+      metadata : Hash(String, String) = {} of String => String do
       include JSON::Serializable
+
+      def initialize(@code : String, @message : String, @span : Span? = nil, metadata : Hash(String, String) = {} of String => String)
+        @metadata = metadata.dup
+      end
+
+      def metadata : Hash(String, String)
+        @metadata.dup
+      end
     end
 
     # Borrowed parse input. Providers inspect the root during the call and

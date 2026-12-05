@@ -70,7 +70,7 @@ matching the parity inventory conventions; used to bootstrap generated manifests
 chiasmus-discover --language LANG --dir DIR [--parser auto|tree-sitter|regex] [--cache-dir DIR] [--surface all|tests] [--format tsv|json]
 ```
 
-For Java, Crystal, and Go, `--cache-dir` shares a versioned per-file
+For Java, Crystal, Go, Rust and Ruby, `--cache-dir` shares a versioned per-file
 graph-plus-discovery extraction with `chiasmus-facts --cache-dir`. Content edits
 invalidate that result on the next run. Other languages retain their existing
 discovery path while adapters are promoted.
@@ -79,9 +79,8 @@ The default `--surface all --format tsv` preserves the existing five-column
 inventory output and IDs. `--surface tests` selects test rows and requires
 successful test discovery for every scanned file. It exits with status 2 for
 unsupported, partial or failed coverage, or when no files match. A supported
-scan with no tests exits successfully. Native Ruby test discovery remains
-unsupported until the static RSpec provider is implemented; Ruby declarations
-and facts are available independently.
+scan with no tests exits successfully. Ruby uses the static RSpec provider
+described below; the report identifies that framework and its file scope.
 
 `--format json` emits `schema_version: 1`, `surface`, `parser_mode`, `items`
 and per-file `test_reports`. Reports include provider IDs/versions, status,
@@ -136,6 +135,33 @@ consumers that accept historical Ruby kinds such as `module` should also
 accept `interface` and preserve the emitted IDs. Check for
 `parser=tree-sitter` in the notes column. The CLI's regex parser emits no Ruby
 declaration rows.
+
+### Static Ruby RSpec discovery
+
+```bash
+chiasmus-discover --language ruby --dir upstream --parser tree-sitter --surface tests --format json
+```
+
+The default `chiasmus.rspec` provider inspects `*_spec.rb` files and recognizes
+RSpec groups and example declarations from the Ruby AST. It does not load Ruby,
+RSpec or project code. Files outside its explicit glob return no RSpec candidates
+and carry `rspec_scope_excluded` provenance. Library callers can override the
+glob through pipeline options using `rspec.test_glob`, including shared support
+files when appropriate. The hosted cache receives the same logical path as
+direct discovery so configured scopes remain consistent.
+
+Examples use `path::test::name` IDs. Existing bare `it` declarations retain the
+historical raw regex name projection, including its quote truncation; JSON
+metadata preserves the full source description. Owner groups do not prefix IDs.
+Reports retain separate occurrences and source spans when descriptions collide;
+the legacy row projection diagnoses each suppressed duplicate and becomes partial.
+
+Shared definitions/references, generated or conditional declarations, interpolated
+descriptions and unnamed examples retain diagnostics and static provenance.
+Static declarations are not expanded runtime examples. Such limitations produce
+partial coverage and tests-only exit 2, even when useful candidates exist. Ruby
+typed declaration export and automatic migration of regex inventories remain
+separate work. See [M3 evidence](../plans/porting-module-m3.md).
 
 ### Native Rust declaration kinds
 

@@ -6,6 +6,7 @@ require "./discovery/extractor"
 require "./discovery/registry"
 require "./discovery/pipeline"
 require "./discovery/extractors/*"
+require "./discovery/providers/rspec"
 
 # Tree-sitter Discovery module for TypeScript source code analysis.
 #
@@ -58,7 +59,7 @@ module Chiasmus
             RustExtractor.new, ScalaExtractor.new, TypeScriptExtractor.new,
             TSXExtractor.new,
           ] of LanguageExtractor
-          Pipeline.new(extractors)
+          Pipeline.new(extractors, augmenters: [Providers::RSpec.new])
         end
       end
     end
@@ -97,8 +98,9 @@ module Chiasmus
       language : String, tree : TreeSitter::Tree, source : String, file_path : String,
       *,
       pipeline : Pipeline = default_pipeline,
+      discovery_path : String = file_path,
     ) : Result
-      result = pipeline.extract_result_from_tree(language, tree.root_node, source, file_path)
+      result = pipeline.extract_result_from_tree(language, tree.root_node, source, file_path, discovery_path: discovery_path)
       tree.root_node
       result
     end

@@ -60,6 +60,14 @@ jobs:
     - name: Verify standalone Porting boundary
       run: make test-porting
 
+    - name: Set up Python for comparison tests
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Test the Lrama RSpec comparison utility
+      run: python3 -B -m unittest scripts.test_compare_lrama_rspec
+
     - name: Install tree-sitter CLI
       run: npm install -g tree-sitter-cli
 

@@ -22,7 +22,10 @@ module Chiasmus
         }.to_json
       end
 
-      def extract(root : TreeSitter::Node, source : String, file : String, language : String, extractor : LanguageExtractor?) : Result
+      def extract(
+        root : TreeSitter::Node, source : String, file : String, language : String, extractor : LanguageExtractor?,
+        *, discovery_path : String = file,
+      ) : Result
         diagnostics = [] of Augmentation::Diagnostic
         items = [] of Item
         begin
@@ -31,12 +34,13 @@ module Chiasmus
           diagnostics << Augmentation::Diagnostic.new("native_extraction_failed", error.message || error.class.name)
         end
 
-        context = Augmentation::Context(TreeSitter::Node).new(root, source, file, language, extractor.try(&.grammar_language) || language, @options)
+        context = Augmentation::Context(TreeSitter::Node).new(root, source, discovery_path, language, extractor.try(&.grammar_language) || language, @options)
         providers = providers_for(extractor, items, diagnostics)
         report = Augmentation::Coordinator(TreeSitter::Node).new(providers).discover_tests(context)
         if !diagnostics.empty? && !extractor.try(&.supports_tests?)
           report = self.class.with_failure(report, diagnostics.first)
         end
+        report = report.with_file_path(file) unless discovery_path == file
         project_items(items, report, extractor)
       end
 
@@ -131,13 +135,13 @@ module Chiasmus
       ) : Nil
         provider.candidates.each do |candidate|
           if candidate.name.empty? || candidate.name.each_char.any?(&.control?)
-            diagnostics << Augmentation::Diagnostic.new("invalid_test_name", "Cannot project test name #{candidate.name.inspect} from #{provider.descriptor.id}")
+            diagnostics << Augmentation::Diagnostic.new("invalid_test_name", "Cannot project test name #{candidate.name.inspect} from #{provider.descriptor.id}", span: candidate.span)
             next
           end
 
           item = test_item(path, candidate)
           if owner = owners[item.id]?
-            diagnostics << collision(candidate.name, provider.descriptor.id, owner)
+            diagnostics << collision(candidate.name, provider.descriptor.id, owner, candidate.span)
           else
             owners[item.id] = provider.descriptor.id
             items << item
@@ -145,8 +149,8 @@ module Chiasmus
         end
       end
 
-      private def collision(name : String, provider : String, owner : String) : Augmentation::Diagnostic
-        Augmentation::Diagnostic.new("test_id_collision", "Duplicate test ID for #{name.inspect} from #{provider} and #{owner}")
+      private def collision(name : String, provider : String, owner : String, span : Augmentation::Span? = nil) : Augmentation::Diagnostic
+        Augmentation::Diagnostic.new("test_id_collision", "Duplicate test ID for #{name.inspect} from #{provider} and #{owner}", span: span)
       end
 
       private def test_item(file : String, candidate : Augmentation::Candidate) : Item

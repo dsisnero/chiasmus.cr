@@ -207,12 +207,13 @@ class ReleaseSmokeTests(unittest.TestCase):
 
     def test_cli_options_used_by_the_skill_are_required(self):
         good = {
-            "discover": "--cache-dir",
+            "discover": "--cache-dir --surface --format",
             "facts": "--cache-dir --declarations-out",
             "parity": "--source-declarations --target-declarations --bundle-dir --cache-dir",
         }
         release_smoke.check_cli_options(good)
-        for tool, option in (("discover", "--cache-dir"), ("facts", "--declarations-out"),
+        for tool, option in (("discover", "--cache-dir"), ("discover", "--surface"),
+                             ("discover", "--format"), ("facts", "--declarations-out"),
                              ("parity", "--target-declarations"), ("parity", "--bundle-dir"),
                              ("parity", "--cache-dir")):
             help_output = dict(good)
@@ -248,6 +249,61 @@ class ReleaseSmokeTests(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(RuntimeError, "Ruby facts missing"):
                             release_smoke.check_ruby_facts("packaged-facts", {}, scratch)
+
+    def test_rspec_smoke_checks_static_and_partial_results_directly_and_with_a_cache(self):
+        invocations = []
+
+        def discover_child(command, environment, cwd, *, expected_code):
+            root = Path(command[command.index("--dir") + 1])
+            source = (root / "spec" / "account_spec.rb").read_text(encoding="utf-8")
+            self.assertEqual(command[:3], ["packaged-discover", "--language", "ruby"])
+            self.assertIn('RSpec.describe("Account")', source)
+            self.assertEqual(cwd, self.scratch)
+            self.assertEqual(command[command.index("--format") + 1], "json")
+            self.assertEqual(command[command.index("--surface") + 1], "tests")
+            partial = root.name == "partial"
+            self.assertEqual(expected_code, 2 if partial else 0)
+            self.assertEqual(source.count('it("opens")'), 2 if partial else 1)
+            self.assertEqual('it("changes #{kind}")' in source, partial)
+            invocations.append((root.name, "--cache-dir" in command))
+            return json.dumps(self.rspec_output(partial))
+
+        with patch.object(release_smoke, "run", side_effect=discover_child):
+            release_smoke.check_rspec_discovery("packaged-discover", {}, self.scratch)
+        self.assertEqual(invocations, [("complete", False), ("complete", True), ("complete", True),
+                                       ("partial", False), ("partial", True), ("partial", True)])
+
+    def test_rspec_output_rejects_missing_occurrences_provenance_and_diagnostics(self):
+        good = self.rspec_output(True)
+        examples = ["opens", "opens", "changes #{kind}"]
+        diagnostics = {"test_id_collision": 3, "rspec_dynamic_description": 4}
+        release_smoke.check_rspec_output(json.dumps(good), "partial", examples, diagnostics)
+        for field in ("schema_version", "descriptor", "candidates", "diagnostics", "items"):
+            result = self.rspec_output(True)
+            if field == "schema_version":
+                result[field] = 2
+            elif field == "items":
+                result[field].pop()
+            else:
+                result["test_reports"][0]["providers"][0].pop(field)
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "RSpec discovery"):
+                release_smoke.check_rspec_output(json.dumps(result), "partial", examples, diagnostics)
+
+    @staticmethod
+    def rspec_output(partial):
+        status = "partial" if partial else "ok"
+        path = "spec/account_spec.rb"
+        diagnostics = [{"code": "test_id_collision", "span": {"start_line": 3}},
+                       {"code": "rspec_dynamic_description", "span": {"start_line": 4}}] if partial else []
+        names = ["opens", "opens", "changes #{kind}"] if partial else ["opens"]
+        candidates = [{"name": name, "span": {"start_line": line}} for line, name in enumerate(names, 2)]
+        descriptor = {"id": "chiasmus.rspec", "version": "1", "language": "ruby", "surface": "tests"}
+        provider = {"descriptor": descriptor, "status": status, "candidates": candidates, "diagnostics": diagnostics}
+        report = {"status": status, "file_path": path, "language": "ruby", "providers": [provider]}
+        items = [{"id": f"{path}::test::{name}", "kind": "test", "scope": "test", "file": path,
+                  "span": candidates[names.index(name)]["span"]} for name in dict.fromkeys(names)]
+        return {"schema_version": 1, "surface": "tests", "parser_mode": "tree-sitter", "items": items,
+                "test_reports": [report]}
 
     def planning_child(self, command, environment, cwd, **kwargs):
         self.assertEqual(cwd, self.scratch)
