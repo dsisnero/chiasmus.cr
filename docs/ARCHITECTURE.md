@@ -32,13 +32,27 @@ opencode / MCP client
 
 ## Porting library boundary
 
-`src/porting.cr` is an independent entrypoint for existing name normalization
-and YAML reconciliation rules (`Porting::Naming`, `Porting::Rules`).
+`src/porting.cr` is an independent entrypoint for existing name normalization,
+YAML reconciliation rules and generic discovery contracts (`Porting::Naming`,
+`Porting::Rules`, `Porting::Discovery`).
 The old `Chiasmus::Parity` require paths alias those same modules and types.
 This core uses Crystal stdlib and does not import the application, Crig or MCP.
 `make test-porting` compiles/runs a consumer from copied library sources and
-stdlib only, then runs standalone specs. The broader engine, discovery providers
-and state-changing APIs remain in [the staged roadmap](../plans/porting-module.md).
+stdlib only, then runs standalone specs.
+
+`Porting::Discovery` accepts a borrowed root type through `Context(T)` and
+`Augmenter(T)`. Its registry snapshots provider descriptors; its coordinator
+returns portable candidate occurrences, spans, diagnostics and explicit
+`ok`/`partial`/`unsupported`/`failed` reports. Providers run synchronously inside
+the owning file task and must keep per-call state local. The Chiasmus discovery
+adapter owns native parsers, bounded asynchronous work, legacy IDs and cache
+integration. It passes the same live root through native extraction and all
+providers without a second parse. Versioned extraction caches include provider,
+option and extractor identities, and retain report provenance on warm hits.
+
+Static RSpec support, standalone parser backends and state-changing APIs remain
+in [the staged roadmap](../plans/porting-module.md). Storage contracts will remain
+format-neutral; the roadmap evaluates Prism/Arrow/Parquet before adopting a backend.
 
 ## Concurrency is the central design concern
 

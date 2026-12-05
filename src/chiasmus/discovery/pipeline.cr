@@ -1,5 +1,6 @@
 require "tree-sitter-manager"
 require "./registry"
+require "./coordinator"
 require "../utils/bounded_work"
 require "../index/directory_walk"
 
@@ -21,8 +22,15 @@ module Chiasmus
       @registry : ExtractorRegistry
       @max_concurrent : Int32
 
-      def initialize(extractors : Array(LanguageExtractor), @max_concurrent = System.cpu_count.to_i32)
+      def initialize(
+        extractors : Array(LanguageExtractor),
+        @max_concurrent : Int32 = System.cpu_count.to_i32,
+        *,
+        augmenters : Enumerable(NativeAugmenter) = [] of NativeAugmenter,
+        options : Hash(String, String) = {} of String => String,
+      )
         @registry = ExtractorRegistry.new(extractors)
+        @coordinator = Coordinator.new(augmenters, options)
       end
 
       # Discover declarations across a directory.
@@ -50,34 +58,44 @@ module Chiasmus
       end
 
       # Discover declarations from a list of (path, content) tuples.
-      def discover_files(files : Array(Tuple(String, String))) : Result
-        return Result.new(items: [] of Item, parser_mode: "tree-sitter") if files.empty?
-
+      def discover_files(files : Array(Tuple(String, String)), *, fallback_language : String = "") : Result
         all_items = [] of Item
-        Utils::BoundedWork.map_ordered(files, @max_concurrent) do |file|
-          process_file(file[0], file[1])
-        end.each do |items|
-          next unless file_items = items
-          all_items.concat(file_items)
+        reports = [] of Augmentation::Report
+        Utils::BoundedWork.map_ordered_or_raise(files, @max_concurrent) do |file|
+          process_file(file[0], file[1], fallback_language)
+        end.each do |result|
+          all_items.concat(result.items)
+          reports.concat(result.test_reports)
         end
 
-        Result.new(items: deduplicate(all_items), parser_mode: "tree-sitter")
+        Result.new(items: deduplicate(all_items), parser_mode: "tree-sitter", test_reports: reports)
       end
 
-      # Run the registered language extractor against a tree parsed by a caller.
-      # The caller is responsible for keeping the owning tree alive during this call.
+      # Run the registered language extractor and providers against a borrowed root.
+      # The caller keeps the owning tree alive until this method returns.
+      def extract_result_from_tree(language : String, root_node : TreeSitter::Node, source : String, file_path : String) : Result
+        @coordinator.extract(root_node, source, file_path, language, @registry.for_language(language))
+      end
+
       def extract_from_tree(language : String, root_node : TreeSitter::Node, source : String, file_path : String) : Array(Item)
-        extractor = @registry.for_language(language)
-        return [] of Item unless extractor
-
-        extractor.extract(root_node, source, file_path)
+        extract_result_from_tree(language, root_node, source, file_path).items
       end
 
-      def discover_files_async(files : Array(Tuple(String, String))) : Channel(AsyncDiscoveryResult)
+      # Cache identity for language extraction and the configured augmentation inputs.
+      def provider_signature(language : String) : String
+        @coordinator.signature(language, @registry.for_language(language))
+      end
+
+      def unparsed_test_report(language : String, file_path : String, items : Array(Item), force_parser : String?) : Augmentation::Report
+        @coordinator.unparsed_test_report(language, file_path, items, force_parser, @registry.for_language(language))
+      end
+
+      def discover_files_async(files : Array(Tuple(String, String)), *, fallback_language : String = "") : Channel(AsyncDiscoveryResult)
+        files = files.dup
         channel = Channel(AsyncDiscoveryResult).new(1)
 
         spawn do
-          result = discover_files(files)
+          result = discover_files(files, fallback_language: fallback_language)
           self.class.run_before_async_result_send_hook
           channel.send(AsyncDiscoveryResult.new(value: result))
         rescue ex
@@ -98,28 +116,27 @@ module Chiasmus
         @registry.languages
       end
 
-      private def process_file(file_path : String, content : String) : Array(Item)
+      private def process_file(file_path : String, content : String, fallback_language : String) : Result
         extractor = @registry.for_file(file_path)
-        return [] of Item unless extractor
+        unless extractor
+          report = Augmentation::Report.new(file_path, fallback_language, Augmentation::Status::Unsupported, [] of Augmentation::ProviderResult)
+          return Result.new(items: [] of Item, parser_mode: "tree-sitter", test_reports: [report])
+        end
 
-        lang = TreeSitterManager::GrammarLoader.load_language(extractor.grammar_language)
-        return [] of Item unless lang
+        grammar = extractor.grammar_language
+        lang = TreeSitterManager::GrammarLoader.load_language(grammar)
+        return Coordinator.failed_result(file_path, extractor.language, "grammar_unavailable", "Grammar unavailable: #{grammar}") unless lang
 
         parser = TreeSitter::Parser.new(language: lang)
         tree = parser.parse(content)
-        # Keep the owning parser live across native parsing in optimized builds.
-        # Otherwise its finalizer can delete TSParser while tree-sitter uses it.
+        # Keep the native parser and tree alive across parsing and provider traversal.
         parser.language
-        root = tree.root_node
-        items = extractor.extract(root, content, file_path)
-
-        # TreeSitter::Node is a value wrapper and does not retain its owning Tree.
-        # Touch the tree after query traversal so release-build liveness analysis
-        # cannot finalize it while the extractor still uses `root`.
+        result = @coordinator.extract(tree.root_node, content, file_path, extractor.language, extractor)
         tree.root_node
-        items
-      rescue ex
-        [] of Item
+        parser.language
+        result
+      rescue error
+        Coordinator.failed_result(file_path, extractor.try(&.language) || fallback_language, "native_discovery_failed", error.message || error.class.name)
       end
 
       private def scan_files(source_dir : String) : Array(Tuple(String, String))

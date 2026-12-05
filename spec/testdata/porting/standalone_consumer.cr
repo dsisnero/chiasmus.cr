@@ -1,6 +1,6 @@
 require "porting"
 
-{% for namespace in %w[Chiasmus Crig MCP] %}
+{% for namespace in %w[Chiasmus Crig MCP TreeSitter] %}
   {% if @top_level.has_constant?(namespace) %}
     {% raise "Forbidden Porting dependency: #{namespace.id}" %}
   {% end %}
@@ -32,4 +32,32 @@ raise "Consolidation rule failed" unless normalizer.canonical_with_basis(source,
 raise "Target normalization failed" unless normalizer.canonical(target, "Pdf::PDFFile") == "pdf_file"
 raise "Qualified name normalization failed" unless Porting::Naming.normalized_key("PDF::GetURL") == "pdf.get_url"
 
+module ConsumerDiscovery
+  include Porting::Discovery
+
+  class TestProvider < Augmenter(Tuple(String, Int32))
+    def descriptor : Descriptor
+      Descriptor.new("consumer.tests", "1", "fixture")
+    end
+
+    def discover(context : Context(Tuple(String, Int32))) : AugmentationResult
+      name, length = context.root
+      span = Span.new(0, length, 1, 0, 1, length)
+      AugmentationResult.new(Status::Ok, [Candidate.new(name, span, metadata: context.options)])
+    end
+  end
+
+  def self.verify : Nil
+    registry = Registry(Tuple(String, Int32)).new([TestProvider.new])
+    context = Context(Tuple(String, Int32)).new({"example", 7}, "example", "fixture.test", "fixture", "fixture", {"mode" => "static"})
+    report = Coordinator(Tuple(String, Int32)).new(registry).discover_tests(context)
+    decoded = Report.from_json(report.to_json)
+    raise "Test discovery failed" unless decoded.status.ok? && decoded.file_path == "fixture.test"
+    candidate = decoded.candidates.first
+    raise "Discovery candidate changed" unless candidate.name == "example" && candidate.span == Span.new(0, 7, 1, 0, 1, 7)
+    raise "Discovery metadata changed" unless candidate.metadata["mode"] == "static"
+  end
+end
+
+ConsumerDiscovery.verify
 puts "Standalone Porting consumer passed"

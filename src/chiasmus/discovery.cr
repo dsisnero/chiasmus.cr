@@ -31,7 +31,8 @@ module Chiasmus
     # Result of a discovery operation.
     record Result,
       items : Array(Item),
-      parser_mode : String # "tree-sitter" or "regex"
+      parser_mode : String, # "tree-sitter" or "regex"
+      test_reports : Array(Augmentation::Report) = [] of Augmentation::Report
 
     record AsyncDiscoveryResult,
       value : Result? = nil,
@@ -45,7 +46,7 @@ module Chiasmus
     @@pipeline : Pipeline?
     @@pipeline_mutex = Mutex.new
 
-    private def pipeline : Pipeline
+    def default_pipeline : Pipeline
       @@pipeline_mutex.synchronize do
         @@pipeline ||= begin
           extractors = [
@@ -79,34 +80,27 @@ module Chiasmus
       TreeSitterManager::GrammarLoader.load_language(language)
     end
 
-    # Discover declarations in a single file.
-    #
-    # - `language`: target language (e.g. "typescript")
-    # - `source`: source code content
-    # - `file_path`: relative file path for ID generation
-    # - `force_parser`: force a specific parser ("tree-sitter" or "regex")
+    # Discover declarations and test findings in a single file.
     def discover_file(
       language : String,
       source : String,
       file_path : String,
       force_parser : String? = nil,
+      *,
+      pipeline : Pipeline = default_pipeline,
     ) : Result
-      parser_mode = effective_parser_mode(language, force_parser)
-
-      items = if parser_mode == "tree-sitter"
-                pipeline.discover_files([{file_path, source}]).items
-              else
-                discover_with_regex(language, source, file_path)
-              end
-
-      Result.new(items: deduplicate(items), parser_mode: parser_mode)
+      discover_files(language, [{file_path, source}], force_parser, pipeline: pipeline)
     end
 
     # Discover declarations from a tree already parsed by a coordinating caller.
-    def discover_tree(language : String, tree : TreeSitter::Tree, source : String, file_path : String) : Result
-      items = pipeline.extract_from_tree(language, tree.root_node, source, file_path)
+    def discover_tree(
+      language : String, tree : TreeSitter::Tree, source : String, file_path : String,
+      *,
+      pipeline : Pipeline = default_pipeline,
+    ) : Result
+      result = pipeline.extract_result_from_tree(language, tree.root_node, source, file_path)
       tree.root_node
-      Result.new(items: deduplicate(items), parser_mode: "tree-sitter")
+      result
     end
 
     def discover_file_async(
@@ -114,11 +108,10 @@ module Chiasmus
       source : String,
       file_path : String,
       force_parser : String? = nil,
+      *,
+      pipeline : Pipeline = default_pipeline,
     ) : Channel(AsyncDiscoveryResult)
-      parser_mode = effective_parser_mode(language, force_parser)
-      return discover_with_regex_async(language, source, file_path, parser_mode) if parser_mode == "regex"
-
-      pipeline.discover_files_async([{file_path, source}])
+      discover_files_async(language, [{file_path, source}], force_parser, pipeline: pipeline)
     end
 
     # Discover declarations across multiple files.
@@ -126,27 +119,63 @@ module Chiasmus
       language : String,
       files : Array(Tuple(String, String)), # [(path, content), ...]
       force_parser : String? = nil,
+      *,
+      pipeline : Pipeline = default_pipeline,
     ) : Result
       parser_mode = effective_parser_mode(language, force_parser)
+      return discover_with_regex_files(language, files, force_parser, pipeline) if parser_mode == "regex"
 
-      all_items = if parser_mode == "tree-sitter"
-                    pipeline.discover_files(files).items
-                  else
-                    files.flat_map { |path, content| discover_with_regex(language, content, path) }
-                  end
-
-      Result.new(items: deduplicate(all_items), parser_mode: parser_mode)
+      pipeline.discover_files(files, fallback_language: language)
     end
 
     def discover_files_async(
       language : String,
       files : Array(Tuple(String, String)),
       force_parser : String? = nil,
+      *,
+      pipeline : Pipeline = default_pipeline,
     ) : Channel(AsyncDiscoveryResult)
       parser_mode = effective_parser_mode(language, force_parser)
-      return discover_with_regex_files_async(language, files, parser_mode) if parser_mode == "regex"
+      if parser_mode == "regex"
+        return discover_with_regex_files_async(language, files, force_parser, pipeline)
+      end
 
-      pipeline.discover_files_async(files)
+      pipeline.discover_files_async(files, fallback_language: language)
+    end
+
+    # Discover only tests and report each file's test capability and findings.
+    def discover_tests(
+      language : String,
+      source : String,
+      file_path : String,
+      force_parser : String? = nil,
+      *,
+      pipeline : Pipeline = default_pipeline,
+    ) : Channel(AsyncDiscoveryResult)
+      discover_tests(language, [{file_path, source}], force_parser, pipeline: pipeline)
+    end
+
+    # Discover tests for a batch of (path, content) pairs through bounded file work.
+    def discover_tests(
+      language : String,
+      files : Array(Tuple(String, String)),
+      force_parser : String? = nil,
+      *,
+      pipeline : Pipeline = default_pipeline,
+    ) : Channel(AsyncDiscoveryResult)
+      pending = discover_files_async(language, files, force_parser, pipeline: pipeline)
+      channel = Channel(AsyncDiscoveryResult).new(1)
+
+      spawn do
+        envelope = pending.receive
+        if result = envelope.value
+          tests = result.items.select { |item| item.kind == "test" }
+          envelope = AsyncDiscoveryResult.new(value: Result.new(items: tests, parser_mode: result.parser_mode, test_reports: result.test_reports))
+        end
+        channel.send(envelope)
+      end
+
+      channel
     end
 
     # -- Private implementation --
@@ -172,11 +201,25 @@ module Chiasmus
       items.select { |item| seen.add?(item.id) }
     end
 
-    private def discover_with_regex_async(language : String, source : String, file_path : String, parser_mode : String) : Channel(AsyncDiscoveryResult)
+    private def discover_with_regex_files(language : String, files : Array(Tuple(String, String)), force_parser : String?, pipeline : Pipeline) : Result
+      items = [] of Item
+      reports = [] of Augmentation::Report
+      files.each do |path, content|
+        file_items = discover_with_regex(language, content, path)
+        items.concat(file_items)
+        reports << pipeline.unparsed_test_report(language, path, file_items, force_parser)
+      end
+      Result.new(items: deduplicate(items), parser_mode: "regex", test_reports: reports)
+    end
+
+    private def discover_with_regex_files_async(
+      language : String, files : Array(Tuple(String, String)), force_parser : String?, pipeline : Pipeline,
+    ) : Channel(AsyncDiscoveryResult)
+      files = files.dup
       channel = Channel(AsyncDiscoveryResult).new(1)
 
       spawn do
-        result = Result.new(items: deduplicate(discover_with_regex(language, source, file_path)), parser_mode: parser_mode)
+        result = discover_with_regex_files(language, files, force_parser, pipeline)
         channel.send(AsyncDiscoveryResult.new(value: result))
       rescue ex
         channel.send(AsyncDiscoveryResult.new(error: ex))
@@ -184,22 +227,6 @@ module Chiasmus
 
       channel
     end
-
-    private def discover_with_regex_files_async(language : String, files : Array(Tuple(String, String)), parser_mode : String) : Channel(AsyncDiscoveryResult)
-      channel = Channel(AsyncDiscoveryResult).new(1)
-
-      spawn do
-        items = files.flat_map { |path, content| discover_with_regex(language, content, path) }
-        result = Result.new(items: deduplicate(items), parser_mode: parser_mode)
-        channel.send(AsyncDiscoveryResult.new(value: result))
-      rescue ex
-        channel.send(AsyncDiscoveryResult.new(error: ex))
-      end
-
-      channel
-    end
-
-    # -- Tree-sitter discovery --
 
     private def discover_with_regex(language : String, source : String, file_path : String) : Array(Item)
       case language

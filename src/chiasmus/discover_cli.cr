@@ -15,34 +15,44 @@ module Chiasmus
     @@scan_max_concurrent_for_test = nil.as(Int32?)
     @@scan_max_concurrent_for_test_mutex = Mutex.new
 
-    def run(args : Array(String), output : IO = STDOUT, error : IO = STDERR) : Int32
-      language, dir, force_parser, cache_dir = parse_args(args)
-      return print_help(output) if language.nil?
-      dir ||= "."
+    private record Options, language : String, dir : String, force_parser : String?, cache_dir : String?, surface : String, format : String
 
-      register_grammar_directories(dir)
+    def run(
+      args : Array(String), output : IO = STDOUT, error : IO = STDERR,
+      *,
+      pipeline : Discovery::Pipeline = Discovery.default_pipeline,
+    ) : Int32
+      begin
+        options = parse_args(args)
+      rescue ex : ArgumentError
+        error.puts ex.message
+        return 2
+      end
+      return print_help(output) unless options
 
-      files = scan_files(language, dir)
-      return abort_no_files(language, dir, error) if files.empty?
+      register_grammar_directories(options.dir)
 
-      result = if cache_dir && language.in?("java", "crystal", "go", "rust") && (force_parser.nil? || force_parser == "tree-sitter") && Chiasmus::Discovery.tree_sitter_available?(language)
-                 discover_with_shared_cache(language, dir, files, cache_dir)
-               else
-                 Chiasmus::Discovery.discover_files(language, files, force_parser: force_parser)
-               end
-      output_result(result, output)
-      0
+      files = scan_files(options.language, options.dir)
+      if files.empty? && options.surface == "all"
+        return abort_no_files(options.language, options.dir, error)
+      end
+
+      result = discover(options, files, pipeline)
+      output_result(result, options, output)
+      options.surface == "tests" ? test_exit_status(result.test_reports, error) : 0
     end
 
     def scan_files_for_test(language : String, dir : String) : Array(Tuple(String, String))
       scan_files(language, dir)
     end
 
-    private def parse_args(args : Array(String)) : Tuple(String?, String?, String?, String?)
+    private def parse_args(args : Array(String)) : Options?
       language = "typescript"
       dir = "."
       force_parser = nil
       cache_dir = ENV["CHIASMUS_CACHE_DIR"]?
+      surface = "all"
+      format = "tsv"
 
       i = 0
       while i < args.size
@@ -59,29 +69,66 @@ module Chiasmus
         when "--cache-dir"
           cache_dir = args[i + 1]?
           i += 1
+        when "--surface"
+          surface = read_choice(args, i, {"all", "tests"})
+          i += 1
+        when "--format"
+          format = read_choice(args, i, {"tsv", "json"})
+          i += 1
         when "--help", "-h"
-          return {nil, nil, nil, nil}
+          return
         end
         i += 1
       end
+      return unless language
 
-      {language, dir, force_parser == "auto" ? nil : force_parser, cache_dir}
+      Options.new(language, dir, force_parser == "auto" ? nil : force_parser, cache_dir, surface, format)
     end
 
-    private def discover_with_shared_cache(language : String, dir : String, files : Array(Tuple(String, String)), cache_dir : String) : Chiasmus::Discovery::Result
-      items = [] of Chiasmus::Discovery::Item
+    private def read_choice(args : Array(String), index : Int32, choices : Tuple(String, String)) : String
+      value = args[index + 1]?
+      return value if value && choices.includes?(value)
+
+      raise ArgumentError.new("#{args[index]} expects #{choices.join(" or ")}")
+    end
+
+    private def discover(options : Options, files : Array(Tuple(String, String)), pipeline : Discovery::Pipeline) : Discovery::Result
+      language = options.language
+      force_parser = options.force_parser
+      if (cache_dir = options.cache_dir) && language.in?("java", "crystal", "go", "rust") &&
+         (force_parser.nil? || force_parser == "tree-sitter") && Discovery.tree_sitter_available?(language)
+        return discover_with_shared_cache(language, options.dir, files, cache_dir, pipeline)
+      end
+
+      Discovery.discover_files(language, files, force_parser: force_parser, pipeline: pipeline)
+    end
+
+    private def discover_with_shared_cache(
+      language : String, dir : String, files : Array(Tuple(String, String)),
+      cache_dir : String, pipeline : Discovery::Pipeline,
+    ) : Discovery::Result
+      items = [] of Discovery::Item
+      reports = [] of Porting::Discovery::Report
       files.each do |relative_path, content|
         absolute_path = File.expand_path(File.join(dir, relative_path))
         source = Graph::SourceFile.new(path: absolute_path, content: content)
-        if result = Graph::Extractor.extract_with_discovery(source, language, cache_dir: cache_dir)
+        result = Graph::Extractor.extract_with_discovery(source, language, cache_dir: cache_dir, discovery_pipeline: pipeline)
+        if result
           result.discovery.items.each do |item|
             id_suffix = item.id.lchop("#{item.file}::")
             id = "#{relative_path}::#{id_suffix}"
-            items << Chiasmus::Discovery::Item.new(id: id, kind: item.kind, scope: item.scope, name: item.name, file: relative_path, span: item.span)
+            items << Discovery::Item.new(id: id, kind: item.kind, scope: item.scope, name: item.name, file: relative_path, span: item.span)
           end
         end
+
+        if result && !result.discovery.test_reports.empty?
+          reports.concat(result.discovery.test_reports.map(&.with_file_path(relative_path)))
+        else
+          failure = Discovery::Coordinator.failed_result(relative_path, language, "shared_extraction_failed", "Shared extraction could not produce a test discovery report")
+          reports.concat(failure.test_reports)
+        end
       end
-      Chiasmus::Discovery::Result.new(items: items, parser_mode: "tree-sitter")
+      Discovery::Result.new(items: items, parser_mode: "tree-sitter", test_reports: reports)
     end
 
     private def register_grammar_directories(scan_dir : String) : Nil
@@ -115,11 +162,34 @@ module Chiasmus
       1
     end
 
-    private def output_result(result, output : IO) : Nil
-      output.puts "# source_id\tkind\tstatus\tcrystal_refs\tnotes"
-      result.items.each do |item|
-        output.puts "#{item.id}\t#{item.kind}\tported\t-\tparser=#{result.parser_mode}"
+    private def output_result(result : Discovery::Result, options : Options, output : IO) : Nil
+      items = options.surface == "tests" ? result.items.select { |item| item.kind == "test" } : result.items
+      if options.format == "json"
+        rows = items.map do |item|
+          {id: item.id, kind: item.kind, scope: item.scope, name: item.name, file: item.file, span: item.span}
+        end
+        {schema_version: 1, surface: options.surface, parser_mode: result.parser_mode, items: rows, test_reports: result.test_reports}.to_json(output)
+        output.puts
+      else
+        output.puts "# source_id\tkind\tstatus\tcrystal_refs\tnotes"
+        items.each do |item|
+          output.puts "#{item.id}\t#{item.kind}\tported\t-\tparser=#{result.parser_mode}"
+        end
       end
+    end
+
+    private def test_exit_status(reports : Array(Porting::Discovery::Report), error : IO) : Int32
+      if reports.empty?
+        error.puts "No file reports for test discovery"
+        return 2
+      end
+
+      incomplete = reports.reject(&.status.ok?)
+      incomplete.each do |report|
+        error.puts "Test discovery #{report.status.to_s.downcase} for #{report.file_path} (#{report.language})"
+        report.diagnostics.each { |diagnostic| error.puts "  #{diagnostic.message}" }
+      end
+      incomplete.empty? ? 0 : 2
     end
 
     private def print_help(output : IO) : Int32
@@ -133,11 +203,14 @@ module Chiasmus
         --dir DIR          Source directory to scan (default: .)
         --parser MODE      Parser mode: auto|tree-sitter|regex (default: auto)
         --cache-dir DIR    Share versioned extraction cache with chiasmus-facts
+        --surface SURFACE  Discovery surface: all|tests (default: all)
+        --format FORMAT    Output format: tsv|json (default: tsv)
         --help, -h         Show this help
 
       Output:
-        TSV format compatible with parity inventory manifests.
-        Includes parser mode in notes column.
+        TSV includes the parser mode and is compatible with parity inventory manifests.
+        JSON includes per-file test capability, provider findings, and diagnostics.
+        The tests surface exits 2 when discovery is incomplete or unsupported.
         Grammar lookup order: CHIASMUS_GRAMMAR_DIR, bundled ./grammars, scan-dir grammars.
       HELP
       0

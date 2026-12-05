@@ -2,15 +2,16 @@
 
 ## Where we are
 
-**Status (2026-12-03):** M1 is complete.
-Existing naming and YAML rules now have a standalone entrypoint with legacy
-aliases. [M1 details and evidence](porting-module-m1.md) record the boundary.
+**Status (2026-12-04):** M1 and M2 are complete.
+Existing naming/rules and the generic discovery contract have a standalone
+entrypoint. [M1](porting-module-m1.md) and [M2](porting-module-m2.md) record the
+boundary, shared native/cache/CLI execution and gate evidence.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M2, the shared discovery extension contract. Read [the design](design/porting-module.md) before
+**Next implementation:** M3, the static RSpec provider. Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
 
@@ -65,9 +66,9 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | Phase | Deliverable | Prerequisites and exit evidence |
 | --- | --- | --- |
 | M1 [x] | Library boundary and portable leaf contracts | Add `src/porting.cr`, domain records and a real existing leaf such as naming/rules. Compile a consumer requiring only `porting`; enforce no Chiasmus application imports. Capture existing CLI, identity, mapping and completion fixtures. |
-| M2 [ ] | Shared discovery extension contract | Add immutable contexts, augmenter registry, explicit result states and `discover_tests`. Standalone and shared-cache callers use one coordinator; prove parser/tree lifetime, one parse and unchanged existing language IDs. |
+| M2 [x] | Shared discovery extension contract | Portable contexts, augmenter registry, explicit result states and `discover_tests`; native/shared-cache/CLI adapters use one coordinator with parser lifetime, one-parse, cache invalidation and identity characterization. [Evidence](porting-module-m2.md). |
 | M3 [ ] | RSpec static provider | Depends on M2. Recognize reviewed RSpec forms; retain occurrences/spans and report dynamic cases. Compare candidate IDs against the pinned regex manifest, including the reported 453-row checkpoint; explain every difference. Test native API, CLI, cache invalidation and packaged binaries. No automatic parser migration. |
-| M4 [ ] | Identity and inventory read API | Move ledger loading, scope/kind policy and existing declaration/occurrence/concept identity contracts. Validate exact aliases and refs. Existing manifests, statuses and ID serialization remain unchanged. |
+| M4 [ ] | Identity and inventory read/storage API | Move ledger loading and identity/scope policy behind format-neutral contracts. Evaluate Prism/Arrow/Parquet for new storage and analytical tables; preserve legacy import/export and exact aliases. Record format/dependency/schema and transaction decisions before migration. |
 | M5 [ ] | Reconciliation service | Move rule normalization, inventory joins, PortDOM surface comparisons and bundle reports behind portable inputs. Preserve owner/overload behavior, explicit reviewed mappings and existing TSV/Prolog/JSONL projections. |
 | M6 [ ] | Transactional `update_id` | Depends on M4. Typed row patches, expected revisions, interprocess coordination, recoverable writes, idempotent operation IDs and receipts. Tests cover two writers, stale revisions, retries and interrupted commits. Ordinary patches cannot mark rows ported or rename IDs. |
 | M7 [ ] | Verification and evidence | Depends on M4/M5. Configured verification profiles, bounded runners, recorded test selections/results, input/tool fingerprints and freshness checking. Referencing a spec path alone cannot produce verified test evidence. |
@@ -84,9 +85,11 @@ Runtime framework collection is a separate optional capability.
 
 ## Migration and evidence rules
 
-- Keep curated TSVs authoritative initially. New receipts, verification data and
-  identity aliases use versioned sidecars. A different ledger backend requires an
-  explicit migration and compatible import/export.
+- Storage is format-neutral; new projects need not use CSV/TSV. Evaluate
+  `dsisnero/prism` with Arrow/Parquet in M4. Existing curated files remain
+  authoritative until an explicit, validated migration; keep compatible
+  import/export, identities and evidence. Typed APIs do not expose a mandatory
+  dataframe or file format.
 - Preserve parser mode, kind vocabulary, file scope, existing IDs and public
   output formats. A namespace/file move never authorizes a parser/identity change.
 - Mechanically update affected Crystal symbol refs when implementation files
@@ -130,11 +133,12 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-M1 passes its standalone and compatibility gates; M2–M12 and
-the proposed project facade remain unimplemented. Existing code gates at release
+M1/M2 establish the standalone boundary and shared discovery contract;
+M3–M12 and the proposed project facade remain unimplemented. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
 v0.3.5 archive matrix passed all three platforms. Those results describe the
 release implementation. [M1's checkpoint](porting-module-m1.md) records its
-independent boundary, compatibility evidence and current gate results.
+independent boundary and compatibility evidence. [M2's checkpoint](porting-module-m2.md)
+records the current contract and gate results.

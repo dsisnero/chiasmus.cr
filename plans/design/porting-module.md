@@ -1,7 +1,7 @@
 # A standalone-capable porting engine
 
-**Status:** proposed design, 2026-12-03. Implementation is tracked in
-[the module roadmap](../porting-module.md); no code is moved by this document.
+**Status:** staged design, updated 2026-12-04. M1/M2 are implemented;
+[the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
 ## Boundary and dependency direction
@@ -33,9 +33,9 @@ whole graph algorithms to manufacture dependency independence.
 | Current implementation | Intended ownership and migration |
 | --- | --- |
 | `src/chiasmus/parity.cr` | Split ledger/report records, loading, structural analysis, joins, completion policy and CLI into separate engine services and compatibility projections. |
-| `src/chiasmus/parity/{naming,rules,reconcile,surface,port_concepts}.cr` | Porting-owned matching/identity policy; adapt existing graph/PortDOM inputs at the boundary before moving code. |
+| `src/chiasmus/parity/{naming,rules,reconcile,surface,port_concepts}.cr` | Naming/rules already alias the portable core (M1). Adapt existing graph/PortDOM inputs before moving remaining matching policy. |
 | `src/chiasmus/{complete,plan}.cr` | Porting completion and work-planning services; move CLI parsing/rendering to adapters. |
-| `src/chiasmus/discovery{.cr,/}` and `language_registry.cr` | Reusable syntax discovery plus registered framework augmenters; preserve existing language contracts. |
+| `src/chiasmus/discovery{.cr,/}` and `language_registry.cr` | M2 supplies portable contracts and a hosted coordinator. M3 adds RSpec; standalone parser backends remain later work. Preserve existing language contracts. |
 | `graph/{declaration_identity,file_extraction,span,port_dom,ir}.cr` | Audit shared analysis ownership. Reuse existing identities and typed projections; extract only neutral primitives needed by both consumers, with forwarding adapters. |
 | `graph/{extractor,cache,sqlite_cache_store,facts,facts_snapshot}.cr` and language walkers | Shared extraction/storage/projection boundary; reuse the existing SQLite payload store through a portable adapter and keep general Chiasmus graph consumers working. |
 | `parity/bundle_cache.cr`, `utils/config.cr`, `utils/atomic_file.cr`, bounded work and directory scanning | Move porting configuration/contracts and introduce reusable adapters; separate app configuration and avoid importing the server utility umbrella. |
@@ -131,12 +131,45 @@ Standalone callers supply an explicit configuration path; changing the existing
 configuration location/format is a separate migration. Avoid two independently
 writable sources of policy.
 
-The curated TSV remains authoritative in the first implementation. Preserve
-supported statuses, notes, evidence, exact aliases and declared kind/scope headers.
-New verification/operation records use versioned sidecars. A baseline refresh
+Existing curated TSVs remain authoritative until their explicit migration.
+New stores are not required to use a delimited format. Preserve supported
+statuses, notes, evidence, exact aliases and declared kind/scope metadata across
+storage formats. Verification/operation records use versioned schemas. A baseline refresh
 produces an explicit changeset: additions start unaudited, removals retain
 retirement evidence, and only exact surviving or explicitly mapped IDs carry
 decisions forward. Parser/kind/scope changes are migrations, not routine refreshes.
+
+## Storage formats and Prism evaluation
+
+The 2026-12-04 user preference is to choose a suitable representation rather than
+assuming CSV/TSV. [Prism](https://github.com/dsisnero/prism) is the candidate
+dataframe/query adapter. Its README and manifest at inspected local revision
+`290e6f3` describe Arrow RecordBatch storage, typed schemas, Parquet/IPC interchange
+and lazy predicate/projection pushdown. That version requires Crystal 1.22.2+,
+above this application's advertised 1.20.2 minimum. Adoption needs an explicit
+dependency-floor decision or a separately required adapter; it is not an M2 core
+dependency.
+
+Keep `LedgerStore`, discovery reports and evidence APIs independent of Prism
+types and delimiters. Prism can implement typed joins, filtering, drift analysis
+and coverage aggregation. Evaluate Parquet for immutable discovery/evidence
+snapshots and versioned ledger generations, with schema/baseline/provider
+metadata and stable identifiers retained. Existing TSV is an import/export
+compatibility concern, not a required new storage engine.
+
+M4 must record the format decision using real fixtures: schema/null/unknown
+round-trips, duplicate/colliding IDs, nested evidence/metadata, deterministic
+ordering, scan/filter/join behavior and deployment compatibility. Preserve
+arbitrary legacy metadata losslessly rather than coercing it into guessed types.
+Pin the reviewed dependency revisions when the adapter is adopted.
+
+Dataframe operations and Parquet files do not by themselves establish the
+`update_id` transaction contract. For Parquet-backed state, design and test
+immutable generation writes, expected-revision checks, atomic manifest publication,
+locking/journaling, retries and crash recovery. Compare that with a transactional
+row store plus Parquet materialized snapshots before selecting an authoritative
+backend. Migration requires a verified old/new row-and-evidence comparison; no
+existing ledger is silently replaced during discovery work.
 
 ## Public commands and transaction semantics
 

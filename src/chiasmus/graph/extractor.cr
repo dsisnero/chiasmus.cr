@@ -49,24 +49,29 @@ module Chiasmus
         getter graph : String
         getter items : Array(CachedDiscoveryItem)
         getter parser_mode : String
+        getter test_reports : Array(Porting::Discovery::Report)
         getter typed : FileExtraction::Result
 
         def initialize(result : UnifiedFileResult)
           @graph = GraphCodec.encode(result.graph)
           @items = result.discovery.items.map { |item| CachedDiscoveryItem.new(item) }
           @parser_mode = result.discovery.parser_mode
+          @test_reports = result.discovery.test_reports
           @typed = result.typed
         end
 
         def to_result(from_path : String, to_path : String) : UnifiedFileResult
           graph = GraphCache.rewrite_extraction_graph_paths(GraphCodec.decode(@graph), from_path, to_path)
-          discovery = Chiasmus::Discovery::Result.new(items: @items.map(&.to_item(from_path, to_path)), parser_mode: @parser_mode)
+          reports = @test_reports.map do |report|
+            report.file_path == from_path ? report.with_file_path(to_path) : report
+          end
+          discovery = Chiasmus::Discovery::Result.new(items: @items.map(&.to_item(from_path, to_path)), parser_mode: @parser_mode, test_reports: reports)
           UnifiedFileResult.new(graph: graph, discovery: discovery, typed: @typed.relocate(from_path, to_path))
         end
       end
 
-      UNIFIED_EXTRACTION_VERSION    = "5"
-      RUST_TYPED_EXTRACTION_VERSION = "5-rust-2"
+      UNIFIED_EXTRACTION_VERSION    = "6"
+      RUST_TYPED_EXTRACTION_VERSION = "6-rust-2"
 
       @@merge_mutex = Mutex.new
       # tree_sitter's loaded-language registry and node StringPool are mutable
@@ -248,26 +253,30 @@ module Chiasmus
         cache_dir : String? = nil,
         repo_key : String? = nil,
         max_bytes : Int32? = nil,
+        *,
+        discovery_pipeline : Discovery::Pipeline = Discovery.default_pipeline,
       ) : UnifiedFileResult?
         return nil unless language.in?("java", "crystal", "go", "rust")
 
         logical_language = parser.language_for_file(file.path)
         return nil unless logical_language == language
 
-        fingerprint = unified_extraction_fingerprint(language, parser)
         if dir = cache_dir
           key = "#{dir}\u0000#{repo_key}\u0000#{language}\u0000#{File.expand_path(file.path)}"
           lock = @@unified_cache_locks_mutex.synchronize { @@unified_cache_locks[key] ||= Mutex.new }
           return lock.synchronize do
-            extract_with_discovery_cached(file, language, parser, dir, repo_key, fingerprint, max_bytes)
+            extract_with_discovery_cached(file, language, parser, dir, repo_key, max_bytes, discovery_pipeline)
           end
         end
 
-        extract_with_discovery_uncached(file, language, parser)
+        extract_with_discovery_uncached(file, language, parser, discovery_pipeline)
       end
 
-      private def extract_with_discovery_cached(file : SourceFile, language : String, parser, cache_dir : String, repo_key : String?, fingerprint : String, max_bytes : Int32?) : UnifiedFileResult?
+      private def extract_with_discovery_cached(file : SourceFile, language : String, parser, cache_dir : String, repo_key : String?, max_bytes : Int32?, discovery_pipeline : Discovery::Pipeline) : UnifiedFileResult?
         begin
+          # Use the same grammar search roots before attempting a cross-process hit.
+          Parser.init if parser == Parser
+          fingerprint = unified_extraction_fingerprint(language, parser, discovery_pipeline)
           if cached = GraphCache.fetch_extraction_payload(file.path, file.content, language, fingerprint, cache_dir, repo_key)
             return CachedFileExtraction.from_json(cached[:payload]).to_result(cached[:origin_path], file.path)
           end
@@ -275,31 +284,37 @@ module Chiasmus
           STDERR.puts "[Chiasmus] extraction cache read failed for #{file.path}: #{ex.message}"
         end
 
-        result = extract_with_discovery_uncached(file, language, parser)
-        if extracted = result
-          begin
-            GraphCache.save_extraction_payload(file.path, file.content, language, fingerprint, CachedFileExtraction.new(extracted).to_json, cache_dir, repo_key, max_bytes: max_bytes || GraphCache.default_max_bytes_per_repo)
-          rescue ex
-            STDERR.puts "[Chiasmus] extraction cache write failed for #{file.path}: #{ex.message}"
-          end
+        result = extract_with_discovery_uncached(file, language, parser, discovery_pipeline)
+        return unless result
+
+        # Incomplete provider runs remain visible to this caller and can be retried.
+        incomplete = result.discovery.test_reports.any? { |report| report.status.partial? || report.status.failed? }
+        return result if incomplete
+
+        begin
+          # Parsing can install a grammar or initialize an injected parser's search roots.
+          fingerprint = unified_extraction_fingerprint(language, parser, discovery_pipeline)
+          GraphCache.save_extraction_payload(file.path, file.content, language, fingerprint, CachedFileExtraction.new(result).to_json, cache_dir, repo_key, max_bytes: max_bytes || GraphCache.default_max_bytes_per_repo)
+        rescue ex
+          STDERR.puts "[Chiasmus] extraction cache write failed for #{file.path}: #{ex.message}"
         end
         result
       end
 
-      private def extract_with_discovery_uncached(file : SourceFile, language : String, parser) : UnifiedFileResult?
+      private def extract_with_discovery_uncached(file : SourceFile, language : String, parser, discovery_pipeline : Discovery::Pipeline) : UnifiedFileResult?
         with_tree_sitter_lock(parser) do
           tree = parser.parse_source(file.content, file.path)
           next unless tree
 
           graph = extract_single_file_from_tree(file, language, tree)
-          discovery = Discovery.discover_tree(language, tree, file.content, file.path)
+          discovery = Discovery.discover_tree(language, tree, file.content, file.path, pipeline: discovery_pipeline)
           typed = FileExtraction.extract(language, tree, file.content, file.path, graph, GraphCache.logical_source_path(file.path))
           tree.root_node
           UnifiedFileResult.new(graph: graph, discovery: discovery, typed: typed)
         end
       end
 
-      private def unified_extraction_fingerprint(language : String, parser) : String
+      private def unified_extraction_fingerprint(language : String, parser, discovery_pipeline : Discovery::Pipeline) : String
         grammar = Chiasmus::Discovery.find_grammar_library(language)
         grammar_stat = if grammar && File.file?(grammar)
                          info = File.info(grammar)
@@ -308,7 +323,7 @@ module Chiasmus
                          "unavailable"
                        end
         typed_version = language == "rust" ? RUST_TYPED_EXTRACTION_VERSION : UNIFIED_EXTRACTION_VERSION
-        "#{typed_version}:#{EXTRACTION_CACHE_VERSION}:#{parser.class.name}:#{grammar_stat}"
+        "#{typed_version}:#{EXTRACTION_CACHE_VERSION}:#{parser.class.name}:#{grammar_stat}:#{discovery_pipeline.provider_signature(language)}"
       end
 
       def set_before_async_result_send_hook_for_test(&block : ->) : Nil

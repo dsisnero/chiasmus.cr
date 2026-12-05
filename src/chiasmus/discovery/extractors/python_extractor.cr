@@ -60,10 +60,20 @@ module Chiasmus
         end
       end
 
-      def extract(root_node : TreeSitter::Node, source : String, file_path : String) : Array(Item)
+      def supports_tests? : Bool
+        true
+      end
+
+      def extract_with_test_diagnostics(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Porting::Discovery::Diagnostic),
+      ) : Array(Item)
         items = [] of Item
         lang = TreeSitterManager::GrammarLoader.load_language(grammar_language)
-        return items unless lang
+        unless lang
+          diagnostics << Porting::Discovery::Diagnostic.new("grammar_unavailable", "Grammar unavailable: #{grammar_language}")
+          return items
+        end
 
         # Use a combined function query and split by context
         func_query_src = "(function_definition name: (identifier) @name) @def"
@@ -114,7 +124,7 @@ module Chiasmus
           process_predicate_query_inline(kind, query_src, root_node, source, file_path, items, lang)
         end
 
-        deduplicate(items)
+        items
       end
 
       private def process_predicate_query_inline(
@@ -176,11 +186,6 @@ module Chiasmus
           current = current.parent
         end
         nil
-      end
-
-      private def deduplicate(items : Array(Item)) : Array(Item)
-        seen = Set(String).new
-        items.select { |item| seen.add?(item.id) }
       end
     end
   end

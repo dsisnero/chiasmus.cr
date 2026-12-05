@@ -14,7 +14,7 @@ parity binaries consume or emit Prolog facts (`defines/5`, `calls/2`, …) via
 | `chiasmus` | server | MCP server (stdio / streamable HTTP) over the graph + formal-verification tools |
 | `chiasmus-agent` | server | interactive, graph-aware formal-solving CLI |
 | `chiasmus-grammar` | toolchain | install/compile/update/cache tree-sitter grammars |
-| `chiasmus-discover` | toolchain | enumerate declarations of a source tree (TSV) |
+| `chiasmus-discover` | toolchain | enumerate declarations or tests (TSV/JSON) |
 | `chiasmus-facts` | toolchain | extract layer-A Prolog facts from a source tree |
 | `chiasmus-parity` | toolchain | curated-ledger parity report + reconciliation/diff formats |
 | `chiasmus-plan` | toolchain | plan a port from source facts (rank/slice/seed/track) |
@@ -67,13 +67,28 @@ Tree-sitter-backed declaration enumeration. Emits `{path}::{kind}::{name}` TSV
 matching the parity inventory conventions; used to bootstrap generated manifests.
 
 ```bash
-chiasmus-discover --language LANG --dir DIR [--parser auto|tree-sitter|regex] [--cache-dir DIR]
+chiasmus-discover --language LANG --dir DIR [--parser auto|tree-sitter|regex] [--cache-dir DIR] [--surface all|tests] [--format tsv|json]
 ```
 
 For Java, Crystal, and Go, `--cache-dir` shares a versioned per-file
 graph-plus-discovery extraction with `chiasmus-facts --cache-dir`. Content edits
 invalidate that result on the next run. Other languages retain their existing
 discovery path while adapters are promoted.
+
+The default `--surface all --format tsv` preserves the existing five-column
+inventory output and IDs. `--surface tests` selects test rows and requires
+successful test discovery for every scanned file. It exits with status 2 for
+unsupported, partial or failed coverage, or when no files match. A supported
+scan with no tests exits successfully. Native Ruby test discovery remains
+unsupported until the static RSpec provider is implemented; Ruby declarations
+and facts are available independently.
+
+`--format json` emits `schema_version: 1`, `surface`, `parser_mode`, `items`
+and per-file `test_reports`. Reports include provider IDs/versions, status,
+candidate occurrences/spans and diagnostics. JSON is emitted even when the
+tests-only gate fails. Direct and cached discovery use the same coordinator;
+provider versions, options and extractor configuration participate in cache
+identity. Failed or partial provider results are retried on the next scan.
 
 ### Native Go declaration kinds
 

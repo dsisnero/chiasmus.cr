@@ -1,5 +1,6 @@
 require "tree_sitter"
 require "./predicate_evaluator"
+require "../../porting/discovery"
 
 module Chiasmus
   module Discovery
@@ -12,6 +13,25 @@ module Chiasmus
       abstract def language : String
       abstract def extensions : Array(String)
       abstract def grammar_language : String
+
+      # Include configuration that changes extraction when instances of the
+      # same type can produce different results.
+      def cache_identity : String
+        self.class.name
+      end
+
+      # Declares whether this extractor implements native test discovery.
+      def supports_tests? : Bool
+        false
+      end
+
+      # Captures test-specific extraction failures for the native coordinator.
+      def extract_with_test_diagnostics(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Porting::Discovery::Diagnostic),
+      ) : Array(Item)
+        extract(root_node, source, file_path)
+      end
 
       # Extract declarations from a parsed AST.
       # Returns items with stable IDs: {file_path}::{kind}::{name}
@@ -44,25 +64,51 @@ module Chiasmus
         {} of String => String
       end
 
+      # Query order affects item order and which duplicates are kept.
+      def cache_identity : String
+        {extractor: super, queries: queries.to_a, predicate_queries: predicate_queries.to_a}.to_json
+      end
+
       # Post-filter: transform or reject a matched name.
       # Return nil to reject, or a string to set the name.
       def post_filter(kind : String, name : String, node : TreeSitter::Node?, source : String) : String?
         name
       end
 
+      def supports_tests? : Bool
+        queries.has_key?("test") || predicate_queries.has_key?("test")
+      end
+
       def extract(root_node : TreeSitter::Node, source : String, file_path : String) : Array(Item)
+        items = extract_with_test_diagnostics(root_node, source, file_path, [] of Porting::Discovery::Diagnostic)
+        deduplicate(items)
+      end
+
+      def extract_with_test_diagnostics(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Porting::Discovery::Diagnostic),
+      ) : Array(Item)
         items = [] of Item
-        file = file_path
 
         queries.each do |kind, query_src|
-          process_query(kind, query_src, root_node, source, file, items)
+          process_query(kind, query_src, root_node, source, file_path, items)
+        rescue error
+          record_test_query_failure(kind, error, diagnostics)
         end
 
         predicate_queries.each do |kind, query_src|
-          process_predicate_query(kind, query_src, root_node, source, file, items)
+          process_predicate_query(kind, query_src, root_node, source, file_path, items)
+        rescue error
+          record_test_query_failure(kind, error, diagnostics)
         end
 
-        deduplicate(items)
+        items
+      end
+
+      private def record_test_query_failure(kind : String, error : Exception, diagnostics : Array(Porting::Discovery::Diagnostic)) : Nil
+        return unless kind == "test"
+
+        diagnostics << Porting::Discovery::Diagnostic.new("native_test_query_failed", error.message || error.class.name)
       end
 
       def clear_caches_for_test : Nil
@@ -89,19 +135,14 @@ module Chiasmus
         file : String,
         items : Array(Item),
       ) : Nil
-        lang = load_grammar_language
-        return unless lang
-
+        lang = load_grammar_language || raise "Grammar unavailable: #{grammar_language}"
         query = load_compiled_query(lang, query_src)
-        return unless query
 
         if multi_capture_query?(kind)
           process_multi_capture(kind, query, root_node, source, file, items)
         else
           process_single_capture(kind, query, root_node, source, file, items)
         end
-      rescue ex
-        # Query errors are non-fatal
       end
 
       private def process_predicate_query(
@@ -112,11 +153,8 @@ module Chiasmus
         file : String,
         items : Array(Item),
       ) : Nil
-        lang = load_grammar_language
-        return unless lang
-
+        lang = load_grammar_language || raise "Grammar unavailable: #{grammar_language}"
         query = load_compiled_query(lang, query_src)
-        return unless query
         cursor = TreeSitter::QueryCursor.new(query)
         cursor.exec(root_node)
 
@@ -173,8 +211,6 @@ module Chiasmus
             )
           end
         end
-      rescue ex
-        # Query errors are non-fatal
       end
 
       private def extract_name_from_match(match : TreeSitter::Match, source : String, kind : String) : String?
@@ -312,7 +348,7 @@ module Chiasmus
         lang
       end
 
-      private def load_compiled_query(lang : TreeSitter::Language, query_src : String) : TreeSitter::Query?
+      private def load_compiled_query(lang : TreeSitter::Language, query_src : String) : TreeSitter::Query
         return TreeSitter::Query.new(lang, query_src) if isolated_query_instance_required?
 
         cache_key = {grammar_language, query_src}
@@ -325,8 +361,6 @@ module Chiasmus
         query = TreeSitter::Query.new(lang, query_src)
         @@cache_mutex.synchronize { @@compiled_query_cache[cache_key] = query }
         query
-      rescue
-        nil
       end
 
       private def isolated_query_instance_required? : Bool
