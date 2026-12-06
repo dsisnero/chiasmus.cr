@@ -1,5 +1,6 @@
 require "json"
 require "option_parser"
+require "../porting/identity"
 require "./parity"
 require "./graph/facts_snapshot"
 require "./graph/ir"
@@ -1080,27 +1081,7 @@ module Chiasmus
       source_id : String,
       parity_config : Utils::Config::RepoParityConfig?,
     ) : String
-      parts = source_id.split("::", 3)
-      return source_id if parts.size < 3
-
-      "#{canonical_source_file(parts[0], parity_config)}::#{parts[1]}::#{parts[2]}"
-    end
-
-    private def canonical_source_file(
-      file : String,
-      parity_config : Utils::Config::RepoParityConfig?,
-    ) : String
-      normalized = file.gsub('\\', '/').gsub(%r{/+}, "/").sub(%r{^\./}, "").sub(%r{/$}, "")
-      vendor_src = parity_config.try(&.vendor_src).try(&.strip)
-      return normalized unless vendor_src
-      return normalized if vendor_src.empty?
-
-      vendor_prefix = vendor_src.gsub('\\', '/').gsub(%r{/+}, "/").sub(%r{^\./}, "").sub(%r{/$}, "")
-      return normalized unless normalized == vendor_prefix || normalized.starts_with?("#{vendor_prefix}/")
-
-      suffix = normalized[vendor_prefix.size..]
-      suffix = suffix[1..] if suffix.starts_with?('/')
-      suffix.empty? ? normalized : suffix
+      Porting::Identity::SourceScope.new(vendor_src: parity_config.try(&.vendor_src)).canonical_id(source_id)
     end
 
     private def private_leaf_helper_priority_penalty(

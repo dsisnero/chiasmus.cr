@@ -1,5 +1,6 @@
 require "option_parser"
 require "set"
+require "../porting/inventory/legacy_tsv"
 require "./discovery"
 require "./graph/facts_snapshot"
 require "./graph/ir"
@@ -33,25 +34,7 @@ module Chiasmus
 
     MAX_CONCURRENCY = Math.max(System.cpu_count, 2).to_i32
 
-    record InventoryRow,
-      source_id : String,
-      kind : String,
-      status : String,
-      crystal_refs : String,
-      notes : String,
-      target_symbol : String = "",
-      test_refs : String = "" do
-      def source_file : String?
-        parts = source_id.split("::", 3)
-        return nil if parts.size < 3
-
-        parts[0]
-      end
-
-      def source_name : String
-        source_id.split("::").last
-      end
-    end
+    alias InventoryRow = ::Porting::Inventory::LegacyRow
 
     record ConversionRule,
       from_language : String,
@@ -123,20 +106,7 @@ module Chiasmus
 
     class Loader
       def self.read_inventory(path : String) : Array(InventoryRow)
-        rows(path, 5).map do |cols|
-          target_symbol = cols.size >= 6 ? cols[4].strip : ""
-          test_refs = cols.size >= 7 ? cols[5].strip : ""
-          notes = cols.size >= 8 ? cols[6].strip : cols[4].strip
-          InventoryRow.new(
-            source_id: cols[0],
-            kind: cols[1],
-            status: cols[2],
-            crystal_refs: empty_to_dash(cols[3]),
-            notes: empty_to_dash(notes),
-            target_symbol: target_symbol,
-            test_refs: test_refs,
-          )
-        end
+        File.open(path) { |file| ::Porting::Inventory::LegacyTSV.read_legacy(file, path) }
       end
 
       def self.read_rules(path : String?) : Array(ConversionRule)
@@ -1689,14 +1659,15 @@ module Chiasmus
         parity_config : Utils::Config::RepoParityConfig? = nil,
         root_dir : String = ".",
       ) : StatusEvaluation
-        reachable_ids = canonical_source_ids(reachable_source_ids(source_facts), parity_config, root_dir)
+        scope = source_scope(parity_config, root_dir)
+        reachable_ids = reachable_source_ids(source_facts).map { |id| scope.canonical_id(id) }.to_set
         rows_by_id = result.rows.to_h { |row| {row.source_id, row} }
 
         complete_ids = [] of String
         incomplete_ids = [] of String
 
         inventory.each do |row|
-          canonical_id = canonical_source_id(row.source_id, parity_config, root_dir)
+          canonical_id = scope.canonical_id(row.source_id)
           next unless reachable_ids.includes?(canonical_id)
 
           report = rows_by_id[row.source_id]?
@@ -1734,6 +1705,7 @@ module Chiasmus
         root_dir : String = ".",
       ) : Nil
         status = evaluate(inventory, result, source_facts, parity_config: parity_config, root_dir: root_dir)
+        scope = source_scope(parity_config, root_dir)
         rows_by_id = result.rows.to_h { |row| {row.source_id, row} }
 
         output.puts "% chiasmus completion facts"
@@ -1765,7 +1737,7 @@ module Chiasmus
         inventory.each do |row|
           emit_inventory_facts(output, row)
           output.puts "source_symbol_name(#{quote(row.source_id)}, #{quote(row.source_name)})."
-          output.puts "reachable_from_entry(#{quote(row.source_id)})." if status.reachable_ids.includes?(canonical_source_id(row.source_id, parity_config, root_dir))
+          output.puts "reachable_from_entry(#{quote(row.source_id)})." if status.reachable_ids.includes?(scope.canonical_id(row.source_id))
           output.puts "tested(#{quote(row.source_id)})." if tested_from_refs?(row.crystal_refs) || tested_from_refs?(row.test_refs)
 
           next unless report = rows_by_id[row.source_id]?
@@ -1928,34 +1900,10 @@ module Chiasmus
         output.puts "    \\+ status(Id, 'skipped')."
       end
 
-      private def canonical_source_ids(ids : Set(String), parity_config : Utils::Config::RepoParityConfig?, root_dir : String) : Set(String)
-        ids.map { |id| canonical_source_id(id, parity_config, root_dir) }.to_set
-      end
-
-      private def canonical_source_id(source_id : String, parity_config : Utils::Config::RepoParityConfig?, root_dir : String) : String
-        parts = source_id.split("::", 3)
-        return source_id if parts.size < 3
-
-        "#{canonical_source_file(parts[0], parity_config, root_dir)}::#{parts[1]}::#{parts[2]}"
-      end
-
-      private def canonical_source_file(file : String, parity_config : Utils::Config::RepoParityConfig?, root_dir : String) : String
-        normalized = file.gsub('\\', '/').gsub(%r{/+}, "/").sub(%r{^\./}, "").sub(%r{/$}, "")
-        vendor_src = parity_config.try(&.vendor_src).try(&.strip)
-        return normalized unless vendor_src
-        return normalized if vendor_src.empty?
-
-        vendor_prefix = vendor_src.gsub('\\', '/').gsub(%r{/+}, "/").sub(%r{^\./}, "").sub(%r{/$}, "")
-        repo_prefix = File.expand_path(root_dir).gsub('\\', '/').gsub(%r{/+}, "/").sub(%r{/$}, "")
-        if normalized == repo_prefix || normalized.starts_with?("#{repo_prefix}/")
-          normalized = normalized[repo_prefix.size..]
-          normalized = normalized[1..] if normalized.starts_with?('/')
-        end
-        return normalized unless normalized == vendor_prefix || normalized.starts_with?("#{vendor_prefix}/")
-
-        suffix = normalized[vendor_prefix.size..]
-        suffix = suffix[1..] if suffix.starts_with?('/')
-        suffix.empty? ? normalized : suffix
+      private def source_scope(parity_config : Utils::Config::RepoParityConfig?, root_dir : String) : Porting::Identity::SourceScope
+        vendor_src = parity_config.try(&.vendor_src)
+        expanded_root = File.expand_path(root_dir) if vendor_src && !vendor_src.strip.empty?
+        Porting::Identity::SourceScope.new(vendor_src, expanded_root)
       end
 
       private def quote(value : String) : String

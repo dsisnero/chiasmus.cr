@@ -33,9 +33,9 @@ opencode / MCP client
 ## Porting library boundary
 
 `src/porting.cr` is an independent entrypoint for existing name normalization,
-YAML reconciliation rules and generic discovery contracts (`Porting::Naming`,
-`Porting::Rules`, `Porting::Discovery`).
-The old `Chiasmus::Parity` require paths alias those same modules and types.
+YAML reconciliation rules, generic discovery, stable identity and inventory reads
+(`Porting::Naming`, `Porting::Rules`, `Porting::Discovery`, `Porting::Inventory`).
+The old `Chiasmus::Parity` require paths alias the moved modules and row types.
 This core uses Crystal stdlib and does not import the application, Crig or MCP.
 `make test-porting` compiles/runs a consumer from copied library sources and
 stdlib only, then runs standalone specs.
@@ -54,9 +54,19 @@ The default Ruby adapter registers `Providers::RSpec`, a static AST provider
 with explicit file scope and diagnostics for generated/shared/dynamic cases.
 Ruby graph/discovery results use the shared cache while typed Ruby export stays
 unsupported. See [M3's contract and comparison](../plans/porting-module-m3.md).
-Standalone parser backends and state-changing APIs remain
-in [the staged roadmap](../plans/porting-module.md). Storage contracts will remain
-format-neutral; the roadmap evaluates Prism/Arrow/Parquet before adopting a backend.
+Identity hashing and the common `Porting::Span` are portable; native span creation
+stays in the graph adapter. Inventory stores return read-only snapshots with exact
+ID lookup, reviewed aliases and typed failures. The canonical JSON schema separates
+subject identity, recorded decisions and references from the legacy TSV layout.
+No recorded status or evidence locator certifies verification. The legacy loader
+continues through a compatibility projection without changing existing outputs.
+See [M4's API and compatibility contract](../plans/porting-module-m4.md) and
+[the storage evaluation](../plans/design/porting-storage-m4.md).
+
+Standalone parser backends and state-changing APIs remain in
+[the staged roadmap](../plans/porting-module.md). Storage contracts remain
+format-neutral; Prism/Arrow/Parquet can supply separately required snapshot and
+analytical adapters without dictating the portable row model.
 
 ## Concurrency is the central design concern
 

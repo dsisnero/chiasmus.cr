@@ -1,5 +1,5 @@
 require "json"
-require "openssl"
+require "../../porting/identity"
 require "./reconcile"
 require "../graph/file_extraction"
 
@@ -122,18 +122,15 @@ module Chiasmus
       end
 
       private def semantic_key(fact : Graph::DefinesFact) : String
-        {fact.kind.to_prolog_atom, Reconcile.display_name(fact), fact.signature}.to_json
+        Porting::PortConceptIdentity.semantic_key(semantic_input(fact))
+      end
+
+      private def semantic_input(fact : Graph::DefinesFact) : Porting::PortConceptIdentityInput
+        Porting::PortConceptIdentityInput.new(fact.kind.to_prolog_atom, Reconcile.display_name(fact), fact.signature)
       end
 
       private def stable_id(rules : Rules::RuleSet, source : Graph::DefinesFact, target : Graph::DefinesFact) : String
-        fields = {
-          "port:v1",
-          rules.source_language,
-          semantic_key(source),
-          rules.target_language,
-          semantic_key(target),
-        }
-        "port:v1:#{OpenSSL::Digest.new("SHA256").update(fields.to_json).final.hexstring}"
+        Porting::PortConceptIdentity.concept_id(rules.source_language, semantic_input(source), rules.target_language, semantic_input(target))
       end
     end
   end

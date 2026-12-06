@@ -2,22 +2,23 @@
 
 ## Where we are
 
-**Current focus:** M3 of [the porting module roadmap](porting-module.md) is complete.
-Static RSpec discovery runs through native, async, CLI and shared-cache paths.
-[M3 evidence](porting-module-m3.md) records 452 exact matches to lrama's 453-row
-regex baseline, one non-RSpec helper difference and explicit dynamic/collision
-limitations. [M2](porting-module-m2.md) (`ff05f0b`) established shared contracts;
-[M1](porting-module-m1.md) established naming/rules and the standalone boundary.
-Next is M4, format-neutral identity/inventory APIs with Prism/Parquet evaluation.
+**Current focus:** M4 of [the porting module roadmap](porting-module.md) is complete.
+[M4 evidence](porting-module-m4.md) records portable identity and inventory reads,
+a canonical schema independent of legacy columns, exact archival compatibility
+and [the JSON/SQLite/Prism storage decision](design/porting-storage-m4.md).
+[M3](porting-module-m3.md) (`794b1a3`) added static RSpec with its pinned comparison;
+[M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
+Next is M5, reconciliation services behind portable inputs. Writes and verified
+completion remain later phases; recorded status is not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Gates (2026-12-04, M3):** `make lint` passes (175 files); `make test` passes
-(1,700 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Gates (2026-12-05, M4):** `make lint` passes (182 files); `make test` passes
+(1,722 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-12 standalone specs. Strict inventory/ref validation passes (867 items), plus
+34 standalone specs. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
-Python comparison/release tests (46) and release-mode RSpec packaging smoke pass.
-The full suite uses the normal system temporary directory; assertions are unchanged.
+Python comparison/release tests (46) and the read-only storage probe pass.
+The full suite uses the normal system temporary directory; no assertions were weakened.
 No TypeScript inventory rows, parser choices or identity schemes changed.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
@@ -27,10 +28,10 @@ or offline v0.3.4 caches need an explicit toolchain update.
 
 **Next up** (take the first unchecked item):
 
-1. [x] Implement M3: static RSpec provider and ID-by-ID regex comparison;
-   see [the checkpoint](porting-module-m3.md). No parser migration.
-2. [ ] Implement M4: identity/inventory read APIs, lossless legacy adapters and
-   Prism/Arrow/Parquet evaluation with schema, version-floor and transaction decisions.
+1. [x] Implement M4: portable identity and inventory reads, legacy adapters and
+   storage evaluation; see [the checkpoint](porting-module-m4.md). No migration.
+2. [ ] Implement M5: portable reconciliation inputs and services, preserving
+   reviewed mappings, ownership/overload behavior and existing report projections.
 3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -76,7 +77,7 @@ Implementation detail and verification are recorded in
 [module roadmap](porting-module.md) owns the next porting/discovery work;
 embedding-dimension discovery remains a separate Chiasmus backlog item.
 
-## Porting module separation (M1–M3 complete)
+## Porting module separation (M1–M4 complete)
 
 [Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
 identity, ledgers, reconciliation, verification, completion, planning, skill
@@ -85,7 +86,8 @@ define the one-way dependency boundary and proposed `update_id` / `complete`
 semantics. [M1](porting-module-m1.md) moves the first reusable leaf and preserves
 legacy API/output contracts. [M2](porting-module-m2.md) adds shared test discovery
 contracts and strict tests-only reports. [M3](porting-module-m3.md) adds static RSpec;
-inventory rows and parser choices are unchanged.
+inventory rows and parser choices are unchanged. [M4](porting-module-m4.md) adds
+identity/read APIs and the canonical schema with legacy compatibility.
 
 ## Completed phases and reference material
 

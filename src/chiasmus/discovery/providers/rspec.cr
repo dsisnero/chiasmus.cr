@@ -1,5 +1,5 @@
-require "tree_sitter"
 require "../../../porting/discovery"
+require "../../graph/span"
 
 module Chiasmus
   module Discovery
@@ -79,7 +79,7 @@ module Chiasmus
               while child = problem.children.find(&.has_error?)
                 problem = child
               end
-              @diagnostics << DiscoveryModel::Diagnostic.new("rspec_syntax_error", "Ruby parser reported a syntax error", span: span(problem))
+              @diagnostics << DiscoveryModel::Diagnostic.new("rspec_syntax_error", "Ruby parser reported a syntax error", span: DiscoveryModel::Span.from_node(problem))
             end
 
             @pending << Pending.new(root, Scope.new)
@@ -212,7 +212,7 @@ module Chiasmus
             metadata = evidence(dsl, scope, description)
             metadata["name_projection"] = legacy ? "legacy_regex" : "source"
             metadata["example_status"] = forwarded ? "dynamic" : example_status(node, dsl, scope)
-            @candidates << DiscoveryModel::Candidate.new(legacy || description.text, span(node), scope.owner, metadata)
+            @candidates << DiscoveryModel::Candidate.new(legacy || description.text, DiscoveryModel::Span.from_node(node), scope.owner, metadata)
           end
 
           # Records status indicated by supported aliases and lexical block syntax.
@@ -306,13 +306,7 @@ module Chiasmus
           end
 
           private def diagnose(code : String, message : String, node : TreeSitter::Node, dsl : String, scope : Scope, description : Description) : Nil
-            @diagnostics << DiscoveryModel::Diagnostic.new(code, message, span: span(node), metadata: evidence(dsl, scope, description))
-          end
-
-          private def span(node : TreeSitter::Node) : DiscoveryModel::Span
-            start = node.start_point
-            finish = node.end_point
-            DiscoveryModel::Span.new(node.start_byte.to_i32, node.end_byte.to_i32, start.row.to_i32 + 1, start.column.to_i32, finish.row.to_i32 + 1, finish.column.to_i32)
+            @diagnostics << DiscoveryModel::Diagnostic.new(code, message, span: DiscoveryModel::Span.from_node(node), metadata: evidence(dsl, scope, description))
           end
         end
       end

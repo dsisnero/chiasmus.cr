@@ -1,4 +1,5 @@
 require "../../porting/discovery"
+require "../../porting/identity"
 
 module Chiasmus
   module Discovery
@@ -154,10 +155,8 @@ module Chiasmus
       end
 
       private def test_item(file : String, candidate : Augmentation::Candidate) : Item
-        span = candidate.span.try do |location|
-          Graph::Span.new(location.start_byte, location.end_byte, location.start_line, location.start_column, location.end_line, location.end_column)
-        end
-        Item.new(id: "#{file}::test::#{candidate.name}", kind: "test", scope: "test", name: candidate.name, file: file, span: span)
+        id = Porting::Identity::LegacyID.from_parts(file, "test", candidate.name).value
+        Item.new(id: id, kind: "test", scope: "test", name: candidate.name, file: file, span: candidate.span)
       end
 
       # Presents the tests already found by native extraction as a provider.
@@ -176,10 +175,7 @@ module Chiasmus
           candidates = @items.compact_map do |item|
             next unless item.kind == "test"
 
-            span = item.span.try do |location|
-              Augmentation::Span.new(location.start_byte, location.end_byte, location.start_line, location.start_column, location.end_line, location.end_column)
-            end
-            Augmentation::Candidate.new(item.name, span)
+            Augmentation::Candidate.new(item.name, item.span)
           end
           status = if @diagnostics.empty?
                      Augmentation::Status::Ok

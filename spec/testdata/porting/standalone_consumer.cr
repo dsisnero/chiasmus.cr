@@ -60,4 +60,22 @@ module ConsumerDiscovery
 end
 
 ConsumerDiscovery.verify
+
+module ConsumerInventory
+  include Porting::Inventory
+
+  def self.verify : Nil
+    text = "# kinds=class\r\nExample::class::Example\tclass\tpending-review\t-\tnotes\r\n"
+    read = LegacyTSV.decode(text, "example.tsv").as(ReadSuccess)
+    snapshot = read.snapshot
+    row = snapshot.row?("Example::class::Example") || raise "Inventory row lookup failed"
+    raise "Inventory decision changed" unless row.decision.recorded_status == "pending-review"
+    raise "Inventory kind declaration changed" unless snapshot.schema.declared_kinds == ["class"]
+    encoded = JSONDocument.export(snapshot)
+    imported = JSONDocument.decode(encoded, "example.json").as(ReadSuccess).snapshot
+    raise "Inventory archive changed" unless LegacyTSV.export(imported) == text
+  end
+end
+
+ConsumerInventory.verify
 puts "Standalone Porting consumer passed"

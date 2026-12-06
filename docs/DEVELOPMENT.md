@@ -47,11 +47,13 @@ make test-porting
 ```
 
 `make test-porting` runs the isolated Porting consumer, dependency-rejection
-regressions and standalone core specs. It needs Crystal, Python 3 and stdlib YAML's
-native libyaml, with no installed application shards. CI runs it before shard
+regressions and standalone core specs. It needs Crystal, Python 3, stdlib YAML's
+native libyaml and stdlib SHA-256's system libcrypto, with no installed application
+shards. CI runs it before shard
 installation. See [the M1 boundary](../plans/porting-module-m1.md) and
 [M2 discovery contract](../plans/porting-module-m2.md). Native adapter, CLI and
-shared-cache discovery specs run through `make test`.
+shared-cache discovery specs run through `make test`. [M4](../plans/porting-module-m4.md)
+records the identity/read API, lossless legacy adapter and new canonical schema.
 
 ### Build binaries
 

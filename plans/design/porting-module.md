@@ -1,6 +1,6 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-04. M1–M3 are implemented;
+**Status:** staged design, updated 2026-12-05. M1–M4 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
@@ -32,11 +32,11 @@ whole graph algorithms to manufacture dependency independence.
 
 | Current implementation | Intended ownership and migration |
 | --- | --- |
-| `src/chiasmus/parity.cr` | Split ledger/report records, loading, structural analysis, joins, completion policy and CLI into separate engine services and compatibility projections. |
+| `src/chiasmus/parity.cr` | M4 delegates inventory loading and aliases its legacy row to the portable core. Report/structural analysis, joins, completion policy and CLI remain to be separated. |
 | `src/chiasmus/parity/{naming,rules,reconcile,surface,port_concepts}.cr` | Naming/rules already alias the portable core (M1). Adapt existing graph/PortDOM inputs before moving remaining matching policy. |
 | `src/chiasmus/{complete,plan}.cr` | Porting completion and work-planning services; move CLI parsing/rendering to adapters. |
 | `src/chiasmus/discovery{.cr,/}` and `language_registry.cr` | M2 supplies portable contracts and a hosted coordinator; M3 adds static RSpec. Standalone parser backends remain later work. Preserve existing language contracts. |
-| `graph/{declaration_identity,file_extraction,span,port_dom,ir}.cr` | Audit shared analysis ownership. Reuse existing identities and typed projections; extract only neutral primitives needed by both consumers, with forwarding adapters. |
+| `graph/{declaration_identity,file_extraction,span,port_dom,ir}.cr` | M4 aliases portable v1 identities and the shared span; native span creation stays hosted. Typed projections, PortDOM and IR remain to be audited/extracted without a second semantic model. |
 | `graph/{extractor,cache,sqlite_cache_store,facts,facts_snapshot}.cr` and language walkers | Shared extraction/storage/projection boundary; reuse the existing SQLite payload store through a portable adapter and keep general Chiasmus graph consumers working. |
 | `parity/bundle_cache.cr`, `utils/config.cr`, `utils/atomic_file.cr`, bounded work and directory scanning | Move porting configuration/contracts and introduce reusable adapters; separate app configuration and avoid importing the server utility umbrella. |
 | `src/chiasmus_{discover,facts,parity,plan,complete}.cr` | Preserve executable names/options/exit codes initially as thin adapters. |
@@ -140,6 +140,13 @@ retirement evidence, and only exact surviving or explicitly mapped IDs carry
 decisions forward. Parser/kind/scope changes are migrations, not routine refreshes.
 
 ## Storage formats and Prism evaluation
+
+[M4's implemented contract](../porting-module-m4.md) uses canonical `id`,
+`subject`, recorded `decision` and structured references rather than legacy
+column names. Baseline, scope and provenance are explicit; evidence references
+do not establish verification. [The measured storage decision](porting-storage-m4.md)
+selects JSON read/interchange support, keeps Prism optional and proposes a SQLite
+M6 write prototype. Existing curated data is unchanged.
 
 The 2026-12-04 user preference is to choose a suitable representation rather than
 assuming CSV/TSV. [Prism](https://github.com/dsisnero/prism) is the candidate

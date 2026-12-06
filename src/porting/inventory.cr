@@ -1,0 +1,5 @@
+require "./identity"
+require "./inventory/model"
+require "./inventory/legacy_tsv"
+require "./inventory/json_document"
+require "./inventory/file_store"

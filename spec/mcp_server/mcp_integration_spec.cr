@@ -90,6 +90,17 @@ private def call_tool(client : MCP::Client::Client, name : String, args : Hash(S
   JSON.parse(block.text)
 end
 
+private def save_graph_snapshot(client : MCP::Client::Client, path : String, name : String, cache_dir : String) : JSON::Any
+  call_tool(client, "chiasmus_graph", {
+    "files"         => JSON::Any.new([JSON::Any.new(path)]),
+    "analysis"      => JSON::Any.new("summary"),
+    "save_snapshot" => JSON::Any.new(name),
+    "cache"         => JSON::Any.new({"cache_dir" => JSON::Any.new(cache_dir)}),
+  })
+ensure
+  Chiasmus::Graph::GraphCache.flush_async_writes
+end
+
 private def call_tool_async(client : MCP::Client::Client, name : String, args : Hash(String, JSON::Any) = {} of String => JSON::Any) : Channel(MCP::Protocol::CallToolResult | Exception)
   channel = Channel(MCP::Protocol::CallToolResult | Exception).new(1)
 
@@ -251,12 +262,7 @@ describe "MCP Server initialization via transport" do
         begin
           mcp_server, client = connect_server_and_client
           begin
-            result = call_tool(client, "chiasmus_graph", {
-              "files"         => JSON.parse([path].to_json),
-              "analysis"      => JSON::Any.new("summary"),
-              "save_snapshot" => JSON::Any.new("mcp-saved"),
-              "cache"         => JSON.parse(%({"cache_dir": "#{cache_dir}"})),
-            })
+            result = save_graph_snapshot(client, path, "mcp-saved", cache_dir)
             result["status"].as_s.should eq("success")
 
             loaded = Chiasmus::Graph::GraphCache.load_snapshot("mcp-saved", cache_dir)
@@ -277,15 +283,9 @@ describe "MCP Server initialization via transport" do
         begin
           mcp_server, client = connect_server_and_client
           begin
-            # First call: save snapshot
-            call_tool(client, "chiasmus_graph", {
-              "files"         => JSON.parse([path].to_json),
-              "analysis"      => JSON::Any.new("summary"),
-              "save_snapshot" => JSON::Any.new("base"),
-              "cache"         => JSON.parse(%({"cache_dir": "#{cache_dir}"})),
-            })
+            save_graph_snapshot(client, path, "base", cache_dir)
+            Chiasmus::Graph::GraphCache.load_snapshot("base", cache_dir).should_not be_nil
 
-            # Second call: diff against it
             result = call_tool(client, "chiasmus_graph", {
               "files"    => JSON.parse([path].to_json),
               "analysis" => JSON::Any.new("diff"),
@@ -298,6 +298,7 @@ describe "MCP Server initialization via transport" do
             disconnect(mcp_server, client)
           end
         ensure
+          Chiasmus::Graph::GraphCache.flush_async_writes
           cleanup.call
           FileUtils.rm_rf(cache_dir)
         end
@@ -1402,13 +1403,9 @@ func hello() {}
     begin
       mcp_server, client = connect_server_and_client
       begin
-        save = call_tool(client, "chiasmus_graph", {
-          "files"         => JSON.parse([path].to_json),
-          "analysis"      => JSON::Any.new("summary"),
-          "save_snapshot" => JSON::Any.new("v1"),
-          "cache"         => JSON.parse(%({"cache_dir": "#{cache_dir}"})),
-        })
+        save = save_graph_snapshot(client, path, "v1", cache_dir)
         save["status"].as_s.should eq("success")
+        Chiasmus::Graph::GraphCache.load_snapshot("v1", cache_dir).should_not be_nil
 
         diff = call_tool(client, "chiasmus_graph", {
           "files"    => JSON.parse([path].to_json),
@@ -1422,6 +1419,7 @@ func hello() {}
         disconnect(mcp_server, client)
       end
     ensure
+      Chiasmus::Graph::GraphCache.flush_async_writes
       cleanup.call
       FileUtils.rm_rf(cache_dir)
     end

@@ -1,5 +1,6 @@
 require "json"
 require "set"
+require "./span"
 
 module Porting
   # Synchronous test augmentation over a parser-owned root.
@@ -22,11 +23,7 @@ module Porting
       include JSON::Serializable
     end
 
-    # Byte offsets and columns are zero-based, end coordinates are exclusive,
-    # and lines are one-based.
-    record Span, start_byte : Int32, end_byte : Int32, start_line : Int32, start_column : Int32, end_line : Int32, end_column : Int32 do
-      include JSON::Serializable
-    end
+    alias Span = ::Porting::Span
 
     # One discovered occurrence. Adapters assign public IDs and logical paths.
     struct Candidate

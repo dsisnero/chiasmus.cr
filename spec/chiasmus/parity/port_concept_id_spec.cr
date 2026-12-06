@@ -70,6 +70,7 @@ describe "reviewed PortConceptId sidecar" do
     first.first["basis"].as_s.should eq("renamed")
     first.first["port_concept_id"].as_s.should eq(shifted.first["port_concept_id"].as_s)
     first.first["port_concept_id"].as_s.should match(/\Aport:v1:[a-z0-9_-]+\z/)
+    first.first["port_concept_id"].as_s.should eq("port:v1:14a99c29101b55abbb629be9d811b8fcc982a11ae7d2efdb5a6b4ca8528558ed")
   end
 
   it "leaves ambiguous and unmapped correspondences without a shared ID" do
