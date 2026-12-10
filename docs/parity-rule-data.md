@@ -68,6 +68,27 @@ vendor/.../cos/COSBase.java::class::COSBase	COSBase	class	cos	base	src/pdfbox/co
 `basis` records which rule produced the key: `direct`, `renamed`,
 `consolidated`, or `owner` (resolved via owner-aware tie-breaking).
 
+## Portable reconciliation API
+
+The same rule data is available through the standalone-capable `Porting`
+entrypoint. `Porting::Reconciliation::Snapshot` carries explicit declaration
+IDs, names, kinds, files and optional qualified names/signatures. The pure
+`Porting::Reconciliation.reconcile(source, target, rules, inventory)` service
+accepts an optional canonical `Porting::Inventory::Snapshot` and returns ordered
+structural findings with `Analyzed`, `Partial`, `NoEvidence` or `Failed` status.
+No files, commands or ledger mutations run as part of this call.
+
+Exact inventory IDs and reviewed aliases take precedence. Name matching needs
+an explicit subject name; ambiguous or unresolved identities remain visible.
+Missing signatures do not become proof of zero arity, while typed method inputs
+can explicitly describe a zero-argument method. `Analyzed` describes the supplied
+structural analysis, not verified implementation parity or completion.
+
+Graph-based `Chiasmus::Parity` calls and CLI TSV/Prolog/JSONL formats retain their
+compatibility policy. Their existing structural Prolog `complete/1` rule is not
+the future evidence-checked `complete(id)` operation. See [M5's API and preserved
+contracts](../plans/porting-module-m5.md) for the strict/compatibility distinction.
+
 ## Schema reference
 
 ```yaml

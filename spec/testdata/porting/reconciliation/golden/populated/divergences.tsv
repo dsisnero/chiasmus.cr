@@ -1,0 +1,6 @@
+# falsely_missing=1 falsely_ported=2 total=4
+source_id	kind	inventory_status	map_status	divergence	target_name	target_id	target_file	target_owner	basis
+demo/Document.java::class::Document	class	missing	matched	falsely_missing	File	src/demo/file.cr::class::File	src/demo/file.cr	demo	owner
+demo/Document.java::method::Document.run	method	ported	matched	-	File.run	src/demo/file.cr::method::File.run	src/demo/file.cr	file	owner
+demo/Other.java::class::Other	class	ported	unmapped	falsely_ported	-	-	-	-	direct
+demo/Missing.java::class::Missing	class	ported	no_facts	falsely_ported	-	-	-	-	-

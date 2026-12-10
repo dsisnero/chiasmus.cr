@@ -2,18 +2,20 @@
 
 ## Where we are
 
-**Status (2026-12-05):** M1–M4 are complete.
+**Status (2026-12-10):** M1–M5 are complete.
 Naming/rules, generic discovery, identity and inventory reads have a standalone
 entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
 [M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
 provider and pinned regex comparison. [M4](porting-module-m4.md) adds canonical
 JSON inventory reads, lossless legacy adapters and a measured storage decision.
+[M5](porting-module-m5.md) adds portable matching, surfaces, inventory joins and
+reports with unchanged legacy bundle bytes.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M5, reconciliation behind portable inputs. Read [the design](design/porting-module.md) before
+**Next implementation:** M6, transactional `update_id`. Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
 
@@ -71,7 +73,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | M2 [x] | Shared discovery extension contract | Portable contexts, augmenter registry, explicit result states and `discover_tests`; native/shared-cache/CLI adapters use one coordinator with parser lifetime, one-parse, cache invalidation and identity characterization. [Evidence](porting-module-m2.md). |
 | M3 [x] | RSpec static provider | Reviewed AST forms, occurrences/spans, explicit scope and dynamic diagnostics; native/CLI/cache/package smoke plus pinned 453-row comparison (452 exact matches, one regex helper, zero new IDs). [Evidence](porting-module-m3.md). No parser migration. |
 | M4 [x] | Identity and inventory read/storage API | Portable v1 identity and exact scope/alias policy; immutable inventory reads, canonical JSON schema and lossless legacy archive adapter. [Evidence](porting-module-m4.md) and [storage decision](design/porting-storage-m4.md) record measured JSON/SQLite/Prism results, numeric/dependency limits and the M6 transaction prototype. No migration. |
-| M5 [ ] | Reconciliation service | Move rule normalization, inventory joins, PortDOM surface comparisons and bundle reports behind portable inputs. Preserve owner/overload behavior, explicit reviewed mappings and existing TSV/Prolog/JSONL projections. |
+| M5 [x] | Reconciliation service | Portable matching, inventory joins, surface records/parser/comparisons and bundle projections; strict diagnostic service plus legacy graph adapters. [Evidence](porting-module-m5.md) records exact owner/overload policy, reviewed concepts and 14 unchanged TSV/Prolog/JSONL artifacts. |
 | M6 [ ] | Transactional `update_id` | Depends on M4. Typed row patches, expected revisions, interprocess coordination, recoverable writes, idempotent operation IDs and receipts. Tests cover two writers, stale revisions, retries and interrupted commits. Ordinary patches cannot mark rows ported or rename IDs. |
 | M7 [ ] | Verification and evidence | Depends on M4/M5. Configured verification profiles, bounded runners, recorded test selections/results, input/tool fingerprints and freshness checking. Referencing a spec path alone cannot produce verified test evidence. |
 | M8 [ ] | `check` and `complete(id)` | Depends on M6/M7. Structured unmet criteria and explicit no-evidence outcomes; successful completion commits the row and receipt transactionally. Legacy reachable-only completion remains an explicitly identified compatibility policy. |
@@ -135,8 +137,8 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-M1–M4 establish the standalone boundary, shared discovery, static RSpec and inventory reads;
-M5–M12 and the proposed project facade remain unimplemented. Existing code gates at release
+M1–M5 establish the standalone boundary, discovery, inventory reads and reconciliation;
+M6–M12 and the proposed project facade remain unimplemented. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -145,4 +147,5 @@ release implementation. [M1's checkpoint](porting-module-m1.md) records its
 independent boundary and compatibility evidence. [M2's checkpoint](porting-module-m2.md)
 records the generic contract; [M3's checkpoint](porting-module-m3.md) records the
 exact downstream comparison. [M4's checkpoint](porting-module-m4.md) records the
-current 1,722-example gate results, schema and compatibility guarantees.
+schema and compatibility guarantees. [M5's checkpoint](porting-module-m5.md)
+records current 1,753-example gates and the strict/legacy reconciliation contracts.

@@ -50,6 +50,7 @@ describe "chiasmus-parity --format maps-prolog" do
     text.should contain("inventory_entity(")
     text.should contain("surface_status(")
     text.should contain("surface_ok(Id) :-")
+    Chiasmus::Parity::CLI::MAPS_QUERY_RULES.should eq(Porting::Reconciliation::Reports::MAPS_QUERY_RULES)
   ensure
     FileUtils.rm_rf(dir) if dir
   end

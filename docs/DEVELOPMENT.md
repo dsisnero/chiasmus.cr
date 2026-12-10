@@ -54,6 +54,9 @@ installation. See [the M1 boundary](../plans/porting-module-m1.md) and
 [M2 discovery contract](../plans/porting-module-m2.md). Native adapter, CLI and
 shared-cache discovery specs run through `make test`. [M4](../plans/porting-module-m4.md)
 records the identity/read API, lossless legacy adapter and new canonical schema.
+[M5](../plans/porting-module-m5.md) records portable reconciliation inputs,
+strict report states and byte-compatible legacy bundle fixtures. The isolated
+consumer exercises matching, surfaces and inventory joins without graph shards.
 
 ### Build binaries
 

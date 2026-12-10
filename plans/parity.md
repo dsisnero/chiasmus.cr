@@ -2,22 +2,22 @@
 
 ## Where we are
 
-**Current focus:** M4 of [the porting module roadmap](porting-module.md) is complete.
-[M4 evidence](porting-module-m4.md) records portable identity and inventory reads,
-a canonical schema independent of legacy columns, exact archival compatibility
-and [the JSON/SQLite/Prism storage decision](design/porting-storage-m4.md).
-[M3](porting-module-m3.md) (`794b1a3`) added static RSpec with its pinned comparison;
-[M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M5, reconciliation services behind portable inputs. Writes and verified
-completion remain later phases; recorded status is not verified evidence.
+**Current focus:** M5 of [the porting module roadmap](porting-module.md) is complete.
+[M5 evidence](porting-module-m5.md) records portable reconciliation, surfaces,
+joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
+[M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
+[the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
+added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
+Next is M6, transactional `update_id`. Writes and verified completion remain
+later phases; structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Gates (2026-12-05, M4):** `make lint` passes (182 files); `make test` passes
-(1,722 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Gates (2026-12-10, M5):** `make lint` passes (189 files); `make test` passes
+(1,753 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-34 standalone specs. Strict inventory/ref validation passes (867 items), plus
+56 standalone specs. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
-Python comparison/release tests (46) and the read-only storage probe pass.
+Python comparison/release tests (46) and frozen-CLI/bundle/cache comparisons pass.
 The full suite uses the normal system temporary directory; no assertions were weakened.
 No TypeScript inventory rows, parser choices or identity schemes changed.
 
@@ -28,10 +28,10 @@ or offline v0.3.4 caches need an explicit toolchain update.
 
 **Next up** (take the first unchecked item):
 
-1. [x] Implement M4: portable identity and inventory reads, legacy adapters and
-   storage evaluation; see [the checkpoint](porting-module-m4.md). No migration.
-2. [ ] Implement M5: portable reconciliation inputs and services, preserving
-   reviewed mappings, ownership/overload behavior and existing report projections.
+1. [x] Implement M5: portable reconciliation and compatible reports;
+   see [the checkpoint](porting-module-m5.md). No migration.
+2. [ ] Implement M6: typed `update_id` patches, revision checks, recoverable
+   commits and idempotent receipts. Ordinary patches cannot certify completion.
 3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -77,7 +77,7 @@ Implementation detail and verification are recorded in
 [module roadmap](porting-module.md) owns the next porting/discovery work;
 embedding-dimension discovery remains a separate Chiasmus backlog item.
 
-## Porting module separation (M1–M4 complete)
+## Porting module separation (M1–M5 complete)
 
 [Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
 identity, ledgers, reconciliation, verification, completion, planning, skill
@@ -88,6 +88,7 @@ legacy API/output contracts. [M2](porting-module-m2.md) adds shared test discove
 contracts and strict tests-only reports. [M3](porting-module-m3.md) adds static RSpec;
 inventory rows and parser choices are unchanged. [M4](porting-module-m4.md) adds
 identity/read APIs and the canonical schema with legacy compatibility.
+[M5](porting-module-m5.md) adds reconciliation services and report projections.
 
 ## Completed phases and reference material
 

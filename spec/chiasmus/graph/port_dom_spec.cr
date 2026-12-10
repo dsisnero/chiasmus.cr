@@ -1,4 +1,5 @@
 require "../../spec_helper"
+require "json"
 require "../../../src/chiasmus/graph/port_dom"
 
 module PortDomSpecSupport
@@ -39,6 +40,20 @@ describe Chiasmus::Graph::PortDom do
     Chiasmus::Graph::PortDom.surface_kind(Chiasmus::Graph::SymbolKind::Interface).should eq(Chiasmus::Graph::PortDom::SurfaceKind::Interface)
     Chiasmus::Graph::PortDom.surface_kind(Chiasmus::Graph::SymbolKind::Module).should eq(Chiasmus::Graph::PortDom::SurfaceKind::Module)
     Chiasmus::Graph::PortDom.surface_kind(Chiasmus::Graph::SymbolKind::Type).should eq(Chiasmus::Graph::PortDom::SurfaceKind::Alias)
+  end
+
+  it "keeps the original leaf names as aliases and preserves enum serialization" do
+    Chiasmus::Graph::PortDom::TypeRef.should eq(Porting::PortDom::TypeRef)
+    Chiasmus::Graph::PortDom::Param.should eq(Porting::PortDom::Param)
+    Chiasmus::Graph::PortDom::MethodSurface.should eq(Porting::PortDom::MethodSurface)
+    Chiasmus::Graph::PortDom::PropertySurface.should eq(Porting::PortDom::PropertySurface)
+    Chiasmus::Graph::PortDom::TypeSurface.should eq(Porting::PortDom::TypeSurface)
+    values = {
+      Chiasmus::Graph::PortDom::Visibility::Protected,
+      Chiasmus::Graph::PortDom::ParamKind::Kwarg,
+      Chiasmus::Graph::PortDom::SurfaceKind::Unknown,
+    }
+    values.to_json.should eq(%(["protected","kwarg","unknown"]))
   end
 
   it "round-trips symbols through CodeGraph -> PortDom -> CodeGraph" do

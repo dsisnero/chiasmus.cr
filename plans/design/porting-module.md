@@ -1,6 +1,6 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-05. M1–M4 are implemented;
+**Status:** staged design, updated 2026-12-10. M1–M5 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
@@ -33,10 +33,10 @@ whole graph algorithms to manufacture dependency independence.
 | Current implementation | Intended ownership and migration |
 | --- | --- |
 | `src/chiasmus/parity.cr` | M4 delegates inventory loading and aliases its legacy row to the portable core. Report/structural analysis, joins, completion policy and CLI remain to be separated. |
-| `src/chiasmus/parity/{naming,rules,reconcile,surface,port_concepts}.cr` | Naming/rules already alias the portable core (M1). Adapt existing graph/PortDOM inputs before moving remaining matching policy. |
+| `src/chiasmus/parity/{naming,rules,reconcile,surface,port_concepts}.cr` | M1 moved naming/rules; M5 moves matching, surfaces, inventory joins and reviewed-concept/report policy. Hosted adapters preserve graph/file entrypoints and output contracts. |
 | `src/chiasmus/{complete,plan}.cr` | Porting completion and work-planning services; move CLI parsing/rendering to adapters. |
 | `src/chiasmus/discovery{.cr,/}` and `language_registry.cr` | M2 supplies portable contracts and a hosted coordinator; M3 adds static RSpec. Standalone parser backends remain later work. Preserve existing language contracts. |
-| `graph/{declaration_identity,file_extraction,span,port_dom,ir}.cr` | M4 aliases portable v1 identities and the shared span; native span creation stays hosted. Typed projections, PortDOM and IR remain to be audited/extracted without a second semantic model. |
+| `graph/{declaration_identity,file_extraction,span,port_dom,ir}.cr` | M4 aliases identities/span; M5 aliases neutral PortDOM leaves and signature parser. Native extraction, typed-file loading and graph/IR lowering remain hosted without a second semantic graph. |
 | `graph/{extractor,cache,sqlite_cache_store,facts,facts_snapshot}.cr` and language walkers | Shared extraction/storage/projection boundary; reuse the existing SQLite payload store through a portable adapter and keep general Chiasmus graph consumers working. |
 | `parity/bundle_cache.cr`, `utils/config.cr`, `utils/atomic_file.cr`, bounded work and directory scanning | Move porting configuration/contracts and introduce reusable adapters; separate app configuration and avoid importing the server utility umbrella. |
 | `src/chiasmus_{discover,facts,parity,plan,complete}.cr` | Preserve executable names/options/exit codes initially as thin adapters. |

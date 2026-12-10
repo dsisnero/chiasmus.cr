@@ -78,4 +78,28 @@ module ConsumerInventory
 end
 
 ConsumerInventory.verify
+
+module ConsumerReconciliation
+  include Porting::Reconciliation
+
+  def self.verify(rules : Porting::Rules::RuleSet) : Nil
+    source = Snapshot.new([Entity.new("fixture-source", "run", "method", "demo.java", signature: "() -> int")])
+    target = Snapshot.new([Entity.new("fixture-target", "run", "method", "demo.cr", signature: "() -> int")])
+    inventory = Porting::Inventory::JSONDocument.decode(<<-JSON, "fixture.json").as(Porting::Inventory::ReadSuccess).snapshot
+      {
+        "schema_version": 1,
+        "aliases": [{"legacy_id":"fixture-source","target_id":"inventory-key","provenance":"reviewed fixture"}],
+        "rows": [{"id":"inventory-key","subject":{"kind":"method"},"decision":{"recorded_status":"missing"}}]
+      }
+      JSON
+    report = Porting::Reconciliation.reconcile(source, target, rules, inventory)
+    raise "Reconciliation failed" unless report.status.analyzed? && report.mappings.first.target_id == "fixture-target"
+    raise "Surface comparison failed" unless report.surfaces.first.status == "surface_match" && report.surfaces.first.source_arity == 0
+    joined = report.divergences.try(&.first) || raise "Inventory join failed"
+    raise "Reviewed alias failed" unless joined.entity_id == "fixture-source" && joined.divergence == "falsely_missing"
+    raise "Target path lost" unless joined.target_file == "demo.cr"
+  end
+end
+
+ConsumerReconciliation.verify(roundtrip)
 puts "Standalone Porting consumer passed"

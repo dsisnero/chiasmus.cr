@@ -1,4 +1,4 @@
-require "../../spec_helper"
+require "spec"
 require "../../../src/chiasmus/parity/reconcile"
 
 module ReconcileSpecSupport
@@ -212,5 +212,57 @@ describe Chiasmus::Parity::Reconcile do
     ])
 
     Chiasmus::Parity::Reconcile.mappings(source, target, rules).first.status.should eq("unmapped_source")
+  end
+
+  it "preserves source occurrence order and reports duplicate overload candidates as ambiguous" do
+    source = Chiasmus::Graph::CodeGraph.new(
+      defines: [
+        ReconcileSpecSupport.fact("fallback/Base.java", "Base.read", method),
+        ReconcileSpecSupport.fact("fallback/Base.java", "repeat", method, "Base.repeat", "(value)"),
+        ReconcileSpecSupport.fact("fallback/Base.java", "absent", method, "Base.absent"),
+      ],
+      contains: [Chiasmus::Graph::ContainsFact.new(parent: "Package::Core", child: "Base.read")],
+    )
+    target = Chiasmus::Graph::CodeGraph.new(defines: [
+      ReconcileSpecSupport.fact("src/first.cr", "read", method, "Fallback.read"),
+      ReconcileSpecSupport.fact("src/second.cr", "read", method, "Core.read"),
+      ReconcileSpecSupport.fact("src/base.cr", "repeat", method, "Base.repeat", "(value)"),
+      ReconcileSpecSupport.fact("src/base.cr", "repeat", method, "Base.repeat", "(value, limit)"),
+    ])
+
+    mappings = Chiasmus::Parity::Reconcile.mappings(source, target, owner_rules)
+    mappings.map do |mapping|
+      {mapping.source_id, mapping.target_id, mapping.status, mapping.basis, mapping.source_owner, mapping.target_owner}
+    end.should eq([
+      {"fallback/Base.java::method::Base.read", "src/second.cr::method::Core.read", "matched", "owner", "core", "core"},
+      {"fallback/Base.java::method::Base.repeat", nil, "ambiguous", "direct", "base", nil},
+      {"fallback/Base.java::method::Base.absent", nil, "unmapped_source", "direct", "base", nil},
+    ])
+    Chiasmus::Parity::Reconcile.owners(source, owner_rules, Chiasmus::Parity::Rules::Normalizer::Side::Source).should eq({
+      "fallback/Base.java::method::Base.read"   => "core",
+      "fallback/Base.java::method::Base.repeat" => "base",
+      "fallback/Base.java::method::Base.absent" => "base",
+    })
+  end
+
+  it "propagates the normalizer's existing range error for a multibyte strip prefix" do
+    multibyte_rules = Chiasmus::Parity::Rules::RuleSet.from_yaml("source: {strip_prefix: [数]}")
+    source = Chiasmus::Graph::CodeGraph.new(defines: [
+      ReconcileSpecSupport.fact("example.java", "数X", klass),
+    ])
+
+    expect_raises(IndexError) do
+      Chiasmus::Parity::Reconcile.mappings(source, Chiasmus::Graph::CodeGraph.new, multibyte_rules)
+    end
+  end
+
+  it "keeps the exported legacy kind table separate from matching policy" do
+    compatibility = Chiasmus::Parity::Reconcile::COMPATIBLE_KINDS
+    functions = compatibility["function"]
+    compatibility["function"] = [] of String
+
+    Chiasmus::Parity::Reconcile.compatible?("function", "method").should be_true
+  ensure
+    compatibility["function"] = functions if compatibility && functions
   end
 end

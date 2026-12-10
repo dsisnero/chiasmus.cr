@@ -1,0 +1,1 @@
+{"declarations": [{"language": "crystal", "kind": "class", "name": "File", "qualified_name": "File", "file": "src/demo/file.cr", "span": {"start_byte": 0, "end_byte": 0, "start_line": 1, "end_line": 1, "start_column": 0, "end_column": 0}, "extraction_method": "fixture", "legacy_aliases": ["src/demo/file.cr::class::File"], "declaration_id": "decl:v1:target"}]}

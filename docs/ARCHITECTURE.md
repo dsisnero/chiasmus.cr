@@ -63,6 +63,14 @@ continues through a compatibility projection without changing existing outputs.
 See [M4's API and compatibility contract](../plans/porting-module-m4.md) and
 [the storage evaluation](../plans/design/porting-storage-m4.md).
 
+`Porting::Reconciliation` now owns rule-based mapping, inventory joins and the
+read-only structural report service. `Porting::PortDom` and `Porting::Surface`
+own the neutral surface records/parser and comparisons. Chiasmus adapts graphs
+and typed sidecars; its CLIs retain their legacy projections through portable
+report renderers. The strict service diagnoses unknown signatures, conflicting
+IDs and unresolved inventory bindings. Its findings do not verify completion.
+See [M5's service and compatibility contract](../plans/porting-module-m5.md).
+
 Standalone parser backends and state-changing APIs remain in
 [the staged roadmap](../plans/porting-module.md). Storage contracts remain
 format-neutral; Prism/Arrow/Parquet can supply separately required snapshot and

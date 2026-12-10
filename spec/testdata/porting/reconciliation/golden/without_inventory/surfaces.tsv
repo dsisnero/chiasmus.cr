@@ -1,0 +1,4 @@
+# surface_match=1 surface_mismatch=1 surface_unmodeled=0 total=2
+source_id	target_id	status	source_arity	target_arity	source_return	target_return	return_match	details
+vendor/demo/Document.java::method::Document.run	src/demo/file.cr::method::File.run	surface_mismatch	1	0	int	Int32	true	arity 1->0
+vendor/demo/Document.java::method::Document.unknown	src/demo/file.cr::method::File.unknown	surface_match	0	0	-	-	true	arity 0->0

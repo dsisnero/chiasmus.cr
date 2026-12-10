@@ -1,0 +1,4 @@
+demo/Document.java::class::Document	class	missing	-	-
+demo/Document.java::method::Document.run	method	ported	src/demo/file.cr:4	-
+demo/Other.java::class::Other	class	ported	-	-
+demo/Missing.java::class::Missing	class	ported	-	-

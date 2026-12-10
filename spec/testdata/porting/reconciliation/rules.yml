@@ -1,0 +1,14 @@
+version: 1
+source_language: java
+target_language: crystal
+match_owner: true
+source:
+  type_map: { int: int }
+target:
+  type_map: { Int32: int }
+renames:
+  - source: Document
+    target: File
+owner_aliases:
+  - source: document
+    target: file

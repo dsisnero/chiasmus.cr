@@ -1,0 +1,7 @@
+# rules=rules.yml
+# total=4 matched=3 ambiguous=0 unmapped=1
+source_id	source_name	source_kind	source_owner	canonical	target_id	target_name	target_kind	target_owner	status	basis
+vendor/demo/Document.java::class::Document	Document	class	demo	file	src/demo/file.cr::class::File	File	class	demo	matched	owner
+vendor/demo/Document.java::method::Document.run	Document.run	method	file	run	src/demo/file.cr::method::File.run	File.run	method	file	matched	owner
+vendor/demo/Document.java::method::Document.unknown	Document.unknown	method	file	unknown	src/demo/file.cr::method::File.unknown	File.unknown	method	file	matched	owner
+vendor/demo/Other.java::class::Other	Other	class	demo	other	-	-	-	-	unmapped_source	direct
