@@ -15,7 +15,8 @@ reports with unchanged legacy bundle bytes.
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M6, transactional `update_id`. Read [the design](design/porting-module.md) before
+**Next implementation:** M6, transactional `update_id`; implementation has not started.
+Follow [the concrete handoff/checklist](porting-module-m6.md), then read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
 

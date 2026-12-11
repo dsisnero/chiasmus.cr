@@ -2,7 +2,9 @@
 
 ## Where we are
 
-**Current focus:** M5 of [the porting module roadmap](porting-module.md) is complete.
+**Current focus:** M5 of [the porting module roadmap](porting-module.md) is complete
+and committed at `80cdf42`. Resume with [the M6 handoff](porting-module-m6.md);
+M6 implementation has not started.
 [M5 evidence](porting-module-m5.md) records portable reconciliation, surfaces,
 joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
@@ -30,7 +32,7 @@ or offline v0.3.4 caches need an explicit toolchain update.
 
 1. [x] Implement M5: portable reconciliation and compatible reports;
    see [the checkpoint](porting-module-m5.md). No migration.
-2. [ ] Implement M6: typed `update_id` patches, revision checks, recoverable
+2. [ ] Follow [the M6 checklist](porting-module-m6.md): typed `update_id` patches, revision checks, recoverable
    commits and idempotent receipts. Ordinary patches cannot certify completion.
 3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
