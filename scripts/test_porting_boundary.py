@@ -31,7 +31,7 @@ class PortingBoundaryTests(unittest.TestCase):
         self.assertIn('can\'t find file \'crig\'', failure.exception.stderr)
 
     def test_transitive_modules_are_rejected_even_when_in_the_copied_tree(self):
-        for namespace in ("Chiasmus", "Crig", "MCP"):
+        for namespace in ("Chiasmus", "Crig", "MCP", "DB", "SQLite3", "LibSQLite3"):
             with self.subTest(namespace=namespace):
                 (self.porting_src / "leaf.cr").write_text(
                     f"module {namespace}\nend\n", encoding="utf-8"

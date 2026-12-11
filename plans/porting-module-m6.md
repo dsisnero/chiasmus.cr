@@ -1,17 +1,19 @@
-# M6 handoff: transactional inventory updates
+# M6: transactional inventory updates
 
 ## Resume here
 
-**Status (2026-12-10): not started.** M5 is complete and committed at
+**Status (2026-12-10): complete in this feature commit.** M5 is complete and committed at
 `80cdf42` (`feat(porting): extract portable reconciliation and report services`).
-This document is the next implementation checklist, not evidence of a mutation API.
+This document retains the implementation checklist and records the exit evidence below.
 Start with [parity.md](parity.md), then this file and the
 [transaction design](design/porting-module.md#public-commands-and-transaction-semantics).
+The [M6 storage decisions](design/porting-transactions-m6.md) record the revision,
+request encoding, preservation and recovery protocol being implemented.
 
-The next concrete deliverable is a separately required SQLite transaction adapter
-and typed `update_id` service, exercised against a new fixture store. Keep the
-existing curated TSV authoritative. M6 must establish reliable writes before
-M7 verification and M8 `check`/`complete` can build on them.
+The deliverable is a separately required SQLite transaction adapter and typed
+`update_id` service, exercised against new fixture stores. The existing curated
+TSV remains authoritative. M7 verification and M8 `check`/`complete` can build
+on these writes. Resume with [the M7 handoff](porting-module-m7.md).
 
 ## Baseline to preserve
 
@@ -125,3 +127,45 @@ The only untracked file at this handoff is `issues/chiasmus-1.md`, user working
 material. Leave it untouched and unstaged. If the external volume disappears,
 restore the mount before continuing; do not recreate the checkout at its absent
 mount path.
+
+## Implementation and evidence
+
+`Porting::Project` defines channel-based project reads, `update_id`, inspectable
+dry runs, receipt lookup and history lookup. The stdlib-only core under
+`src/porting/project/` owns immutable patch/contracts, exact revision/operation
+identities, raw JSON editing and the versioned request digest. Requiring
+`porting/sqlite` separately provides `Porting::SQLiteStore` using the existing
+driver dependencies. [Transaction decisions and library usage](design/porting-transactions-m6.md)
+define the project revision scope, allowed edits, digest encoding, connection
+ownership, durability/busy settings, import preservation and recovery limits.
+
+The SQLite transaction publishes the row, project revision, history and receipt
+together. Identical requests return their original receipt; a changed request
+cannot reuse an operation ID. Exact IDs are required even when reviewed read
+aliases exist. Ordinary edits cannot certify completion or replace imported
+completion/skip/divergence decisions. The original import, arbitrary metadata,
+precise numeric tokens and legacy raw archive remain available without a
+lossy typed serialization round trip.
+
+New contract and adapter specs live in `spec/porting/project_spec.cr` and
+`spec/porting_sqlite/sqlite_store_spec.cr`; the independent-process fixture is
+`spec/testdata/porting/sqlite_worker.cr`. Tests use explicit COMMIT barriers,
+forced SQLite statement failure and process aborts. All seven native cases
+pass on normal system temporary storage and the external volume. This includes
+writer contention, rollback from a spilled journal, lost receipt delivery,
+restart and idempotent retry after subsequent writes. The external-volume run
+also verifies empty bootstrap bytes are preserved before driver open.
+
+Final gates: lint 196 files; full suite 1,764 examples with zero failures,
+errors or pending; 60 standalone examples, isolated consumer
+and two negative dependency tests; seven native examples on both filesystems;
+server no-codegen build; 46 Python comparison/release tests; strict native
+inventory/ref 867, source 867 and test 1,603 with cached v0.3.5
+`chiasmus-tree-sitter`; diff and roadmap-size checks. The full suite needs
+localhost fixture binding outside the sandbox. Native adapter tests also pass
+in a temporary directory on the external SSD outside the checkout. No assertions
+were weakened. Boundary checks additionally reject DB/SQLite namespaces from the core.
+
+This is a local extension; no TypeScript inventory rows, live ledger,
+dependencies, compiler floor, parsers or identity schemes changed. M7 next
+implements executed verification and evidence; follow [its handoff](porting-module-m7.md).

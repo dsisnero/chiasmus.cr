@@ -2,7 +2,7 @@
 
 ## Where we are
 
-**Status (2026-12-10):** M1–M5 are complete.
+**Status (2026-12-10):** M1–M6 are complete.
 Naming/rules, generic discovery, identity and inventory reads have a standalone
 entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
 [M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
@@ -10,13 +10,16 @@ provider and pinned regex comparison. [M4](porting-module-m4.md) adds canonical
 JSON inventory reads, lossless legacy adapters and a measured storage decision.
 [M5](porting-module-m5.md) adds portable matching, surfaces, inventory joins and
 reports with unchanged legacy bundle bytes.
+[M6](porting-module-m6.md) adds typed transactional updates through a separately
+required SQLite adapter, with revision conflicts, idempotent receipts and tested
+process-crash recovery. The curated TSV remains authoritative.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M6, transactional `update_id`; implementation has not started.
-Follow [the concrete handoff/checklist](porting-module-m6.md), then read [the design](design/porting-module.md) before
+**Next implementation:** M7, executed verification and evidence; not started.
+Follow [the concrete handoff/checklist](porting-module-m7.md), then read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
 
@@ -42,7 +45,8 @@ project.complete(id, evidence: evidence, expected_revision: revision,
   operation_id: request_id)
 ```
 
-These are proposed signatures. Long-running operations return
+M6 implements project reads, `update_id`, dry runs and receipt/history lookup;
+other facade methods remain proposed. Long-running operations return
 `Channel(Outcome(T))`; callers receive a typed result. Updating a row is distinct
 from renaming its ID. Completion is an evidence-checked state transition, with
 specific rejection reasons, rather than an unchecked status assignment.
@@ -75,7 +79,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | M3 [x] | RSpec static provider | Reviewed AST forms, occurrences/spans, explicit scope and dynamic diagnostics; native/CLI/cache/package smoke plus pinned 453-row comparison (452 exact matches, one regex helper, zero new IDs). [Evidence](porting-module-m3.md). No parser migration. |
 | M4 [x] | Identity and inventory read/storage API | Portable v1 identity and exact scope/alias policy; immutable inventory reads, canonical JSON schema and lossless legacy archive adapter. [Evidence](porting-module-m4.md) and [storage decision](design/porting-storage-m4.md) record measured JSON/SQLite/Prism results, numeric/dependency limits and the M6 transaction prototype. No migration. |
 | M5 [x] | Reconciliation service | Portable matching, inventory joins, surface records/parser/comparisons and bundle projections; strict diagnostic service plus legacy graph adapters. [Evidence](porting-module-m5.md) records exact owner/overload policy, reviewed concepts and 14 unchanged TSV/Prolog/JSONL artifacts. |
-| M6 [ ] | Transactional `update_id` | Depends on M4. Typed row patches, expected revisions, interprocess coordination, recoverable writes, idempotent operation IDs and receipts. Tests cover two writers, stale revisions, retries and interrupted commits. Ordinary patches cannot mark rows ported or rename IDs. |
+| M6 [x] | Transactional `update_id` | Typed row patches, project-wide revisions, optional SQLite transactions, preserved raw imports and atomic history/receipts. [Evidence](porting-module-m6.md) and [decisions](design/porting-transactions-m6.md) cover overlapping fibers, independent writers, conflicts, retries, failed writes and interrupted commits on local/external storage. Ordinary patches cannot certify completion. |
 | M7 [ ] | Verification and evidence | Depends on M4/M5. Configured verification profiles, bounded runners, recorded test selections/results, input/tool fingerprints and freshness checking. Referencing a spec path alone cannot produce verified test evidence. |
 | M8 [ ] | `check` and `complete(id)` | Depends on M6/M7. Structured unmet criteria and explicit no-evidence outcomes; successful completion commits the row and receipt transactionally. Legacy reachable-only completion remains an explicitly identified compatibility policy. |
 | M9 [ ] | Baseline refresh and explicit identity migration | Depends on M4/M6. Reproducible drift reports, additions/removals, alias migration and candidate rebases. Preserve decisions only for exact surviving or explicitly reviewed mapped identities; retain retirement evidence. |
@@ -138,8 +142,8 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-M1–M5 establish the standalone boundary, discovery, inventory reads and reconciliation;
-M6–M12 and the proposed project facade remain unimplemented. Existing code gates at release
+M1–M6 establish the standalone boundary, discovery, inventory reads,
+reconciliation and transactional updates. M7–M12 remain unimplemented. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -150,3 +154,5 @@ records the generic contract; [M3's checkpoint](porting-module-m3.md) records th
 exact downstream comparison. [M4's checkpoint](porting-module-m4.md) records the
 schema and compatibility guarantees. [M5's checkpoint](porting-module-m5.md)
 records current 1,753-example gates and the strict/legacy reconciliation contracts.
+[M6's checkpoint](porting-module-m6.md) records 1,764-example gates, the optional
+SQLite adapter and recovery evidence. [M7's handoff](porting-module-m7.md) is next.

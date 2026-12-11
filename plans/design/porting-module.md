@@ -1,8 +1,12 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-10. M1–M5 are implemented;
+**Status:** staged design, updated 2026-12-10. M1–M6 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
+
+[M6 transaction decisions](porting-transactions-m6.md) describe the implemented
+ordinary update API and optional SQLite adapter. Verification and completion
+commands below remain proposed work for M7/M8.
 
 ## Boundary and dependency direction
 

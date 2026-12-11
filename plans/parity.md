@@ -2,25 +2,32 @@
 
 ## Where we are
 
-**Current focus:** M5 of [the porting module roadmap](porting-module.md) is complete
-and committed at `80cdf42`. Resume with [the M6 handoff](porting-module-m6.md);
-M6 implementation has not started.
+**Current focus:** M6 of [the porting module roadmap](porting-module.md),
+transactional `update_id`, is complete in this feature commit, closing the
+`8d045de` handoff. Resume with [the M7 handoff](porting-module-m7.md);
+verification implementation has not started. [M6 evidence](porting-module-m6.md)
+and [transaction decisions](design/porting-transactions-m6.md) record the API,
+project-wide revisions, raw import preservation and process-crash recovery.
 [M5 evidence](porting-module-m5.md) records portable reconciliation, surfaces,
 joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M6, transactional `update_id`. Writes and verified completion remain
-later phases; structural matches and recorded status are not verified evidence.
+Next is M7, executed verification and evidence. M6 writes target explicitly
+seeded new stores; the curated TSV remains authoritative. Verified completion
+remains later work; structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Gates (2026-12-10, M5):** `make lint` passes (189 files); `make test` passes
-(1,753 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Gates (2026-12-10, M6):** `make lint` passes (196 files); `make test` passes
+(1,764 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-56 standalone specs. Strict inventory/ref validation passes (867 items), plus
+60 standalone specs. Seven SQLite adapter specs pass on normal local temporary
+storage and the external SSD, including independent writers and pre/post-COMMIT
+process aborts. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
-Python comparison/release tests (46) and frozen-CLI/bundle/cache comparisons pass.
-The full suite uses the normal system temporary directory; no assertions were weakened.
+Python comparison/release tests (46) and existing bundle/cache fixtures pass.
+The full suite uses normal system temporary storage; it requires localhost
+fixture binding outside the sandbox. No assertions were weakened.
 No TypeScript inventory rows, parser choices or identity schemes changed.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
@@ -32,9 +39,11 @@ or offline v0.3.4 caches need an explicit toolchain update.
 
 1. [x] Implement M5: portable reconciliation and compatible reports;
    see [the checkpoint](porting-module-m5.md). No migration.
-2. [ ] Follow [the M6 checklist](porting-module-m6.md): typed `update_id` patches, revision checks, recoverable
+2. [x] Implement M6: typed `update_id` patches, revision checks, recoverable
    commits and idempotent receipts. Ordinary patches cannot certify completion.
-3. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+3. [ ] Follow [the M7 handoff](porting-module-m7.md): explicit verification
+   profiles, bounded execution, immutable evidence receipts and freshness.
+4. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.
@@ -79,7 +88,7 @@ Implementation detail and verification are recorded in
 [module roadmap](porting-module.md) owns the next porting/discovery work;
 embedding-dimension discovery remains a separate Chiasmus backlog item.
 
-## Porting module separation (M1–M5 complete)
+## Porting module separation (M1–M6 complete)
 
 [Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
 identity, ledgers, reconciliation, verification, completion, planning, skill
@@ -91,6 +100,8 @@ contracts and strict tests-only reports. [M3](porting-module-m3.md) adds static 
 inventory rows and parser choices are unchanged. [M4](porting-module-m4.md) adds
 identity/read APIs and the canonical schema with legacy compatibility.
 [M5](porting-module-m5.md) adds reconciliation services and report projections.
+[M6](porting-module-m6.md) adds transactional updates through an optional SQLite
+adapter; [M7](porting-module-m7.md) is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

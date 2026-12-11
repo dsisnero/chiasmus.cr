@@ -1,6 +1,6 @@
 require "porting"
 
-{% for namespace in %w[Chiasmus Crig MCP TreeSitter] %}
+{% for namespace in %w[Chiasmus Crig MCP TreeSitter DB SQLite3 LibSQLite3] %}
   {% if @top_level.has_constant?(namespace) %}
     {% raise "Forbidden Porting dependency: #{namespace.id}" %}
   {% end %}
@@ -78,6 +78,15 @@ module ConsumerInventory
 end
 
 ConsumerInventory.verify
+
+patch = Porting::UpdatePatch.decode(%({"notes":null,"status":"partial"})).value!
+revision = Porting::Revision.new("fixture-project", 0_i64)
+operation = Porting::OperationID.new("consumer-operation")
+request = Porting::UpdateRequest.new("fixture", patch, revision, operation)
+change = request.changeset(%({"id":"fixture","subject":{"kind":"method"},"decision":{"recorded_status":"missing"}}), revision)
+raise "Portable update lost explicit null" unless JSON.parse(change.after_json)["decision"]["notes"].raw.nil?
+raise "Portable update failed to advance revision" unless change.after_revision == Porting::Revision.new("fixture-project", 1_i64)
+raise "Portable update lost its request digest" unless request.receipt(change, "fixture-baseline").request_sha256 == request.sha256
 
 module ConsumerReconciliation
   include Porting::Reconciliation
