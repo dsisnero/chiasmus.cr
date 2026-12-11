@@ -1,12 +1,16 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-10. M1–M6 are implemented;
+**Status:** staged design, updated 2026-12-10. M1–M7 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
 [M6 transaction decisions](porting-transactions-m6.md) describe the implemented
-ordinary update API and optional SQLite adapter. Verification and completion
-commands below remain proposed work for M7/M8.
+ordinary update API and optional SQLite adapter.
+[M7 verification decisions](porting-verification-m7.md) describe implemented
+captured-input execution, receipt sidecars and freshness. Assessment/completion
+below remains proposed M8 work. M7's `Verification::Verifier` composes a project
+reader with explicit runner/storage configuration; the unified all-command
+project facade remains an adoption step rather than an empty forwarding API.
 
 ## Boundary and dependency direction
 

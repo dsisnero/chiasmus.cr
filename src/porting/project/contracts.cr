@@ -29,6 +29,9 @@ module Porting
     OperationConflict
     InvalidPatch
     ForbiddenTransition
+    InvalidVerification
+    MissingVerificationInput
+    VerificationInputFailed
   end
 
   # A conflict reports the current revision when it was available.

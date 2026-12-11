@@ -1,8 +1,13 @@
 require "porting"
 
-{% for namespace in %w[Chiasmus Crig MCP TreeSitter DB SQLite3 LibSQLite3] %}
+{% for namespace in %w[Chiasmus Crig MCP TreeSitter DB SQLite3 LibSQLite3 LibPortingSpawn] %}
   {% if @top_level.has_constant?(namespace) %}
     {% raise "Forbidden Porting dependency: #{namespace.id}" %}
+  {% end %}
+{% end %}
+{% for name in %w[ProcessRunner SQLiteReceiptStore] %}
+  {% if Porting::Verification.has_constant?(name) %}
+    {% raise "Forbidden transitive Porting verification adapter: #{name.id}" %}
   {% end %}
 {% end %}
 
@@ -111,4 +116,23 @@ module ConsumerReconciliation
 end
 
 ConsumerReconciliation.verify(roundtrip)
+
+module ConsumerVerification
+  include Porting::Verification
+
+  def self.verify : Nil
+    selections = [Selection.new("example", Granularity::Case)]
+    invocation = Invocation.new("fixture", "/tool", "/workspace", ["--selected", "example"],
+      {} of String => String, selections, 10.seconds, 1024)
+    report = %({"version":1,"tests":[{"id":"example","collected":1,"executed":1,"passed":1,"skipped":0}]})
+    execution = Execution.new(ProcessStatus::Exited, stdout: Capture.new(report), exit_code: 0)
+    result = CheckResult.from_json(CheckResult.new(invocation, execution).to_json)
+    raise "Portable execution report lost the selected result" unless result.status.passed? && result.collection.first.executed == 1
+    raise "Portable execution report lost command provenance" unless result.consistent? && result.invocation.argv == ["--selected", "example"]
+    no_collection = CheckResult.new(invocation, Execution.new(ProcessStatus::Exited, exit_code: 0))
+    raise "Portable execution accepted missing collection" unless no_collection.status.collection_unknown?
+  end
+end
+
+ConsumerVerification.verify
 puts "Standalone Porting consumer passed"

@@ -34,6 +34,30 @@ module Porting
       end
     end
 
+    def self.connect(path : String, timeout : Time::Span, *, before_open : Proc(Nil)? = nil, &)
+      retry_busy(timeout) do
+        before_open.try(&.call)
+        uri = URI.new(scheme: "sqlite3", path: URI.encode_www_form(path), query: "prepared_statements_cache=false")
+        DB.connect(uri) { |connection| yield connection }
+      end
+    end
+
+    def self.execute(connection : DB::Connection, sql : String, *args) : Nil
+      # Scoped results reset and finalize sqlite3 statements even on errors.
+      connection.query(sql, *args, &.move_next)
+    end
+
+    def self.configure(connection : DB::Connection, bootstrap : Bool) : Nil
+      execute(connection, "PRAGMA busy_timeout = 0")
+      execute(connection, "PRAGMA synchronous = FULL")
+      execute(connection, "PRAGMA foreign_keys = ON")
+      pragma = bootstrap ? "PRAGMA journal_mode = DELETE" : "PRAGMA journal_mode"
+      journal = connection.query_one(pragma, as: String)
+      unless journal == "delete"
+        ProjectError.raise_for(FailureCode::InvalidStore, "Expected SQLite DELETE journal mode, found #{journal.inspect}")
+      end
+    end
+
     private def self.busy?(error : ::SQLite3::Exception) : Bool
       code = error.code & 0xff
       code == LibSQLite3::Code::BUSY.value || code == LibSQLite3::Code::LOCKED.value

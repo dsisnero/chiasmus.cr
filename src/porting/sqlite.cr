@@ -174,14 +174,11 @@ module Porting
     end
 
     private def with_connection(*, bootstrap : Bool = false, &)
-      SQLiteTasks.retry_busy(@busy_timeout) do
-        check_path unless bootstrap
-        uri = URI.new(scheme: "sqlite3", path: URI.encode_www_form(@database_path),
-          query: "prepared_statements_cache=false")
-        DB.connect(uri) do |connection|
-          configure(connection, bootstrap)
-          yield connection
-        end
+      guard = -> { check_path unless bootstrap }
+      SQLiteTasks.connect(@database_path, @busy_timeout, before_open: guard) do |connection|
+        SQLiteTasks.configure(connection, bootstrap)
+        check_header(connection) unless bootstrap
+        yield connection
       end
     end
 
@@ -196,18 +193,6 @@ module Porting
       unless database && database.type.file? && database.size > 0
         ProjectError.raise_for(FailureCode::UninitializedStore, "Project store has no initialized database: #{@directory}")
       end
-    end
-
-    private def configure(connection : DB::Connection, bootstrap : Bool) : Nil
-      execute(connection, "PRAGMA busy_timeout = 0")
-      execute(connection, "PRAGMA synchronous = FULL")
-      execute(connection, "PRAGMA foreign_keys = ON")
-      pragma = bootstrap ? "PRAGMA journal_mode = DELETE" : "PRAGMA journal_mode"
-      journal = connection.query_one(pragma, as: String)
-      unless journal == "delete"
-        ProjectError.raise_for(FailureCode::InvalidStore, "Expected SQLite DELETE journal mode, found #{journal.inspect}")
-      end
-      check_header(connection) unless bootstrap
     end
 
     private def check_header(connection : DB::Connection) : Nil
@@ -245,9 +230,7 @@ module Porting
     end
 
     private def execute(connection : DB::Connection, sql : String, *args) : Nil
-      # Scoped result sets in this driver reset and finalize statements even
-      # when SQLite rejects a statement. There are no cached statements.
-      connection.query(sql, *args, &.move_next)
+      SQLiteTasks.execute(connection, sql, *args)
     end
 
     private def read_revision(connection : DB::Connection) : Revision

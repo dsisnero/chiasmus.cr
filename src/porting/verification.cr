@@ -1,0 +1,5 @@
+require "./project"
+require "./verification/profile"
+require "./verification/evidence"
+require "./verification/inputs"
+require "./verification/verifier"
