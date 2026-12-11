@@ -15,9 +15,7 @@ module Porting
         ProjectError.raise_for(FailureCode::InvalidID, "Expected a nonblank UTF-8 inventory ID")
       end
       self.class.validate_operation_id!(@operation_id)
-      if @expected_revision.number < 0 || @expected_revision.project_id.blank? || !@expected_revision.project_id.valid_encoding?
-        ProjectError.raise_for(FailureCode::InvalidRevision, "Expected a project revision with a nonnegative generation")
-      end
+      self.class.validate_revision!(@expected_revision)
       @patch.validate!
       @sha256 = Digest::SHA256.hexdigest(digest_input)
     end
@@ -29,8 +27,18 @@ module Porting
       end
     end
 
+    def self.validate_revision!(revision : Revision) : Nil
+      if revision.number < 0 || revision.project_id.blank? || !revision.project_id.valid_encoding?
+        ProjectError.raise_for(FailureCode::InvalidRevision, "Expected a project revision with a nonnegative generation")
+      end
+    end
+
     def check_revision!(current_revision : Revision) : Nil
-      unless @expected_revision == current_revision
+      self.class.check_revision!(@expected_revision, current_revision)
+    end
+
+    def self.check_revision!(expected_revision : Revision, current_revision : Revision) : Nil
+      unless expected_revision == current_revision
         ProjectError.raise_for(FailureCode::RevisionConflict, "Expected revision does not match the project revision", current_revision)
       end
       if current_revision.number == Int64::MAX

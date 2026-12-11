@@ -32,6 +32,9 @@ module Porting
     InvalidVerification
     MissingVerificationInput
     VerificationInputFailed
+    InvalidCompletion
+    CompletionUnsupported
+    CompletionRejected
   end
 
   # A conflict reports the current revision when it was available.

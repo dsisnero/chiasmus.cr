@@ -192,12 +192,16 @@ module Porting::Verification
       root.source? ? @source_root : @target_root
     end
 
+    def check?(id : String) : Check?
+      @checks.find { |check| check.id == id }
+    end
+
     def select(check_ids : Enumerable(String)) : Array(Check)
       ids = check_ids.to_a
       Validation.invalid("At least one check must be explicitly selected") if ids.empty?
       Validation.unique(ids, "selected check ID")
       ids.map do |id|
-        @checks.find { |check| check.id == id } || Validation.invalid("Unknown verification check #{id.inspect}")
+        check?(id) || Validation.invalid("Unknown verification check #{id.inspect}")
       end
     end
 

@@ -1,0 +1,5 @@
+require "./verification"
+require "./completion/assessment"
+require "./completion/policy"
+require "./completion/request"
+require "./completion/service"

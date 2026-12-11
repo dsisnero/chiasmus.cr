@@ -1,22 +1,36 @@
 require "sqlite3"
 require "random/secure"
-require "./project"
+require "./completion"
 require "./sqlite/tasks"
 
 module Porting
   # Optional SQLite project adapter. Its constructor commands take an absolute
   # directory path, and every operation owns its connection and transaction.
   class SQLiteStore < Project
+    include Completion::Store
+
     DATABASE_FILENAME    = "ledger.sqlite3"
     DEFAULT_BUSY_TIMEOUT = 2.seconds
 
-    private APPLICATION_ID = 0x504F5254
-    private STORE_VERSION  =          1
+    private APPLICATION_ID     = 0x504F5254
+    private UPDATE_VERSION     =          1
+    private COMPLETION_VERSION =          2
+    private COMPLETION_SCHEMA  = "ALTER TABLE operations ADD COLUMN command TEXT NOT NULL DEFAULT 'update_id' CHECK (command IN ('update_id', 'complete'))"
 
     private enum Transaction
       Read
       Seed
+      Upgrade
       Update
+    end
+
+    private record StoredOperation, changeset : Changeset, payload : String, command : String do
+      def receipt(type : T.class, expected_command : String, operation_id : OperationID) : T forall T
+        if command != expected_command
+          ProjectError.raise_for(FailureCode::OperationConflict, "Operation ID #{operation_id.value.inspect} belongs to #{command}")
+        end
+        type.from_json(payload)
+      end
     end
 
     private SCHEMA = {
@@ -68,33 +82,40 @@ module Porting
     end
 
     # Validate an explicit import and claim a new directory atomically.
-    def self.seed(directory : String, seed_json : String, *, busy_timeout : Time::Span = DEFAULT_BUSY_TIMEOUT) : Channel(Outcome(self))
+    # A new store enables completion only when explicitly selected.
+    def self.seed(directory : String, seed_json : String, *, completion : Bool = false,
+                  busy_timeout : Time::Span = DEFAULT_BUSY_TIMEOUT) : Channel(Outcome(self))
       SQLiteTasks.run(self) do
         store = new(directory, busy_timeout)
-        store.seed_from(seed_json)
+        store.seed_from(seed_json, completion)
+        store
+      end
+    end
+
+    # Explicitly and transactionally opt an existing v1 project into v2.
+    # This preserves the project identity, revision, ordinary receipts and seed.
+    def self.upgrade_for_completion(directory : String, *, busy_timeout : Time::Span = DEFAULT_BUSY_TIMEOUT) : Channel(Outcome(self))
+      SQLiteTasks.run(self) do
+        store = new(directory, busy_timeout)
+        store.upgrade_for_completion
         store
       end
     end
 
     def read : Channel(Outcome(ProjectSnapshot))
       SQLiteTasks.run(ProjectSnapshot) do
-        with_connection do |connection|
-          revision, seed_json, content = transaction(connection, Transaction::Read) { read_content(connection) }
-          ProjectSnapshot.new(revision, decode_inventory(content, FailureCode::InvalidStore), seed_json)
-        end
+        project_transaction(Transaction::Read) { |connection| read_snapshot(connection) }
       end
     end
 
     def update_id(id : String, patch : UpdatePatch, *, expected_revision : Revision, operation_id : OperationID) : Channel(Outcome(UpdateReceipt))
       SQLiteTasks.run(UpdateReceipt) do
         request = UpdateRequest.new(id, patch, expected_revision, operation_id)
-        with_connection do |connection|
-          transaction(connection, Transaction::Update) do
-            if previous = previous_operation(connection, request)
-              previous[1]
-            else
-              commit_operation(connection, request, build_changeset(connection, request))
-            end
+        project_transaction(Transaction::Update) do |connection, version|
+          if previous = previous_update(connection, version, request)
+            previous.last
+          else
+            commit_update_request(connection, version, request, build_changeset(connection, request))
           end
         end
       end
@@ -103,10 +124,8 @@ module Porting
     def dry_run_update_id(id : String, patch : UpdatePatch, *, expected_revision : Revision, operation_id : OperationID) : Channel(Outcome(Changeset))
       SQLiteTasks.run(Changeset) do
         request = UpdateRequest.new(id, patch, expected_revision, operation_id)
-        with_connection do |connection|
-          transaction(connection, Transaction::Read) do
-            previous_operation(connection, request).try(&.first) || build_changeset(connection, request)
-          end
+        project_transaction(Transaction::Read) do |connection, version|
+          previous_update(connection, version, request).try(&.first) || build_changeset(connection, request)
         end
       end
     end
@@ -114,22 +133,88 @@ module Porting
     def receipt(operation_id : OperationID) : Channel(Outcome(UpdateReceipt?))
       SQLiteTasks.run(UpdateReceipt?) do
         UpdateRequest.validate_operation_id!(operation_id)
-        with_connection { |connection| stored_operation(connection, operation_id).try(&.last) }
+        project_transaction(Transaction::Read) do |connection, version|
+          stored_operation(connection, version, operation_id).try(&.receipt(UpdateReceipt, "update_id", operation_id))
+        end
       end
     end
 
     def history(operation_id : OperationID) : Channel(Outcome(Changeset?))
       SQLiteTasks.run(Changeset?) do
         UpdateRequest.validate_operation_id!(operation_id)
-        with_connection { |connection| stored_operation(connection, operation_id).try(&.first) }
+        project_transaction(Transaction::Read) do |connection, version|
+          stored_operation(connection, version, operation_id).try(&.changeset)
+        end
+      end
+    end
+
+    def preview_completion(request : Completion::Request, assessor : Completion::Assessor) : Channel(Outcome(Changeset))
+      SQLiteTasks.run(Changeset) do
+        project_transaction(Transaction::Read) do |connection, version|
+          require_completion!(version)
+          request.check_configuration!(assessor)
+          if previous = previous_completion(connection, version, request)
+            previous.first
+          else
+            snapshot = read_snapshot(connection)
+            changeset = build_completion(connection, request, snapshot)
+            assessor.assess(request.id, snapshot, request.evidence).receive.value!.require_ready!
+            changeset
+          end
+        end
+      end
+    end
+
+    def commit_completion(request : Completion::Request, assessor : Completion::Assessor) : Channel(Outcome(Completion::Receipt))
+      SQLiteTasks.run(Completion::Receipt) do
+        project_transaction(Transaction::Update) do |connection, version|
+          require_completion!(version)
+          request.check_configuration!(assessor)
+          if previous = previous_completion(connection, version, request)
+            previous.last
+          else
+            commit_completion_request(connection, version, request, assessor)
+          end
+        end
+      end
+    end
+
+    def completion_receipt(operation_id : OperationID) : Channel(Outcome(Completion::Receipt?))
+      SQLiteTasks.run(Completion::Receipt?) do
+        UpdateRequest.validate_operation_id!(operation_id)
+        project_transaction(Transaction::Read) do |connection, version|
+          stored_operation(connection, version, operation_id).try { |stored| decode_completion(stored, operation_id) }
+        end
+      end
+    end
+
+    def latest_completion(id : String) : Channel(Outcome(Completion::Receipt?))
+      SQLiteTasks.run(Completion::Receipt?) do
+        project_transaction(Transaction::Read) do |connection, version|
+          if version == COMPLETION_VERSION
+            token = connection.query_one?(
+              "SELECT operation_id FROM operations WHERE affected_id = ? AND command = 'complete' ORDER BY revision_after DESC LIMIT 1",
+              id, as: String)
+            if token
+              operation_id = OperationID.new(token)
+              stored_operation(connection, version, operation_id).try { |stored| decode_completion(stored, operation_id) }
+            end
+          end
+        end
       end
     end
 
     protected def validate_open : Nil
-      with_connection { |connection| read_revision(connection) }
+      project_transaction(Transaction::Read) { |connection| read_revision(connection) }
     end
 
-    protected def seed_from(seed_json : String) : Nil
+    protected def upgrade_for_completion : Nil
+      project_transaction(Transaction::Upgrade) do |connection, version|
+        enable_completion(connection) if version == UPDATE_VERSION
+      end
+    end
+
+    protected def seed_from(seed_json : String, completion : Bool) : Nil
       snapshot = decode_inventory(seed_json, FailureCode::InvalidSeed)
       if snapshot.rows.empty?
         ProjectError.raise_for(FailureCode::InvalidSeed, "Cannot seed a project from an empty inventory")
@@ -144,6 +229,7 @@ module Porting
       with_connection(bootstrap: true) do |connection|
         transaction(connection, Transaction::Seed) do
           seed_database(connection, snapshot, rows, seed_json, envelope, baseline_sha256)
+          enable_completion(connection) if completion
         end
       end
     end
@@ -153,6 +239,11 @@ module Porting
     # either side of the durability boundary, before delivering its outcome.
     protected def commit_update(connection : DB::Connection) : Nil
       execute(connection, "COMMIT")
+    end
+
+    # :nodoc:
+    # Recovery/race fixtures can pause staged writes before the final guard.
+    protected def completion_checkpoint(connection : DB::Connection) : Nil
     end
 
     private def claim_directory : Nil
@@ -170,14 +261,30 @@ module Porting
         execute(connection, "INSERT INTO ledger_rows VALUES (?, ?, ?)", row.id, row.position, rows[row.position - 1])
       end
       execute(connection, "PRAGMA application_id = #{APPLICATION_ID}")
-      execute(connection, "PRAGMA user_version = #{STORE_VERSION}")
+      execute(connection, "PRAGMA user_version = #{UPDATE_VERSION}")
+    end
+
+    private def enable_completion(connection : DB::Connection) : Nil
+      execute(connection, COMPLETION_SCHEMA)
+      execute(connection, "PRAGMA user_version = #{COMPLETION_VERSION}")
+    end
+
+    private def require_completion!(version : Int64) : Nil
+      unless version == COMPLETION_VERSION
+        ProjectError.raise_for(FailureCode::CompletionUnsupported, "Completion requires an explicitly enabled v2 ledger store")
+      end
+    end
+
+    private def project_transaction(mode : Transaction, &)
+      with_connection do |connection|
+        transaction(connection, mode) { yield connection, check_header(connection) }
+      end
     end
 
     private def with_connection(*, bootstrap : Bool = false, &)
       guard = -> { check_path unless bootstrap }
       SQLiteTasks.connect(@database_path, @busy_timeout, before_open: guard) do |connection|
         SQLiteTasks.configure(connection, bootstrap)
-        check_header(connection) unless bootstrap
         yield connection
       end
     end
@@ -195,15 +302,16 @@ module Porting
       end
     end
 
-    private def check_header(connection : DB::Connection) : Nil
+    private def check_header(connection : DB::Connection) : Int64
       application_id = connection.query_one("PRAGMA application_id", as: Int64)
       version = connection.query_one("PRAGMA user_version", as: Int64)
       if application_id == 0 && version == 0
         ProjectError.raise_for(FailureCode::UninitializedStore, "Project store has no initialized schema: #{@directory}")
       end
-      unless application_id == APPLICATION_ID && version == STORE_VERSION
+      unless application_id == APPLICATION_ID && version.in?(UPDATE_VERSION, COMPLETION_VERSION)
         ProjectError.raise_for(FailureCode::InvalidStore, "Unsupported SQLite application or project store version")
       end
+      version
     end
 
     private def transaction(connection : DB::Connection, mode : Transaction, &)
@@ -260,41 +368,104 @@ module Porting
       end
     end
 
-    private def stored_operation(connection : DB::Connection, operation_id : OperationID) : {Changeset, UpdateReceipt}?
-      connection.query_one?("SELECT changeset_json, receipt_json FROM operations WHERE operation_id = ?", operation_id.value) do |result|
-        {Changeset.from_json(result.read(String)), UpdateReceipt.from_json(result.read(String))}
+    private def read_snapshot(connection : DB::Connection) : ProjectSnapshot
+      revision, seed, content = read_content(connection)
+      ProjectSnapshot.new(revision, decode_inventory(content, FailureCode::InvalidStore), seed)
+    end
+
+    private def stored_operation(connection : DB::Connection, version : Int64, operation_id : OperationID) : StoredOperation?
+      # v1 entries are all ordinary updates. Inspect the schema version inside
+      # the same transaction as this read, including during an explicit upgrade.
+      command = version == UPDATE_VERSION ? "'update_id'" : "command"
+      connection.query_one?("SELECT changeset_json, receipt_json, #{command} FROM operations WHERE operation_id = ?", operation_id.value) do |result|
+        StoredOperation.new(Changeset.from_json(result.read(String)), result.read(String), result.read(String))
       end
     end
 
-    private def previous_operation(connection : DB::Connection, request : UpdateRequest) : {Changeset, UpdateReceipt}?
-      previous = stored_operation(connection, request.operation_id)
-      return unless previous
-
-      receipt = previous[1]
-      unless receipt.request_version == UpdateRequest::DIGEST_VERSION && receipt.request_sha256 == request.sha256
-        ProjectError.raise_for(FailureCode::OperationConflict, "Operation ID #{request.operation_id.value.inspect} already has a different request")
+    private def previous_update(connection : DB::Connection, version : Int64, request : UpdateRequest) : {Changeset, UpdateReceipt}?
+      if previous = stored_operation(connection, version, request.operation_id)
+        receipt = previous.receipt(UpdateReceipt, "update_id", request.operation_id)
+        check_operation_digest!(request.operation_id, receipt.request_version, UpdateRequest::DIGEST_VERSION, receipt.request_sha256, request.sha256)
+        {previous.changeset, receipt}
       end
-      previous
+    end
+
+    private def previous_completion(connection : DB::Connection, version : Int64, request : Completion::Request) : {Changeset, Completion::Receipt}?
+      if previous = stored_operation(connection, version, request.operation_id)
+        receipt = decode_completion(previous, request.operation_id)
+        check_operation_digest!(request.operation_id, receipt.request_version, Completion::Request::DIGEST_VERSION, receipt.request_sha256, request.sha256)
+        {previous.changeset, receipt}
+      end
+    end
+
+    private def decode_completion(stored : StoredOperation, operation_id : OperationID) : Completion::Receipt
+      receipt = stored.receipt(Completion::Receipt, "complete", operation_id)
+      unless receipt.operation_id == operation_id && receipt.consistent?(stored.changeset)
+        ProjectError.raise_for(FailureCode::InvalidStore, "Stored completion receipt and history do not agree")
+      end
+      receipt
+    end
+
+    private def check_operation_digest!(id : OperationID, stored_version : Int32, expected_version : Int32, stored_sha256 : String, expected_sha256 : String) : Nil
+      unless stored_version == expected_version && stored_sha256 == expected_sha256
+        ProjectError.raise_for(FailureCode::OperationConflict, "Operation ID #{id.value.inspect} already has a different request")
+      end
+    end
+
+    private def row_payload(connection : DB::Connection, id : String, revision : Revision) : String
+      connection.query_one?("SELECT payload FROM ledger_rows WHERE id = ?", id, as: String) ||
+        ProjectError.raise_for(FailureCode::MissingID, "Unknown exact inventory ID #{id.inspect}", revision)
     end
 
     private def build_changeset(connection : DB::Connection, request : UpdateRequest) : Changeset
       revision = read_revision(connection)
       request.check_revision!(revision)
-      row = connection.query_one?("SELECT payload FROM ledger_rows WHERE id = ?", request.id, as: String)
-      unless row
-        ProjectError.raise_for(FailureCode::MissingID, "Unknown exact inventory ID #{request.id.inspect}", revision)
-      end
-      request.changeset(row, revision)
+      request.changeset(row_payload(connection, request.id, revision), revision)
     end
 
-    private def commit_operation(connection : DB::Connection, request : UpdateRequest, changeset : Changeset) : UpdateReceipt
+    private def build_completion(connection : DB::Connection, request : Completion::Request, snapshot : ProjectSnapshot) : Changeset
+      revision = snapshot.revision
+      request.check_revision!(revision)
+      request.changeset(row_payload(connection, request.id, revision), revision)
+    end
+
+    private def commit_update_request(connection : DB::Connection, version : Int64, request : UpdateRequest, changeset : Changeset) : UpdateReceipt
       baseline = connection.query_one("SELECT baseline_sha256 FROM project WHERE singleton = 1", as: String)
       receipt = request.receipt(changeset, baseline)
-      execute(connection, "UPDATE ledger_rows SET payload = ? WHERE id = ?", changeset.after_json, request.id)
-      execute(connection, "UPDATE project SET revision = ? WHERE singleton = 1", changeset.after_revision.number)
-      execute(connection, "INSERT INTO operations VALUES (?, ?, ?, ?, ?)",
-        request.operation_id.value, changeset.after_revision.number, request.id, changeset.to_json, receipt.to_json)
+      write_changeset(connection, changeset)
+      write_operation(connection, version, "update_id", request.operation_id, changeset, receipt.to_json)
       receipt
+    end
+
+    private def commit_completion_request(connection : DB::Connection, version : Int64,
+                                          request : Completion::Request, assessor : Completion::Assessor) : Completion::Receipt
+      before = read_snapshot(connection)
+      changeset = build_completion(connection, request, before)
+      write_changeset(connection, changeset)
+      receipt = request.receipt(changeset, before, read_snapshot(connection))
+      write_operation(connection, version, "complete", request.operation_id, changeset, receipt.to_json)
+      completion_checkpoint(connection)
+      # Re-load immutable evidence and observe the live external inputs at the
+      # final guard. A rejection rolls back the staged row, revision and history.
+      assessor.assess(request.id, before, request.evidence).receive.value!.require_ready!
+      receipt
+    end
+
+    private def write_changeset(connection : DB::Connection, changeset : Changeset) : Nil
+      execute(connection, "UPDATE ledger_rows SET payload = ? WHERE id = ?", changeset.after_json, changeset.id)
+      execute(connection, "UPDATE project SET revision = ? WHERE singleton = 1", changeset.after_revision.number)
+    end
+
+    private def write_operation(connection : DB::Connection, version : Int64, command : String, id : OperationID,
+                                changeset : Changeset, receipt_json : String) : Nil
+      columns = "operation_id, revision_after, affected_id, changeset_json, receipt_json"
+      if version == UPDATE_VERSION
+        execute(connection, "INSERT INTO operations (#{columns}) VALUES (?, ?, ?, ?, ?)",
+          id.value, changeset.after_revision.number, changeset.id, changeset.to_json, receipt_json)
+      else
+        execute(connection, "INSERT INTO operations (#{columns}, command) VALUES (?, ?, ?, ?, ?, ?)",
+          id.value, changeset.after_revision.number, changeset.id, changeset.to_json, receipt_json, command)
+      end
     end
   end
 end

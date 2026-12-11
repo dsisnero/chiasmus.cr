@@ -2,7 +2,7 @@
 
 ## Where we are
 
-**Status (2026-12-10):** M1–M7 are complete.
+**Status (2026-12-11):** M1–M8 are complete.
 Naming/rules, generic discovery, identity and inventory reads have a standalone
 entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
 [M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
@@ -16,13 +16,16 @@ process-crash recovery. The curated TSV remains authoritative.
 [M7](porting-module-m7.md) adds captured-input verification, strict executed
 collection, freshness and a separate immutable receipt store. Ordinary edits
 and recorded legacy claims remain distinct from verification evidence.
+[M8](porting-module-m8.md) adds read-only assessment and atomic evidence-checked
+completion through explicit schema-v2 opt-in. The completion certificate binds
+the exact resulting ledger image and rechecks current external evidence.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Next implementation:** M8, assessment and guarded completion; not started.
-Follow [the concrete handoff/checklist](porting-module-m8.md), then read [the design](design/porting-module.md) before
+**Next implementation:** M9, baseline refresh and reviewed identity migration; not started.
+Follow [the concrete handoff/checklist](porting-module-m9.md), then read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
 
@@ -50,7 +53,8 @@ project.complete(id, evidence: evidence, expected_revision: revision,
 
 M6 implements project reads, `update_id`, dry runs and receipt/history lookup;
 M7 composes a project reader through `Verification::Verifier` for verification
-and freshness. The unified facade and other methods remain proposed. Long-running operations return
+and freshness. M8 adds `Completion::Service` for check/dry-run/complete/receipts.
+The unified facade and other methods remain proposed. Long-running operations return
 `Channel(Outcome(T))`; callers receive a typed result. Updating a row is distinct
 from renaming its ID. Completion is an evidence-checked state transition, with
 specific rejection reasons, rather than an unchecked status assignment.
@@ -85,7 +89,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | M5 [x] | Reconciliation service | Portable matching, inventory joins, surface records/parser/comparisons and bundle projections; strict diagnostic service plus legacy graph adapters. [Evidence](porting-module-m5.md) records exact owner/overload policy, reviewed concepts and 14 unchanged TSV/Prolog/JSONL artifacts. |
 | M6 [x] | Transactional `update_id` | Typed row patches, project-wide revisions, optional SQLite transactions, preserved raw imports and atomic history/receipts. [Evidence](porting-module-m6.md) and [decisions](design/porting-transactions-m6.md) cover overlapping fibers, independent writers, conflicts, retries, failed writes and interrupted commits on local/external storage. Ordinary patches cannot certify completion. |
 | M7 [x] | Verification and evidence | Explicit profiles, captured input snapshots, bounded optional process runner, strict selected-test collection, immutable SQLite sidecar receipts and freshness. [Evidence](porting-module-m7.md) and [decisions](design/porting-verification-m7.md) record platform/trust limits, cancellation, process cleanup and restart. No completion transition. |
-| M8 [ ] | `check` and `complete(id)` | Depends on M6/M7. Structured unmet criteria and explicit no-evidence outcomes; successful completion commits the row and receipt transactionally. Legacy reachable-only completion remains an explicitly identified compatibility policy. |
+| M8 [x] | `check` and `complete(id)` | Exact per-ID policies, structured findings, final evidence/input guards, atomic completion and certified post-image assessment. [Evidence](porting-module-m8.md) and [decisions](design/porting-completion-m8.md) record explicit v2 opt-in/upgrade, shared command identity, rollback/crash tests and protected legacy claims. |
 | M9 [ ] | Baseline refresh and explicit identity migration | Depends on M4/M6. Reproducible drift reports, additions/removals, alias migration and candidate rebases. Preserve decisions only for exact surviving or explicitly reviewed mapped identities; retain retirement evidence. |
 | M10 [ ] | Deterministic work planning | Depends on M5/M8/M9. Move port-specific planning behind explicit inputs, dependency constraints and stable tie-breaks. Structural graph scores remain explainable priorities; they cannot certify completion. |
 | M11 [ ] | Standalone backends and CLI/skill adoption | Remove the temporary dependency on Chiasmus-hosted graph/cache adapters. Move neutral extraction primitives once, expose standalone CLI commands and migrate canonical skill wrappers with equivalence tests. Keep old Chiasmus commands available during a documented transition. |
@@ -146,8 +150,9 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-M1–M7 establish the standalone boundary, discovery, inventory reads,
-reconciliation, transactional updates and executed verification. M8–M12 remain unimplemented. Existing code gates at release
+M1–M8 establish the standalone boundary, discovery, inventory reads,
+reconciliation, transactional updates, executed verification and guarded
+completion. M9–M12 remain unimplemented. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -161,4 +166,6 @@ records current 1,753-example gates and the strict/legacy reconciliation contrac
 [M6's checkpoint](porting-module-m6.md) records 1,764-example gates, the optional
 SQLite adapter and recovery evidence. [M7's checkpoint](porting-module-m7.md)
 records 1,778-example gates, captured verification, cancellation and durable
-receipt restart. [M8's handoff](porting-module-m8.md) is next.
+receipt restart. [M8's checkpoint](porting-module-m8.md) records 1,789-example
+gates, explicit completion capability and commit-boundary recovery.
+[M9's handoff](porting-module-m9.md) is next.

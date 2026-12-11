@@ -135,4 +135,16 @@ module ConsumerVerification
 end
 
 ConsumerVerification.verify
+
+policy = Porting::Completion::Policy.new("fixture", "1", source_paths: ["source"], targets: [] of Porting::Completion::Link,
+  requirements: [] of Porting::Completion::Requirement)
+completion = Porting::Completion::Request.new("fixture", "a" * 64, revision, operation, policy.sha256, "b" * 64)
+completion_change = completion.changeset(change.before_json, revision)
+unless JSON.parse(completion_change.after_json)["decision"]["recorded_status"].as_s == "ported"
+  raise "Portable completion changeset lost recorded status"
+end
+finding = Porting::Completion::Finding.new(Porting::Completion::Criterion::Verification, Porting::Completion::Status::Missing, "No evidence")
+assessment = Porting::Completion::Assessment.new("fixture", revision, policy.sha256, nil, [finding])
+raise "Portable assessment accepted missing evidence" if Porting::Completion::Assessment.from_json(assessment.to_json).ready?
+
 puts "Standalone Porting consumer passed"

@@ -23,19 +23,61 @@ module Porting::Verification
     # commands are invoked while checking freshness.
     def freshness(sha256 : String, profile : Profile) : Channel(Outcome(Freshness))
       run(Freshness) do
-        unless sha256.matches?(/\A[0-9a-f]{64}\z/)
-          Validation.invalid("Expected a lowercase SHA-256 verification receipt key")
-        end
-        if receipt = @receipts.fetch(sha256).receive.value!
-          if receipt.stability.fresh?
-            compare_live(receipt.revision, receipt.inputs, profile) { profile.select(receipt.checks.map(&.invocation.check_id)) }
+        if receipt = fetch_receipt(sha256)
+          observed = compare_snapshot(receipt, profile, read)
+          if observed.fresh? && read.revision != receipt.revision
+            Freshness.new(FreshnessReason::LedgerChanged)
           else
-            receipt.stability
+            observed
           end
         else
           Freshness.new(FreshnessReason::MissingReceipt)
         end
       end
+    end
+
+    # Load immutable evidence through the configured store and check its content address.
+    def stored_receipt(sha256 : String) : Channel(Outcome(Receipt?))
+      run(Receipt?) { fetch_receipt(sha256) }
+    end
+
+    # Compare against a supplied transaction snapshot without opening another
+    # project reader. Current files and tools are captured afresh.
+    def freshness_against(receipt : Receipt, profile : Profile, snapshot : ProjectSnapshot) : Channel(Outcome(Freshness))
+      run(Freshness) { compare_snapshot(receipt, profile, snapshot) }
+    end
+
+    # The external portion of freshness. Completion may use this only after
+    # validating an authoritative adoption of the exact pre/post ledger images.
+    def external_freshness(receipt : Receipt, profile : Profile, snapshot : ProjectSnapshot) : Channel(Outcome(Freshness))
+      run(Freshness) { compare_receipt_inputs(receipt, profile, snapshot) }
+    end
+
+    private def fetch_receipt(sha256 : String) : Receipt?
+      unless sha256.matches?(/\A[0-9a-f]{64}\z/)
+        Validation.invalid("Expected a lowercase SHA-256 verification receipt key")
+      end
+      if receipt = @receipts.fetch(sha256).receive.value!
+        unless receipt.sha256 == sha256 && receipt.consistent?
+          ProjectError.raise_for(FailureCode::InvalidStore, "Stored verification evidence is inconsistent with its key")
+        end
+        receipt
+      end
+    end
+
+    private def compare_snapshot(receipt : Receipt, profile : Profile, snapshot : ProjectSnapshot) : Freshness
+      return receipt.stability unless receipt.stability.fresh?
+      unless ledger_matches?(snapshot, receipt.revision, receipt.inputs)
+        return Freshness.new(FreshnessReason::LedgerChanged)
+      end
+
+      compare_receipt_inputs(receipt, profile, snapshot)
+    end
+
+    private def compare_receipt_inputs(receipt : Receipt, profile : Profile, snapshot : ProjectSnapshot) : Freshness
+      return receipt.stability unless receipt.stability.fresh?
+
+      compare_external(snapshot, receipt.inputs, profile) { profile.select(receipt.checks.map(&.invocation.check_id)) }
     end
 
     private def verify_selected(id : String, profile : Profile, expected_revision : Revision, check_ids : Array(String),
@@ -76,16 +118,29 @@ module Porting::Verification
 
     private def compare_live(revision : Revision, expected : Fingerprints, profile : Profile, & : -> Array(Check)) : Freshness
       snapshot = read
-      unless snapshot.revision == revision && snapshot.inventory.provenance.sha256 == expected.ledger_sha256
-        return Freshness.new(FreshnessReason::LedgerChanged)
-      end
-      return Freshness.new(FreshnessReason::ProfileChanged) unless expected.profile_sha256 == profile.sha256
-      return Freshness.new(FreshnessReason::ToolChanged) unless expected.runner_sha256 == @runner.fingerprint
+      return Freshness.new(FreshnessReason::LedgerChanged) unless ledger_matches?(snapshot, revision, expected)
 
-      current = CapturedInputs.new(profile, snapshot, yield, @runner.fingerprint).fingerprints
-      if current.baseline_sha256 != expected.baseline_sha256 || read.revision != revision
+      observed = compare_external(snapshot, expected, profile) { yield }
+      if observed.fresh? && read.revision != revision
         Freshness.new(FreshnessReason::LedgerChanged)
-      elsif current.tools != expected.tools
+      else
+        observed
+      end
+    end
+
+    private def ledger_matches?(snapshot : ProjectSnapshot, revision : Revision, expected : Fingerprints) : Bool
+      snapshot.revision == revision && snapshot.inventory.provenance.sha256 == expected.ledger_sha256
+    end
+
+    private def compare_external(snapshot : ProjectSnapshot, expected : Fingerprints, profile : Profile, & : -> Array(Check)) : Freshness
+      return Freshness.new(FreshnessReason::ProfileChanged) unless expected.profile_sha256 == profile.sha256
+      runner_sha256 = @runner.fingerprint
+      return Freshness.new(FreshnessReason::ToolChanged) unless expected.runner_sha256 == runner_sha256
+
+      current = CapturedInputs.new(profile, snapshot, yield, runner_sha256).fingerprints
+      if current.baseline_sha256 != expected.baseline_sha256
+        Freshness.new(FreshnessReason::LedgerChanged)
+      elsif current.tools != expected.tools || @runner.fingerprint != runner_sha256
         Freshness.new(FreshnessReason::ToolChanged)
       elsif current.files != expected.files
         Freshness.new(FreshnessReason::InputsChanged)
