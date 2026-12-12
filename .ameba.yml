@@ -24,7 +24,7 @@ Lint/ShadowingOuterLocalVar:
 Metrics/CyclomaticComplexity:
   Excluded:
   - src/chiasmus/facts_cli.cr
-  - src/chiasmus/discovery/predicate_evaluator.cr
+  - src/porting/native_discovery/predicate_evaluator.cr
   - src/chiasmus/formalize/validate.cr
   - src/chiasmus/graph/analyses.cr
   - src/chiasmus/graph/chunking.cr

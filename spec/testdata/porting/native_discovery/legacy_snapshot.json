@@ -1,0 +1,193 @@
+{
+  "results": {
+    "native": {
+      "mode": "tree-sitter",
+      "items": [
+        {
+          "id": "spec/account_spec.rb::class::Account",
+          "kind": "class",
+          "scope": "source",
+          "name": "Account",
+          "file": "spec/account_spec.rb",
+          "span": {
+            "start_byte": 6,
+            "end_byte": 13,
+            "start_line": 1,
+            "start_column": 6,
+            "end_line": 1,
+            "end_column": 13
+          }
+        },
+        {
+          "id": "spec/account_spec.rb::reference.call::describe",
+          "kind": "reference.call",
+          "scope": "source",
+          "name": "describe",
+          "file": "spec/account_spec.rb",
+          "span": null
+        },
+        {
+          "id": "spec/account_spec.rb::reference.call::it",
+          "kind": "reference.call",
+          "scope": "source",
+          "name": "it",
+          "file": "spec/account_spec.rb",
+          "span": null
+        },
+        {
+          "id": "spec/account_spec.rb::test::opens",
+          "kind": "test",
+          "scope": "test",
+          "name": "opens",
+          "file": "spec/account_spec.rb",
+          "span": {
+            "start_byte": 49,
+            "end_byte": 63,
+            "start_line": 4,
+            "start_column": 2,
+            "end_line": 4,
+            "end_column": 16
+          }
+        }
+      ],
+      "reports": [
+        {
+          "file_path": "spec/account_spec.rb",
+          "language": "ruby",
+          "status": "ok",
+          "providers": [
+            {
+              "descriptor": {
+                "id": "chiasmus.rspec",
+                "version": "1",
+                "language": "ruby",
+                "surface": "tests"
+              },
+              "status": "ok",
+              "candidates": [
+                {
+                  "name": "opens",
+                  "span": {
+                    "start_byte": 49,
+                    "end_byte": 63,
+                    "start_line": 4,
+                    "start_column": 2,
+                    "end_line": 4,
+                    "end_column": 16
+                  },
+                  "owner": "Account",
+                  "metadata": {
+                    "dsl": "it",
+                    "description": "opens",
+                    "description_kind": "literal",
+                    "owner": "Account",
+                    "name_projection": "source",
+                    "example_status": "declared"
+                  }
+                }
+              ],
+              "diagnostics": []
+            }
+          ]
+        }
+      ]
+    },
+    "forced_regex": {
+      "mode": "regex",
+      "items": [
+        {
+          "id": "src/account.ts::class::Account",
+          "kind": "class",
+          "scope": "source",
+          "name": "Account",
+          "file": "src/account.ts",
+          "span": null
+        },
+        {
+          "id": "src/account.ts::test::opens",
+          "kind": "test",
+          "scope": "test",
+          "name": "opens",
+          "file": "src/account.ts",
+          "span": null
+        }
+      ],
+      "reports": [
+        {
+          "file_path": "src/account.ts",
+          "language": "typescript",
+          "status": "ok",
+          "providers": [
+            {
+              "descriptor": {
+                "id": "chiasmus.regex.typescript",
+                "version": "1",
+                "language": "typescript",
+                "surface": "tests"
+              },
+              "status": "ok",
+              "candidates": [
+                {
+                  "name": "opens",
+                  "metadata": {}
+                }
+              ],
+              "diagnostics": []
+            }
+          ]
+        }
+      ]
+    },
+    "unsupported": {
+      "mode": "regex",
+      "items": [],
+      "reports": [
+        {
+          "file_path": "fixture.unknown",
+          "language": "unknown",
+          "status": "failed",
+          "providers": [
+            {
+              "descriptor": {
+                "id": "chiasmus.discovery",
+                "version": "1",
+                "language": "unknown",
+                "surface": "tests"
+              },
+              "status": "failed",
+              "candidates": [],
+              "diagnostics": [
+                {
+                  "code": "grammar_unavailable",
+                  "message": "Grammar unavailable: unknown",
+                  "metadata": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "signatures": {
+    "bash": "0740c93dfa7b2250ff21f375f5b784d6546c53c79652a5a3bba103b47a86722c",
+    "c": "f9509cab5f9bd56dadf55226cb1acfa602b23e5605a20d950b636eab4dc1651e",
+    "cpp": "2d13d061daf9e89a4666307df1dfbec6836baa60fd226ebe9cc308699c108cc1",
+    "crystal": "6685910b43c7bf6eeefc07b336099085ea6b90be62d1931342c5c68a5b39e7a7",
+    "csharp": "b67c9c471ed4a17480b14fc4f6212586ee7e3ab96f149a1ea0f2a1e2154c14e6",
+    "dart": "ae51fe4e26b287dd94ff9c89d5d477c539d273ae3d8958cafe502e3beb5260fa",
+    "go": "dc61bd4dfd9c4be6cba728c9ef178b365a3fa9ffad9805ab8eae55af555cac6f",
+    "java": "7fc2540794833129f72a28c25192dc0abc4f9a222ada8b4625ec032ff31f7eb7",
+    "javascript": "814b710745dad330d28985b15395d75cbb9946f491fc9a0c26e164c865b140b1",
+    "kotlin": "751154492171518c7c941c5acb1e3ccd0596246fb2d3811b4d4e405fc9853596",
+    "perl": "62e09c75a7e97055a52dde6f883e43546ce99322bf4aaab04cb67adb701fd8ac",
+    "php": "b7c58cf7792492fd058d193410aea251e5570f541483d3c64af0f34502d62a29",
+    "protobuf": "da63502d9a13566d0ce4bff27ff851bd475fda2543104cceb41e99ff30c5fabf",
+    "python": "a83c86033ea333d8223823fccad1f37d367cebc803bc44819ef971b1d9373c96",
+    "ruby": "7e8afc1e52001eaadb0926650bef629bacfa38312176b51f6eeb4ce756ea93e5",
+    "rust": "62e21c1912f166ce24d61f7735d01f35560c338e824077275a422ef25eacc9eb",
+    "scala": "f716b29be2a9296977a2bd9ede47130251225f67d07bf5e4433545c25e6cf092",
+    "tsx": "186d744b3f74497b2e9c8e56742cfe5406376c322e892f00c6d13001d90a5f99",
+    "typescript": "f870382303df3fdc94260fcec8eaae6bb051a7f57c85ffde4146cd1b5ddbf70e"
+  }
+}

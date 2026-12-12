@@ -1,6 +1,6 @@
 # M11a: optional standalone native discovery backend
 
-**Status: in progress (2026-12-11).** Read [parity.md](parity.md) first.
+**Status: complete (2026-12-11).** Read [parity.md](parity.md) first.
 This is the first bounded feature in [M11](porting-module-m11.md).
 
 ## Deliverable and audit
@@ -60,3 +60,27 @@ canonical skill adoption. Those require their own dependency audits and may be
 split further before implementation. M11 and M12 remain incomplete. No global
 installation, release, vendor bump or live ledger migration is authorized here.
 Leave `issues/chiasmus-1.md` untouched and unstaged.
+
+## Final evidence
+
+[Native backend decisions](design/porting-native-discovery-m11a.md) record the
+implemented APIs, dependencies and compatibility rules. `make lint` passes 248
+files; `make test` passes 1,824 examples with zero failures/errors/pending. Core
+standalone passes 97 examples, isolated stdlib consumer and two dependency checks.
+`make test-porting-native` passes two rejection tests plus isolated native
+execution across two checkout roots, native/RSpec, regex and failed capability
+cases, matching all 19 provider signatures. Focused hosted discovery/cache/CLI/
+RSpec checks pass 164 examples. Server no-codegen and 46 Python tests pass.
+Installed skill verification and strict inventory/ref 867, source 867, tests
+1,603 pass with cached native v0.3.5. No assertions were weakened.
+
+Seven freshly compiled pre/post CLI cases match stdout/stderr/exit status;
+existing cache reuse preserves the old payload sentinel/hash without rewriting.
+Chiasmus and standalone callers share the exact default pipeline and types;
+third-party class cache identities remain actual class names. Only the curated
+`extractFromTree` Crystal ref/note and the pre-existing evaluator lint exclusion
+move mechanically. No production ledger, vendor, parser/kind/identity policy,
+dependency manifest, compiler floor or release change.
+
+Continue with [M11b parser/cache extraction](porting-module-m11b.md); M11 and M12
+remain incomplete.

@@ -2,14 +2,13 @@
 
 ## Where we are
 
-**Current focus:** [M11a optional standalone native discovery](porting-module-m11a.md)
-is in progress. Its baseline exposed an unordered async-cache test; deterministic
-enqueue barriers now preserve both waiters and exact latest/two-write assertions.
-The repaired baseline passes lint 219, all 1,821 examples and server no-codegen.
-The dependency audit split backend and adoption work into feature-sized units. M10 is complete at `1e44b01`.
-[M10 evidence](porting-module-m10.md) and [planning decisions](design/porting-planning-m10.md)
-record shared heuristics, explicit constraints, evidence-aware work units and freshness.
-The [M11 handoff](porting-module-m11.md) owns the remaining sequence.
+**Current focus:** M11a optional standalone native discovery is complete.
+[M11a evidence](porting-module-m11a.md) and [native decisions](design/porting-native-discovery-m11a.md)
+record the shared backend, compatibility facade and isolated native consumer.
+Next is [M11b parser/cache extraction](porting-module-m11b.md).
+[M11](porting-module-m11.md) remains open; CLI/skill adoption follows in M11c.
+M10 is complete at `1e44b01`. Prerequisite cache-test ordering was repaired in
+`53ca9a5` without weakening either waiter or the exact latest/two-write assertions.
 M9 is complete at `00d01e1`.
 [M9 evidence](porting-module-m9.md) and [refresh decisions](design/porting-refresh-m9.md)
 record byte-pinned proposals, reviewed schema-v3 publication and retirement history.
@@ -30,15 +29,17 @@ joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M11, standalone backends and CLI/skill adoption. Writes and guarded
+Next is M11b, standalone parser/cache backend extraction. Writes and guarded
 completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-11, M10):** `make lint` passes (219 files); `make test` passes
-(1,821 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Current gates (2026-12-11, M11a):** `make lint` passes (248 files); `make test` passes
+(1,824 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-97 standalone specs; all 13 captured planner CLI artifacts remain byte-identical. Twenty-six SQLite adapter specs pass on normal local temporary
+97 standalone specs; the optional native gate passes two rejection tests and
+an isolated consumer with exact native/regex/failure outputs and 19 signatures.
+All 13 planner artifacts and seven pre/post discovery CLI cases remain byte-identical. Twenty-six SQLite adapter specs pass on normal local temporary
 storage and the external SSD, including independent writers, pre/post-COMMIT
 process aborts, receipt restart, guarded completion and reviewed baseline migration. The native process backend
 runs on macOS; its Linux branch passes a semantic compile. Strict inventory/ref validation passes (867 items), plus
@@ -46,7 +47,8 @@ source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3
 Python comparison/release tests (46) and existing bundle/cache fixtures pass.
 The full suite uses normal system temporary storage; it requires localhost
 fixture binding outside the sandbox. No assertions were weakened.
-No TypeScript inventory rows, parser choices or identity schemes changed.
+Only the `extractFromTree` Crystal implementation ref/note moved; no upstream
+identity, status, parser choice or identity scheme changed.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
 ([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
@@ -66,8 +68,9 @@ or offline v0.3.4 caches need an explicit toolchain update.
 5. [x] Implement M9: reproducible refresh proposals and explicit reviewed
    identity migration, preserving history. See [the checkpoint](porting-module-m9.md).
 6. [x] Implement M10: deterministic work planning; see [the checkpoint](porting-module-m10.md).
-7. [ ] Implement [M11a optional native discovery](porting-module-m11a.md).
-8. [ ] Follow [M11](porting-module-m11.md): parser/cache backends, then CLI/skill adoption.
+7. [x] Implement [M11a optional native discovery](porting-module-m11a.md).
+8. [ ] Follow [M11b parser/cache extraction](porting-module-m11b.md), then
+   [M11c standalone commands and canonical skill adoption](porting-module-m11.md).
 9. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -129,7 +132,8 @@ identity/read APIs and the canonical schema with legacy compatibility.
 adapter; [M7](porting-module-m7.md) adds execution, receipts and freshness.
 [M8](porting-module-m8.md) adds assessment and guarded completion;
 [M9](porting-module-m9.md) adds reviewed refresh/migration;
-[M10](porting-module-m10.md) adds deterministic planning. M11 is next. No live ledger migration occurred.
+[M10](porting-module-m10.md) adds deterministic planning;
+[M11a](porting-module-m11a.md) adds the optional native backend. M11b is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

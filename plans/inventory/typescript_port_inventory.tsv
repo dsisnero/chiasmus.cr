@@ -234,7 +234,7 @@ src/graph/extractor.ts::function::extractClassMethods	function	ported	src/chiasm
 src/graph/extractor.ts::function::extractCljDefnArglist	function	ported	src/chiasmus/graph/walkers.cr:1	extract_clj_defn_arglist	-	Ported as extract_clj_defn_arglist
 src/graph/extractor.ts::function::extractCljProtocolMethodSignature	function	ported	src/chiasmus/graph/walkers.cr:1	extract_clj_protocol_method_signature	-	Ported as extract_clj_protocol_method_signature
 src/graph/extractor.ts::function::extractFileDoc	function	ported	src/chiasmus/graph/walkers.cr:1	extract_file_doc	-	Ported as extract_file_doc
-src/graph/extractor.ts::function::extractFromTree	function	ported	src/chiasmus/discovery/pipeline.cr::method::Pipeline.extract_from_tree	extract_from_tree; symbol lives in src/chiasmus/discovery/pipeline.cr	-	Ported as extract_from_tree
+src/graph/extractor.ts::function::extractFromTree	function	ported	src/porting/native_discovery/pipeline.cr::method::Pipeline.extract_from_tree	extract_from_tree; symbol lives in src/porting/native_discovery/pipeline.cr	-	Ported as extract_from_tree
 src/graph/extractor.ts::function::extractGoSignature	function	ported	src/chiasmus/graph/walkers.cr:1	extract_go_signature	-	Ported as extract_go_signature
 src/graph/extractor.ts::function::extractJsLikeSignature	function	ported	src/chiasmus/graph/walkers.cr:1	extract_js_like_signature	-	Ported as extract_js_like_signature
 src/graph/extractor.ts::function::extractNewTypeLocal	function	ported	src/chiasmus/graph/walkers.cr:1	extract_new_type_local	-	Ported as extract_new_type_local

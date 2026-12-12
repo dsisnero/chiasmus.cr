@@ -122,3 +122,18 @@ A few failure patterns are common:
 - Prefer adding a focused spec before changing behavior.
 - If a bug depends on concurrency, preserve that shape in the regression test instead of rewriting it into a synchronous example.
 - If the behavior comes from upstream, keep the assertion language aligned with the upstream contract.
+
+## Standalone porting boundaries
+
+`make test-porting` compiles an isolated stdlib-only consumer and runs portable
+specs plus dependency rejection tests. It does not opt into native backends.
+
+`make test-porting-native` verifies the optional `porting/native_discovery`
+backend independently of Chiasmus. It copies only the required Porting sources
+and declared native shard sources into a temporary project, rejects forbidden
+imports, overlaps discovery across two checkout roots and compares native,
+regex, failure and provider-signature bytes with the pre-extraction capture.
+It requires the checkout's Ruby grammar and native tree-sitter runtime. Set
+`PORTING_DISCOVERY_GRAMMAR_DIR` to use another explicit grammar directory;
+the test never downloads grammars or installs tools. See
+[M11a decisions](../plans/design/porting-native-discovery-m11a.md).

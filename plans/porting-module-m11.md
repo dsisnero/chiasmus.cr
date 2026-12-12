@@ -1,6 +1,6 @@
 # M11 handoff: standalone backends and CLI/skill adoption
 
-**Status: in progress; M11a active (2026-12-11).** Read [parity.md](parity.md) first, then the
+**Status: in progress; M11a complete, M11b next (2026-12-11).** Read [parity.md](parity.md) first, then the
 [module roadmap](porting-module.md) and the completed phase decisions.
 
 ## Concrete deliverable
@@ -57,8 +57,8 @@ before starting the next; M11 stays open until all are satisfied.
 
 | Unit | Status | Outcome |
 | --- | --- | --- |
-| [M11a](porting-module-m11a.md) | In progress | Optional standalone native discovery, all existing extractors/static RSpec, one implementation and compatibility/cache identity preservation. |
-| M11b | Not started | Untangle parser lifecycle/environment and graph/facts/cache projections into standalone-capable optional backends, preserving coalescing, cache formats and graph consumers. Audit and split further if needed. |
+| [M11a](porting-module-m11a.md) | Complete | Optional standalone native discovery, all existing extractors/static RSpec, one implementation and compatibility/cache identity preservation. |
+| [M11b](porting-module-m11b.md) | Not started | Untangle parser lifecycle/environment and graph/facts/cache projections into standalone-capable optional backends, preserving coalescing, cache formats and graph consumers. Audit and split further if needed. |
 | M11c | Not started | Standalone command/configuration facade and canonical skill-wrapper adoption with explicit capabilities and compatibility fixtures. Coordinate external repositories; no installed-only adoption claim. |
 
 Discovery's bounded-work and directory-walk helpers are neutral. Graph parser

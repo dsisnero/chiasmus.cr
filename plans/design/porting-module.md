@@ -1,6 +1,6 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-11. M1–M10 are implemented;
+**Status:** staged design, updated 2026-12-11. M1–M10 and M11a are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
@@ -17,7 +17,9 @@ adoption step rather than an empty forwarding API.
 baseline proposals and explicit reviewed identity migration through opt-in SQLite v3.
 [M10 planning decisions](porting-planning-m10.md) describe implemented shared
 heuristics, explicit work constraints, evidence-aware readiness and freshness.
-[M11 standalone backends and adoption](../porting-module-m11.md) is next.
+[M11a native discovery decisions](porting-native-discovery-m11a.md) describe the
+implemented optional backend and shared compatibility entrypoints.
+[M11b parser/cache extraction](../porting-module-m11b.md) is next; M11 stays open.
 
 ## Boundary and dependency direction
 
