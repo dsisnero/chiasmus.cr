@@ -15,7 +15,9 @@ module Porting::Reconciliation::InventoryJoin
     target_id : String? = nil,
     target_file : String? = nil,
     target_owner : String? = nil,
-    basis : String = "-"
+    basis : String = "-" do
+    include JSON::Serializable
+  end
 
   # Match exact declaration IDs and reviewed aliases before comparing names.
   # An optional owner is keyed by the canonical inventory ID. Reference roles

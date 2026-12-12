@@ -1,0 +1,5 @@
+# mode=slice
+# slice_id	slice_kind	priority_score	parallel_safe	members	reasons
+cleanup:dead-code	cleanup	240	true	unused	dead or unreachable code can be deferred or cleaned up
+community:0	feature	203	false	leaf,main	cohesive reachable workset grouped for branch-sized progress
+foundational:hub	foundational	150	false	hub	central integration point; reachable from entry point; impact radius 1; hub degree 2; bridge score 0.17

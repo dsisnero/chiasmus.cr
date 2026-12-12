@@ -17,7 +17,9 @@ module Porting
       return_type_match : Bool,
       source_return : String?,
       target_return : String?,
-      details : String
+      details : String do
+      include JSON::Serializable
+    end
 
     STATUSES = {"surface_match", "surface_mismatch", "surface_unmodeled"}
 

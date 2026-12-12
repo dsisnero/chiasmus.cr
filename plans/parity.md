@@ -2,11 +2,14 @@
 
 ## Where we are
 
-**Current focus:** M9 baseline refresh and explicit identity migration is complete.
+**Current focus:** M10 deterministic work planning is complete.
+[M10 evidence](porting-module-m10.md) and [planning decisions](design/porting-planning-m10.md)
+record shared heuristics, explicit constraints, evidence-aware work units and freshness.
+Next is [M11 standalone backends and adoption](porting-module-m11.md).
+M9 is complete at `00d01e1`.
 [M9 evidence](porting-module-m9.md) and [refresh decisions](design/porting-refresh-m9.md)
 record byte-pinned proposals, reviewed schema-v3 publication and retirement history.
-Next is [M10 deterministic work planning](porting-module-m10.md) in
-[the porting module roadmap](porting-module.md). M8 is complete at `892bd0a`.
+The [porting module roadmap](porting-module.md) owns this phase. M8 is complete at `892bd0a`.
 [M8 evidence](porting-module-m8.md) and
 [completion decisions](design/porting-completion-m8.md) record exact policy
 assessment, explicit schema-v2 opt-in, final guards and certified post-images.
@@ -23,15 +26,15 @@ joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M10, deterministic work planning. Writes and guarded
+Next is M11, standalone backends and CLI/skill adoption. Writes and guarded
 completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-11, M9):** `make lint` passes (213 files); `make test` passes
-(1,806 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Current gates (2026-12-11, M10):** `make lint` passes (219 files); `make test` passes
+(1,821 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-83 standalone specs. Twenty-six SQLite adapter specs pass on normal local temporary
+97 standalone specs; all 13 captured planner CLI artifacts remain byte-identical. Twenty-six SQLite adapter specs pass on normal local temporary
 storage and the external SSD, including independent writers, pre/post-COMMIT
 process aborts, receipt restart, guarded completion and reviewed baseline migration. The native process backend
 runs on macOS; its Linux branch passes a semantic compile. Strict inventory/ref validation passes (867 items), plus
@@ -58,8 +61,9 @@ or offline v0.3.4 caches need an explicit toolchain update.
    explicit completion policy and recoverable evidence-checked `ported` writes.
 5. [x] Implement M9: reproducible refresh proposals and explicit reviewed
    identity migration, preserving history. See [the checkpoint](porting-module-m9.md).
-6. [ ] Follow [the M10 handoff](porting-module-m10.md): deterministic work planning.
-7. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+6. [x] Implement M10: deterministic work planning; see [the checkpoint](porting-module-m10.md).
+7. [ ] Follow [the M11 handoff](porting-module-m11.md): standalone backends and adoption.
+8. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.
@@ -104,7 +108,7 @@ Implementation detail and verification are recorded in
 [module roadmap](porting-module.md) owns the next porting/discovery work;
 embedding-dimension discovery remains a separate Chiasmus backlog item.
 
-## Porting module separation (M1–M8 complete)
+## Porting module separation (M1–M10 complete)
 
 [Roadmap and phase gates](porting-module.md) cover discovery/framework providers,
 identity, ledgers, reconciliation, verification, completion, planning, skill
@@ -119,7 +123,8 @@ identity/read APIs and the canonical schema with legacy compatibility.
 [M6](porting-module-m6.md) adds transactional updates through an optional SQLite
 adapter; [M7](porting-module-m7.md) adds execution, receipts and freshness.
 [M8](porting-module-m8.md) adds assessment and guarded completion;
-[M9](porting-module-m9.md) is next. No live ledger migration occurred.
+[M9](porting-module-m9.md) adds reviewed refresh/migration;
+[M10](porting-module-m10.md) adds deterministic planning. M11 is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

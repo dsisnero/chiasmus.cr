@@ -2,7 +2,7 @@
 
 ## Where we are
 
-**Status (2026-12-11):** M1–M9 are complete.
+**Status (2026-12-11):** M1–M10 are complete.
 Naming/rules, generic discovery, identity and inventory reads have a standalone
 entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
 [M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
@@ -19,13 +19,16 @@ and recorded legacy claims remain distinct from verification evidence.
 [M8](porting-module-m8.md) adds read-only assessment and atomic evidence-checked
 completion through explicit schema-v2 opt-in. The completion certificate binds
 the exact resulting ledger image and rechecks current external evidence.
+[M9](porting-module-m9.md) adds explicit reviewed baseline/identity migration.
+[M10](porting-module-m10.md) adds shared heuristics and immutable evidence-aware
+planning inputs, dependency/cycle diagnostics and advisory freshness.
 
 **Current focus:** establish a standalone-capable `Porting` namespace under
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Current implementation:** M9 baseline refresh and reviewed identity migration is complete.
-Next is [M10 deterministic work planning](porting-module-m10.md).
+**Current implementation:** M10 deterministic work planning is complete.
+Next is [M11 standalone backends and CLI/skill adoption](porting-module-m11.md).
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
@@ -92,7 +95,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | M7 [x] | Verification and evidence | Explicit profiles, captured input snapshots, bounded optional process runner, strict selected-test collection, immutable SQLite sidecar receipts and freshness. [Evidence](porting-module-m7.md) and [decisions](design/porting-verification-m7.md) record platform/trust limits, cancellation, process cleanup and restart. No completion transition. |
 | M8 [x] | `check` and `complete(id)` | Exact per-ID policies, structured findings, final evidence/input guards, atomic completion and certified post-image assessment. [Evidence](porting-module-m8.md) and [decisions](design/porting-completion-m8.md) record explicit v2 opt-in/upgrade, shared command identity, rollback/crash tests and protected legacy claims. |
 | M9 [x] | Baseline refresh and explicit identity migration | Depends on M4/M6. Reproducible drift reports, additions/removals, alias migration and candidate rebases. Preserve decisions only for exact surviving or explicitly reviewed mapped identities; retain retirement evidence. |
-| M10 [ ] | Deterministic work planning | Depends on M5/M8/M9. Move port-specific planning behind explicit inputs, dependency constraints and stable tie-breaks. Structural graph scores remain explainable priorities; they cannot certify completion. |
+| M10 [x] | Deterministic work planning | Depends on M5/M8/M9. Move port-specific planning behind explicit inputs, dependency constraints and stable tie-breaks. Structural graph scores remain explainable priorities; they cannot certify completion. |
 | M11 [ ] | Standalone backends and CLI/skill adoption | Remove the temporary dependency on Chiasmus-hosted graph/cache adapters. Move neutral extraction primitives once, expose standalone CLI commands and migrate canonical skill wrappers with equivalence tests. Keep old Chiasmus commands available during a documented transition. |
 | M12 [ ] | Extract and release a shard | Standalone consumer/CI builds and runs without Chiasmus, Crig, MCP, Z3 or SWI-Prolog. Publish compatible schemas/capabilities and verified archives, then point Chiasmus and Crystal Forge at the released dependency. |
 
@@ -151,9 +154,10 @@ Required architecture checks accumulate with the implementation:
 
 ## Planning checkpoint
 
-M1–M9 establish the standalone boundary, discovery, inventory reads,
+M1–M10 establish the standalone boundary, discovery, inventory reads,
 reconciliation, transactional updates, executed verification and guarded
-completion, baseline refresh and reviewed identity migration. M10–M12 remain unimplemented. Existing code gates at release
+completion, baseline refresh, reviewed identity migration and deterministic
+planning. M11–M12 remain unimplemented. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -171,4 +175,6 @@ receipt restart. [M8's checkpoint](porting-module-m8.md) records 1,789-example
 gates, explicit completion capability and commit-boundary recovery.
 [M9's checkpoint](porting-module-m9.md) records byte-pinned proposals, explicit
 schema-v3 publication, retirement history and reviewed alias migration.
-[M10's handoff](porting-module-m10.md) is next.
+[M10's checkpoint](porting-module-m10.md) records 1,821-example gates, 13 unchanged
+planner artifacts and explicit evidence/dependency planning contracts.
+[M11's handoff](porting-module-m11.md) is next.

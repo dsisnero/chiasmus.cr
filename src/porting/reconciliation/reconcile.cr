@@ -1,3 +1,4 @@
+require "json"
 require "set"
 require "./rules"
 require "./port_dom"
@@ -50,7 +51,9 @@ module Porting
       status : String = "unmapped_source",
       basis : String = "direct",
       source_owner : String? = nil,
-      target_owner : String? = nil
+      target_owner : String? = nil do
+      include JSON::Serializable
+    end
 
     # `matched`     — exactly one compatible target for the canonical key
     # `ambiguous`   — more than one compatible target (needs a rename rule)

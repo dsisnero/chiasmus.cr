@@ -1,6 +1,7 @@
 require "json"
 require "option_parser"
 require "../porting/identity"
+require "../porting/planning/heuristics"
 require "./parity"
 require "./graph/facts_snapshot"
 require "./graph/ir"
@@ -40,33 +41,10 @@ module Chiasmus
       parity_by_source_id : Hash(String, Parity::ReportRow),
       parity_config : Utils::Config::RepoParityConfig? = nil
 
-    record Report,
-      name : String,
-      file : String,
-      kind : String,
-      reachable_from_entry : Bool,
-      dead_code : Bool,
-      caller_count : Int32,
-      callee_count : Int32,
-      impact_count : Int32,
-      hub_degree : Int32,
-      bridge_score : Float64,
-      community_id : Int32?,
-      community_size : Int32,
-      contains_count : Int32,
-      priority_score : Int32,
-      safety_score : Int32,
-      reasons : Array(String),
-      recommendation : String,
-      owner_name : String? = nil
-
-    record Slice,
-      slice_id : String,
-      slice_kind : String,
-      members : Array(Report),
-      priority_score : Int32,
-      parallel_safe : Bool,
-      reasons : Array(String)
+    alias Heuristics = Porting::Planning::Heuristics
+    alias Report = Heuristics::Report
+    alias Slice = Heuristics::Slice
+    alias FeatureGroupIndex = Heuristics::FeatureGroupIndex
 
     record TrackedSlice,
       slice_id : String,
@@ -103,45 +81,6 @@ module Chiasmus
       entry_points : Array(String),
       help_requested : Bool
 
-    class FeatureGroupIndex
-      def initialize(@reports : Array(Report))
-      end
-
-      def groups : Hash(String, Array(Report))
-        groups = Hash(String, Array(Report)).new { |hash, key| hash[key] = [] of Report }
-        feature_reports = @reports.select { |report| report.recommendation == "feature" }
-        owner_counts_by_file = Hash(Tuple(String, String), Int32).new(0)
-        owner_files = Hash(String, Set(String)).new { |hash, key| hash[key] = Set(String).new }
-
-        feature_reports.each do |report|
-          owner = report.owner_name
-          next if owner.nil? || owner.blank?
-
-          owner_counts_by_file[{owner, report.file}] += 1
-          owner_files[owner] << report.file
-        end
-
-        feature_reports.each do |report|
-          owner = report.owner_name
-          key = if owner && !owner.blank? && owner_counts_by_file[{owner, report.file}] > 1
-                  if owner_files[owner].size > 1
-                    "owner:#{owner}@#{report.file}"
-                  else
-                    "owner:#{owner}"
-                  end
-                elsif report.community_id
-                  "community:#{report.community_id}"
-                else
-                  "file:#{report.file}"
-                end
-
-          groups[key] << report
-        end
-
-        groups
-      end
-    end
-
     extend self
 
     def set_after_report_analyzed_hook_for_test(&block : String ->) : Nil
@@ -165,11 +104,7 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : Array(Report)
       reports = analyze(graph, entry_points, inventory_rows, parity_rows, parity_config)
-      ranked = reports.sort do |a, b|
-        cmp = b.priority_score <=> a.priority_score
-        cmp == 0 ? a.name <=> b.name : cmp
-      end
-      top_n ? ranked.first(top_n) : ranked
+      Heuristics.rank(reports, top_n)
     end
 
     def rank(
@@ -181,11 +116,7 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : Array(Report)
       reports = analyze(graph, entry_points, inventory_rows, parity_rows, parity_config)
-      ranked = reports.sort do |a, b|
-        cmp = b.priority_score <=> a.priority_score
-        cmp == 0 ? a.name <=> b.name : cmp
-      end
-      top_n ? ranked.first(top_n) : ranked
+      Heuristics.rank(reports, top_n)
     end
 
     def safe(
@@ -197,11 +128,7 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : Array(Report)
       reports = analyze(graph, entry_points, inventory_rows, parity_rows, parity_config)
-      ranked = reports.sort do |a, b|
-        cmp = b.safety_score <=> a.safety_score
-        cmp == 0 ? a.name <=> b.name : cmp
-      end
-      top_n ? ranked.first(top_n) : ranked
+      Heuristics.safe(reports, top_n)
     end
 
     def safe(
@@ -213,11 +140,7 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : Array(Report)
       reports = analyze(graph, entry_points, inventory_rows, parity_rows, parity_config)
-      ranked = reports.sort do |a, b|
-        cmp = b.safety_score <=> a.safety_score
-        cmp == 0 ? a.name <=> b.name : cmp
-      end
-      top_n ? ranked.first(top_n) : ranked
+      Heuristics.safe(reports, top_n)
     end
 
     def slice(
@@ -229,8 +152,7 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : Array(Slice)
       reports = analyze(graph, entry_points, inventory_rows, parity_rows, parity_config)
-      ordered_slices = order_slices_by_priority!(build_slices(reports))
-      top_n ? ordered_slices.first(top_n) : ordered_slices
+      Heuristics.slice(reports, top_n)
     end
 
     def slice(
@@ -242,8 +164,7 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : Array(Slice)
       reports = analyze(graph, entry_points, inventory_rows, parity_rows, parity_config)
-      ordered_slices = order_slices_by_priority!(build_slices(reports))
-      top_n ? ordered_slices.first(top_n) : ordered_slices
+      Heuristics.slice(reports, top_n)
     end
 
     def seed_parity(
@@ -429,15 +350,6 @@ module Chiasmus
       end
     end
 
-    private def build_slices(reports : Array(Report)) : Array(Slice)
-      slices = [] of Slice
-      append_foundational_slices(slices, reports)
-      append_cleanup_slice(slices, reports)
-      append_safe_parallel_slice(slices, reports)
-      append_feature_slices(slices, reports)
-      slices
-    end
-
     private def resolve_audit_report(reports : Array(Report), symbol : String, file : String?) : Report
       matches = reports.select { |report| report.name == symbol }
       matches = matches.select { |report| report.file == file } if file
@@ -453,116 +365,6 @@ module Chiasmus
       candidate_files = matches.map(&.file)
       candidate_files.sort!
       raise "Ambiguous symbol: #{symbol} (matches: #{candidate_files.join(", ")})"
-    end
-
-    private def append_foundational_slices(slices : Array(Slice), reports : Array(Report)) : Nil
-      ordered_reports_by_priority(reports.select(&.recommendation.==("foundational"))).each do |report|
-        slices << Slice.new(
-          slice_id: "foundational:#{report.name}",
-          slice_kind: "foundational",
-          members: [report],
-          priority_score: report.priority_score,
-          parallel_safe: false,
-          reasons: ["central integration point", *report.reasons],
-        )
-      end
-    end
-
-    private def append_cleanup_slice(slices : Array(Slice), reports : Array(Report)) : Nil
-      cleanup = ordered_reports_by_name(reports.select(&.recommendation.==("cleanup")))
-      return if cleanup.empty?
-
-      grouped = cleanup.group_by(&.file)
-      if grouped.size == 1
-        slices << Slice.new(
-          slice_id: "cleanup:dead-code",
-          slice_kind: "cleanup",
-          members: cleanup,
-          priority_score: cleanup.sum(&.safety_score),
-          parallel_safe: true,
-          reasons: ["dead or unreachable code can be deferred or cleaned up"],
-        )
-        return
-      end
-
-      grouped.keys.sort!.each do |file|
-        members = ordered_reports_by_name(grouped[file])
-        slices << Slice.new(
-          slice_id: "cleanup:file:#{file}",
-          slice_kind: "cleanup",
-          members: members,
-          priority_score: members.sum(&.safety_score),
-          parallel_safe: true,
-          reasons: ["dead or unreachable code can be deferred or cleaned up within #{file}"],
-        )
-      end
-    end
-
-    private def append_safe_parallel_slice(slices : Array(Slice), reports : Array(Report)) : Nil
-      safe_parallel = ordered_reports_by_name(reports.select { |report| report.recommendation == "safe_parallel" })
-      return if safe_parallel.empty?
-
-      grouped = safe_parallel.group_by(&.file)
-      if grouped.size == 1
-        slices << Slice.new(
-          slice_id: "safe-parallel:batch-1",
-          slice_kind: "safe_parallel",
-          members: safe_parallel,
-          priority_score: safe_parallel.sum(&.safety_score),
-          parallel_safe: true,
-          reasons: ["low-blast-radius work suitable for parallel execution"],
-        )
-        return
-      end
-
-      grouped.keys.sort!.each do |file|
-        members = ordered_reports_by_name(grouped[file])
-        slices << Slice.new(
-          slice_id: "safe-parallel:file:#{file}",
-          slice_kind: "safe_parallel",
-          members: members,
-          priority_score: members.sum(&.safety_score),
-          parallel_safe: true,
-          reasons: ["low-blast-radius work suitable for parallel execution within #{file}"],
-        )
-      end
-    end
-
-    private def append_feature_slices(slices : Array(Slice), reports : Array(Report)) : Nil
-      FeatureGroupIndex.new(reports).groups.each do |key, members|
-        ordered = ordered_reports_by_name(members)
-        slices << Slice.new(
-          slice_id: key,
-          slice_kind: "feature",
-          members: ordered,
-          priority_score: ordered.sum(&.priority_score),
-          parallel_safe: false,
-          reasons: ["cohesive reachable workset grouped for branch-sized progress"],
-        )
-      end
-    end
-
-    private def ordered_reports_by_priority(reports : Array(Report)) : Array(Report)
-      ordered = reports.dup
-      ordered.sort! do |left, right|
-        cmp = right.priority_score <=> left.priority_score
-        cmp == 0 ? left.name <=> right.name : cmp
-      end
-      ordered
-    end
-
-    private def ordered_reports_by_name(reports : Array(Report)) : Array(Report)
-      ordered = reports.dup
-      ordered.sort_by!(&.name)
-      ordered
-    end
-
-    private def order_slices_by_priority!(slices : Array(Slice)) : Array(Slice)
-      slices.sort! do |left, right|
-        cmp = right.priority_score <=> left.priority_score
-        cmp == 0 ? left.slice_id <=> right.slice_id : cmp
-      end
-      slices
     end
 
     private def skip_line?(stripped : String) : Bool
@@ -867,12 +669,13 @@ module Chiasmus
       parity_rows : Array(Parity::ReportRow)? = nil,
       parity_config : Utils::Config::RepoParityConfig? = nil,
     ) : AnalysisContext
-      forward = adjacency(graph.calls, forward: true)
-      reverse = adjacency(graph.calls, forward: false)
+      calls = graph.calls.map { |call| {call.caller, call.callee} }
+      forward = Heuristics.adjacency(calls, forward: true)
+      reverse = Heuristics.adjacency(calls, forward: false)
       AnalysisContext.new(
         forward: forward,
         reverse: reverse,
-        reachable: reachable_from_roots(forward, effective_roots(graph, entry_points)),
+        reachable: Heuristics.reachable_from_roots(forward, effective_roots(graph, entry_points)),
         degree: Graph::GraphUtil.undirected_degree(graph),
         bridge_scores: build_bridge_scores(graph),
         community_by_node: build_community_by_node(graph),
@@ -943,100 +746,40 @@ module Chiasmus
     end
 
     private def analyze_fact(fact : Graph::DefinesFact, context : AnalysisContext) : Report
-      reachable_from_entry = context.reachable.includes?(fact.name)
-      caller_count = context.reverse[fact.name]?.try(&.size) || 0
-      callee_count = context.forward[fact.name]?.try(&.size) || 0
-      impact_count = reverse_reach_count(context.reverse, fact.name)
-      hub_degree = context.degree[fact.name]? || 0
-      bridge_score = context.bridge_scores[fact.name]? || 0.0
-      community = context.community_by_node[fact.name]?
-      community_size = community.try(&.members.size) || 1
-      contains_count = context.children_by_parent[fact.name]? || 0
-      exported = context.exported.includes?(fact.name)
-      source_id = canonical_source_id(source_id_for(fact), context.parity_config)
-      inventory_status = context.inventory_status_by_source_id[source_id]?
-      parity_row = context.parity_by_source_id[source_id]?
-      dead_code = !reachable_from_entry && caller_count == 0 && !declarative_surface_kind?(fact.kind)
-      priority_score = priority_score_for(reachable_from_entry, exported, impact_count, caller_count, hub_degree, bridge_score, contains_count, community_size)
-      priority_score -= private_leaf_helper_priority_penalty(reachable_from_entry, exported, caller_count, callee_count, contains_count, impact_count)
-      priority_score += inventory_priority_bonus(inventory_status, reachable_from_entry, exported)
-      priority_score += parity_priority_bonus(parity_row, reachable_from_entry, exported)
-      safety_score = safety_score_for(reachable_from_entry, dead_code, impact_count, caller_count, hub_degree, bridge_score, community_size, callee_count)
-      reasons = report_reasons(reachable_from_entry, exported, impact_count, hub_degree, bridge_score, dead_code, community_size)
-      recommendation = recommendation_for(dead_code, reachable_from_entry, callee_count, hub_degree, bridge_score, contains_count, safety_score)
-
-      report = Report.new(
-        name: fact.name,
-        file: fact.file,
-        kind: fact.kind.to_s.downcase,
-        owner_name: Graph::IR::Lowering.owner_name(fact.name),
-        reachable_from_entry: reachable_from_entry,
-        dead_code: dead_code,
-        caller_count: caller_count,
-        callee_count: callee_count,
-        impact_count: impact_count,
-        hub_degree: hub_degree,
-        bridge_score: bridge_score,
-        community_id: community.try(&.id),
-        community_size: community_size,
-        contains_count: contains_count,
-        priority_score: priority_score,
-        safety_score: safety_score,
-        reasons: reasons,
-        recommendation: recommendation,
-      )
-      notify_after_report_analyzed_for_test(report.name)
-      report
+      analyze_declaration(fact.name, fact.file, fact.kind, Graph::IR::Lowering.owner_name(fact.name),
+        fact.name, source_id_for(fact), context)
     end
 
-    private def analyze_symbol(
-      symbol : Graph::IR::SymbolNode,
-      context : AnalysisContext,
-      analysis_key : String = symbol.qualified_name,
-    ) : Report
-      reachable_from_entry = context.reachable.includes?(analysis_key)
-      caller_count = context.reverse[analysis_key]?.try(&.size) || 0
-      callee_count = context.forward[analysis_key]?.try(&.size) || 0
-      impact_count = reverse_reach_count(context.reverse, analysis_key)
-      hub_degree = context.degree[analysis_key]? || 0
-      bridge_score = context.bridge_scores[analysis_key]? || 0.0
-      community = context.community_by_node[analysis_key]?
-      community_size = community.try(&.members.size) || 1
-      contains_count = context.children_by_parent[analysis_key]? || 0
-      exported = context.exported.includes?(analysis_key)
-      source_id = canonical_source_id(analysis_key, context.parity_config)
-      inventory_status = context.inventory_status_by_source_id[source_id]?
-      parity_row = context.parity_by_source_id[source_id]?
-      dead_code = !reachable_from_entry && caller_count == 0 && !declarative_surface_kind?(symbol.kind)
-      priority_score = priority_score_for(reachable_from_entry, exported, impact_count, caller_count, hub_degree, bridge_score, contains_count, community_size)
-      priority_score -= private_leaf_helper_priority_penalty(reachable_from_entry, exported, caller_count, callee_count, contains_count, impact_count)
-      priority_score += inventory_priority_bonus(inventory_status, reachable_from_entry, exported)
-      priority_score += parity_priority_bonus(parity_row, reachable_from_entry, exported)
-      safety_score = safety_score_for(reachable_from_entry, dead_code, impact_count, caller_count, hub_degree, bridge_score, community_size, callee_count)
-      reasons = report_reasons(reachable_from_entry, exported, impact_count, hub_degree, bridge_score, dead_code, community_size)
-      recommendation = recommendation_for(dead_code, reachable_from_entry, callee_count, hub_degree, bridge_score, contains_count, safety_score)
+    private def analyze_symbol(symbol : Graph::IR::SymbolNode, context : AnalysisContext, analysis_key : String) : Report
+      analyze_declaration(symbol.qualified_name, symbol.file, symbol.kind, symbol.owner_name,
+        analysis_key, analysis_key, context)
+    end
 
-      report = Report.new(
-        name: symbol.qualified_name,
-        file: symbol.file,
-        kind: symbol.kind.to_s.downcase,
-        owner_name: symbol.owner_name,
-        reachable_from_entry: reachable_from_entry,
-        dead_code: dead_code,
-        caller_count: caller_count,
-        callee_count: callee_count,
-        impact_count: impact_count,
-        hub_degree: hub_degree,
-        bridge_score: bridge_score,
+    private def analyze_declaration(name : String, file : String, kind : Graph::SymbolKind, owner_name : String?,
+                                    analysis_key : String, inventory_key : String, context : AnalysisContext) : Report
+      community = context.community_by_node[analysis_key]?
+      source_id = canonical_source_id(inventory_key, context.parity_config)
+      parity_row = context.parity_by_source_id[source_id]?
+      metrics = Heuristics::Metrics.new(
+        name: name,
+        file: file,
+        kind: kind.to_s.downcase,
+        owner_name: owner_name,
+        reachable_from_entry: context.reachable.includes?(analysis_key),
+        declarative_surface: declarative_surface_kind?(kind),
+        exported: context.exported.includes?(analysis_key),
+        caller_count: context.reverse[analysis_key]?.try(&.size) || 0,
+        callee_count: context.forward[analysis_key]?.try(&.size) || 0,
+        impact_count: Heuristics.reverse_reach_count(context.reverse, analysis_key),
+        hub_degree: context.degree[analysis_key]? || 0,
+        bridge_score: context.bridge_scores[analysis_key]? || 0.0,
         community_id: community.try(&.id),
-        community_size: community_size,
-        contains_count: contains_count,
-        priority_score: priority_score,
-        safety_score: safety_score,
-        reasons: reasons,
-        recommendation: recommendation,
+        community_size: community.try(&.members.size) || 1,
+        contains_count: context.children_by_parent[analysis_key]? || 0,
       )
-      notify_after_report_analyzed_for_test(report.name)
+      report = Heuristics.report(metrics, inventory_status: context.inventory_status_by_source_id[source_id]?,
+        structural_status: parity_row.try(&.structural_status), parity_inventory_status: parity_row.try(&.inventory_status))
+      notify_after_report_analyzed_for_test(name)
       report
     end
 
@@ -1045,28 +788,6 @@ module Chiasmus
         @@after_report_analyzed_hook_for_test
       end
       hook.try &.call(name)
-    end
-
-    private def priority_score_for(
-      reachable_from_entry : Bool,
-      exported : Bool,
-      impact_count : Int32,
-      caller_count : Int32,
-      hub_degree : Int32,
-      bridge_score : Float64,
-      contains_count : Int32,
-      community_size : Int32,
-    ) : Int32
-      score = 0
-      score += 100 if reachable_from_entry
-      score += 30 if exported
-      score += impact_count * 10
-      score += caller_count * 5
-      score += hub_degree * 4
-      score += (bridge_score * 100).round.to_i
-      score += contains_count * 2
-      score += 10 if community_size > 1
-      score
     end
 
     private def declarative_surface_kind?(kind : Graph::SymbolKind) : Bool
@@ -1082,183 +803,6 @@ module Chiasmus
       parity_config : Utils::Config::RepoParityConfig?,
     ) : String
       Porting::Identity::SourceScope.new(vendor_src: parity_config.try(&.vendor_src)).canonical_id(source_id)
-    end
-
-    private def private_leaf_helper_priority_penalty(
-      reachable_from_entry : Bool,
-      exported : Bool,
-      caller_count : Int32,
-      callee_count : Int32,
-      contains_count : Int32,
-      impact_count : Int32,
-    ) : Int32
-      return 0 unless reachable_from_entry
-      return 0 if exported
-      return 0 if caller_count == 0
-      return 0 unless callee_count == 0
-      return 0 unless contains_count == 0
-
-      60 + caller_count * 10 + impact_count * 5
-    end
-
-    private def inventory_priority_bonus(
-      inventory_status : String?,
-      reachable_from_entry : Bool,
-      exported : Bool,
-    ) : Int32
-      return 0 unless inventory_status
-      return 0 if inventory_status.empty?
-
-      case inventory_status
-      when "missing"
-        return 0 unless reachable_from_entry
-        exported ? 120 : 80
-      when "partial", "in_progress"
-        return 0 unless reachable_from_entry
-        exported ? 70 : 45
-      when "ported"
-        reachable_from_entry ? -20 : 0
-      when "intentional_divergence", "skipped"
-        -40
-      else
-        0
-      end
-    end
-
-    private def parity_priority_bonus(
-      parity_row : Parity::ReportRow?,
-      reachable_from_entry : Bool,
-      exported : Bool,
-    ) : Int32
-      return 0 unless parity_row
-
-      case parity_row.structural_status
-      when "structural_drift"
-        return 0 unless reachable_from_entry
-        exported ? 90 : 60
-      when "structural_match"
-        parity_row.inventory_status == "ported" ? -10 : 0
-      else
-        0
-      end
-    end
-
-    private def safety_score_for(
-      reachable_from_entry : Bool,
-      dead_code : Bool,
-      impact_count : Int32,
-      caller_count : Int32,
-      hub_degree : Int32,
-      bridge_score : Float64,
-      community_size : Int32,
-      callee_count : Int32,
-    ) : Int32
-      score = 0
-      score += 100 unless reachable_from_entry
-      score += 40 if dead_code
-      score += Math.max(0, 40 - impact_count * 10)
-      score += Math.max(0, 20 - caller_count * 5)
-      score += 10 if hub_degree == 0
-      score += 10 if bridge_score == 0.0
-      score += 10 if community_size <= 1
-      score += 10 if callee_count == 0
-      score
-    end
-
-    private def report_reasons(
-      reachable_from_entry : Bool,
-      exported : Bool,
-      impact_count : Int32,
-      hub_degree : Int32,
-      bridge_score : Float64,
-      dead_code : Bool,
-      community_size : Int32,
-    ) : Array(String)
-      reasons = [] of String
-      if reachable_from_entry
-        reasons << "reachable from entry point"
-      else
-        reasons << "not reachable from entry points"
-      end
-      reasons << "exported surface" if exported
-      reasons << "impact radius #{impact_count}" if impact_count > 0
-      reasons << "hub degree #{hub_degree}" if hub_degree > 0
-      reasons << "bridge score #{bridge_score.round(2)}" if bridge_score > 0.0
-      reasons << "dead code candidate" if dead_code
-      reasons << "isolated community" if community_size <= 1
-      reasons
-    end
-
-    private def recommendation_for(
-      dead_code : Bool,
-      reachable_from_entry : Bool,
-      callee_count : Int32,
-      hub_degree : Int32,
-      bridge_score : Float64,
-      contains_count : Int32,
-      safety_score : Int32,
-    ) : String
-      return "cleanup" if dead_code
-      return "foundational" if foundational?(reachable_from_entry, callee_count, hub_degree, bridge_score, contains_count)
-      return "safe_parallel" if safety_score >= 120
-
-      "feature"
-    end
-
-    private def adjacency(calls : Array(Graph::CallsFact), *, forward : Bool) : Hash(String, Set(String))
-      graph = Hash(String, Set(String)).new { |hash, key| hash[key] = Set(String).new }
-      calls.each do |fact|
-        key = forward ? fact.caller : fact.callee
-        value = forward ? fact.callee : fact.caller
-        graph[key] << value
-        graph[value] = Set(String).new unless graph.has_key?(value)
-      end
-      graph
-    end
-
-    private def reachable_from_roots(adjacency : Hash(String, Set(String)), roots : Array(String)) : Set(String)
-      reachable = Set(String).new
-      queue = roots.dup
-
-      until queue.empty?
-        current = queue.shift
-        next if reachable.includes?(current)
-        reachable << current
-        adjacency[current]?.try(&.each do |next_name|
-          queue << next_name unless reachable.includes?(next_name)
-        end)
-      end
-
-      reachable
-    end
-
-    private def reverse_reach_count(reverse : Hash(String, Set(String)), target : String) : Int32
-      visited = Set(String).new
-      queue = reverse[target]?.try(&.to_a) || [] of String
-
-      until queue.empty?
-        current = queue.shift
-        next if visited.includes?(current)
-        visited << current
-        reverse[current]?.try(&.each do |next_name|
-          queue << next_name unless visited.includes?(next_name)
-        end)
-      end
-
-      visited.size
-    end
-
-    private def foundational?(
-      reachable_from_entry : Bool,
-      callee_count : Int32,
-      hub_degree : Int32,
-      bridge_score : Float64,
-      contains_count : Int32,
-    ) : Bool
-      return false unless reachable_from_entry
-      return false if callee_count == 0
-
-      hub_degree >= 2 || bridge_score >= 0.25 || contains_count > 0
     end
 
     private def render_seed_markdown(slices : Array(Slice), entry_points : Array(String)) : String

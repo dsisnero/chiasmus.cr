@@ -1,0 +1,5 @@
+# mode=refresh
+# previous_facts=spec/testdata/porting/planning/previous.pl
+# slice_id	slice_kind	change_kind	accepted_status	priority_score	previous_priority_score	parallel_safe	members	reasons
+community:0	feature	priority_changed	proposed	203	198	false	leaf,main	cohesive reachable workset grouped for branch-sized progress
+foundational:hub	foundational	new_slice	accepted	150	-	false	hub	central integration point; reachable from entry point; impact radius 1; hub degree 2; bridge score 0.17

@@ -1,6 +1,6 @@
-# M10 handoff: deterministic work planning
+# M10: deterministic work planning
 
-**Status: not started.** Read [parity.md](parity.md) first, then the
+**Status: complete (2026-12-11).** Read [parity.md](parity.md) first, then the
 [module roadmap](porting-module.md), current completion/refresh decisions and
 the existing hosted planner in `src/chiasmus/plan.cr`.
 
@@ -50,3 +50,31 @@ scores explain priority; they cannot certify behavior or completion.
   or publish a release as part of this phase.
 - Keep optional native/application backends outside `require "porting"` and
   leave `issues/chiasmus-1.md` untouched and unstaged.
+
+## Implementation and evidence
+
+Baseline gates pass: lint 213 files, full suite 1,806 examples with zero
+failures/errors/pending and strict inventory/ref 867, source 867 and tests 1,603
+with cached v0.3.5 `chiasmus-tree-sitter`.
+
+Thirteen pre-change CLI artifacts capture rank, safe, slice, track and refresh
+in TSV/JSON, audit in JSON/Markdown and the Markdown seed. Portable heuristics
+own shared scoring, ordering, slicing and reachability; graph analysis and
+CLI I/O stay hosted. The new explicit workflow distinguishes ready-for-work
+from completion eligibility and binds plans to the supplied inventory, baseline,
+scope, dependencies, reconciliation and current policy/assessment inputs.
+
+[Planning decisions](design/porting-planning-m10.md) record the implemented
+`Inputs`, `Dependency`, `Unit` and `Proposal` contracts, channel-based planning,
+policy/assessment trust boundary, prerequisite direction and residual SCC rules.
+Ready-for-work never certifies completion. Plans bind exact inventory and effective
+baseline bytes plus supplied policies, assessments and structural inputs; callers
+must recapture those inputs to check advisory freshness.
+
+Focused checks pass 47 examples and all 13 compatibility artifacts; standalone
+passes 97 examples, isolated stdlib-only consumer/roundtrip and two dependency
+checks. Lint passes 219 files, server no-codegen, 46 Python tests and strict refs
+867. The full suite passes 1,821 examples with zero failures/errors/pending. Source/test parity remains 867/1,603 using the
+native cached toolchain. No assertions were weakened or TypeScript rows changed.
+
+Next is [M11 standalone backends and CLI/skill adoption](porting-module-m11.md).

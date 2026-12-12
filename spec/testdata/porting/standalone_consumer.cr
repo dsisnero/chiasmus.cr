@@ -173,3 +173,27 @@ end
 
 ConsumerRefresh.verify
 puts "Standalone Porting consumer passed"
+
+module ConsumerPlanning
+  include Porting::Planning
+
+  def self.verify : Nil
+    raw = %({"schema_version":1,"baseline":{"source_revision":"work"},"rows":[{"id":"work","subject":{"kind":"class"},"decision":{"recorded_status":"ported"}}]})
+    inventory = Porting::Inventory::JSONDocument.decode(raw, "console").as(Porting::Inventory::ReadSuccess).snapshot
+    project = Porting::ProjectSnapshot.new(Porting::Revision.new("fixture-project", 0_i64), inventory, raw)
+    mapping = Porting::Reconciliation::Mapping.new("work", "Work", "class", "work", "target", "Work", "class", "matched")
+    report = Porting::Reconciliation::Report.new(Porting::Reconciliation::ReportStatus::Analyzed, [mapping],
+      [] of Porting::Surface::SurfaceReport, nil, [] of Porting::Reconciliation::Diagnostic)
+    inputs = Inputs.new(project, scope: ["work"], dependencies: [] of Dependency, reconciliation: report,
+      assessments: [] of Porting::Completion::Assessment, policies: {} of String => String)
+    result = Porting::Planning.plan(inputs).receive
+    raise "Planning failed to bind exact inputs" unless result.fresh?(inputs)
+    raise "Planning promoted a structural match without assessment" unless result.ready.empty?
+    unit = result.blocked.first
+    raise "Planning lost blocked work identity" unless unit.id == "work" && unit.diagnostics.any?(&.code.missing_assessment?)
+    decoded = Proposal.from_json(result.to_json)
+    raise "Planning lost its fingerprint in JSON" unless decoded.fresh?(inputs)
+  end
+end
+
+ConsumerPlanning.verify

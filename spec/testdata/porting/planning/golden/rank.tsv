@@ -1,0 +1,6 @@
+# mode=rank
+# name	file	kind	reachable_from_entry	dead_code	caller_count	callee_count	impact_count	hub_degree	bridge_score	community_id	community_size	contains_count	priority_score	safety_score	recommendation	reasons
+hub	src/core.ts	function	true	false	1	1	1	2	0.16666666666666666	0	3	0	150	45	foundational	reachable from entry point; impact radius 1; hub degree 2; bridge score 0.17
+main	src/app.ts	function	true	false	0	1	0	1	0.0	0	3	0	144	70	feature	reachable from entry point; exported surface; hub degree 1
+leaf	src/leaf.ts	function	true	false	1	0	2	1	0.0	0	3	0	59	55	feature	reachable from entry point; impact radius 2; hub degree 1
+unused	src/unused.ts	function	false	true	0	0	0	0	0.0	1	1	0	0	240	cleanup	not reachable from entry points; dead code candidate; isolated community

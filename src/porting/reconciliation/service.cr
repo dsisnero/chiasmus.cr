@@ -22,7 +22,9 @@ module Porting::Reconciliation
     InvalidEntity
   end
 
-  record Diagnostic, code : DiagnosticCode, side : Rules::Normalizer::Side? = nil, entity_id : String? = nil, message : String? = nil
+  record Diagnostic, code : DiagnosticCode, side : Rules::Normalizer::Side? = nil, entity_id : String? = nil, message : String? = nil do
+    include JSON::Serializable
+  end
 
   # Read-only structural findings. A mapping or ledger decision does not
   # establish reviewed correspondence, verified evidence, or completion.
