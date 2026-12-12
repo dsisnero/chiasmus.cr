@@ -2,10 +2,14 @@
 
 ## Where we are
 
-**Current focus:** M10 deterministic work planning is complete.
+**Current focus:** [M11a optional standalone native discovery](porting-module-m11a.md)
+is in progress. Its baseline exposed an unordered async-cache test; deterministic
+enqueue barriers now preserve both waiters and exact latest/two-write assertions.
+The repaired baseline passes lint 219, all 1,821 examples and server no-codegen.
+The dependency audit split backend and adoption work into feature-sized units. M10 is complete at `1e44b01`.
 [M10 evidence](porting-module-m10.md) and [planning decisions](design/porting-planning-m10.md)
 record shared heuristics, explicit constraints, evidence-aware work units and freshness.
-Next is [M11 standalone backends and adoption](porting-module-m11.md).
+The [M11 handoff](porting-module-m11.md) owns the remaining sequence.
 M9 is complete at `00d01e1`.
 [M9 evidence](porting-module-m9.md) and [refresh decisions](design/porting-refresh-m9.md)
 record byte-pinned proposals, reviewed schema-v3 publication and retirement history.
@@ -62,8 +66,9 @@ or offline v0.3.4 caches need an explicit toolchain update.
 5. [x] Implement M9: reproducible refresh proposals and explicit reviewed
    identity migration, preserving history. See [the checkpoint](porting-module-m9.md).
 6. [x] Implement M10: deterministic work planning; see [the checkpoint](porting-module-m10.md).
-7. [ ] Follow [the M11 handoff](porting-module-m11.md): standalone backends and adoption.
-8. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+7. [ ] Implement [M11a optional native discovery](porting-module-m11a.md).
+8. [ ] Follow [M11](porting-module-m11.md): parser/cache backends, then CLI/skill adoption.
+9. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.

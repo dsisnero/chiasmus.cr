@@ -27,8 +27,9 @@ planning inputs, dependency/cycle diagnostics and advisory freshness.
 `src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
 The eventual shard name and repository are deliberately undecided.
 
-**Current implementation:** M10 deterministic work planning is complete.
-Next is [M11 standalone backends and CLI/skill adoption](porting-module-m11.md).
+**Current implementation:** [M11a optional standalone native discovery](porting-module-m11a.md)
+is in progress. [M11](porting-module-m11.md) is split into native discovery,
+parser/cache backends, then standalone command and skill adoption.
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.

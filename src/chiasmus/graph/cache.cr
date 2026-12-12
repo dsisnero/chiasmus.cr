@@ -85,6 +85,7 @@ module Chiasmus
       @@snapshot_target_mutexes = Hash(String, Mutex).new
       @@before_file_cache_write_hook : Proc(Nil)? = nil
       @@before_snapshot_write_hook : Proc(Nil)? = nil
+      @@after_snapshot_enqueue_hook : Proc(Nil)? = nil
       @@store_mutex = Mutex.new
       @@stores = Hash(String, SQLiteCacheStore).new
       @@stores_closed = false
@@ -410,6 +411,14 @@ module Chiasmus
         @@writer_mutex.synchronize { @@before_snapshot_write_hook = nil }
       end
 
+      def set_after_snapshot_enqueue_hook_for_test(&block : ->) : Nil
+        @@writer_mutex.synchronize { @@after_snapshot_enqueue_hook = block }
+      end
+
+      def clear_after_snapshot_enqueue_hook_for_test : Nil
+        @@writer_mutex.synchronize { @@after_snapshot_enqueue_hook = nil }
+      end
+
       # Close every open file-cache store.
       #
       # Block new checkouts before closing handles. A caller that already holds
@@ -529,6 +538,7 @@ module Chiasmus
             true
           end
         end
+        after_snapshot_enqueue_hook.try(&.call)
         spawn { process_snapshot_target(key) } if start_worker
       end
 
@@ -627,6 +637,10 @@ module Chiasmus
 
       private def before_snapshot_write_hook : Proc(Nil)?
         @@writer_mutex.synchronize { @@before_snapshot_write_hook }
+      end
+
+      private def after_snapshot_enqueue_hook : Proc(Nil)?
+        @@writer_mutex.synchronize { @@after_snapshot_enqueue_hook }
       end
 
       private def validate_snapshot_name(name : String) : Nil

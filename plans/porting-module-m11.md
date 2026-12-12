@@ -1,6 +1,6 @@
 # M11 handoff: standalone backends and CLI/skill adoption
 
-**Status: not started.** Read [parity.md](parity.md) first, then the
+**Status: in progress; M11a active (2026-12-11).** Read [parity.md](parity.md) first, then the
 [module roadmap](porting-module.md) and the completed phase decisions.
 
 ## Concrete deliverable
@@ -49,3 +49,20 @@ M12; a standalone entrypoint that still requires the application cannot close M1
 - Do not install user-global tools or modify external skills merely to demonstrate
   the core dependency boundary.
 - Leave `issues/chiasmus-1.md` untouched and unstaged.
+
+## Audited delivery sequence
+
+The first audit found three independent delivery units. Complete and commit each
+before starting the next; M11 stays open until all are satisfied.
+
+| Unit | Status | Outcome |
+| --- | --- | --- |
+| [M11a](porting-module-m11a.md) | In progress | Optional standalone native discovery, all existing extractors/static RSpec, one implementation and compatibility/cache identity preservation. |
+| M11b | Not started | Untangle parser lifecycle/environment and graph/facts/cache projections into standalone-capable optional backends, preserving coalescing, cache formats and graph consumers. Audit and split further if needed. |
+| M11c | Not started | Standalone command/configuration facade and canonical skill-wrapper adoption with explicit capabilities and compatibility fixtures. Coordinate external repositories; no installed-only adoption claim. |
+
+Discovery's bounded-work and directory-walk helpers are neutral. Graph parser
+service/environment, typed extraction, graph cache/codec and facts analyses have
+a distinct dependency closure and remain outside M11a. Canonical parity wrappers
+currently resolve pinned binaries and invoke facts/parity CLIs; M11a changes no
+wrapper or published binary contract.

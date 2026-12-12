@@ -261,6 +261,7 @@ describe "async cache persistence" do
     repo_key = "coalesced-snapshot-spec"
     entered = Channel(Bool).new(1)
     release = Channel(Bool).new(1)
+    enqueued = Channel(Bool).new(2)
     finished = Channel(Bool).new(2)
     hook_mutex = Mutex.new
     write_count = 0
@@ -282,14 +283,17 @@ describe "async cache persistence" do
 
       GraphCache.save_snapshot_async("retry", first, cache_dir, repo_key: repo_key)
       entered.receive
+      GraphCache.set_after_snapshot_enqueue_hook_for_test { enqueued.send(true) }
       spawn do
         GraphCache.save_snapshot_async_and_wait("retry", first, cache_dir, repo_key: repo_key)
         finished.send(true)
       end
+      enqueued.receive
       spawn do
         GraphCache.save_snapshot_async_and_wait("retry", latest, cache_dir, repo_key: repo_key)
         finished.send(true)
       end
+      enqueued.receive
 
       release.send(true)
       finished.receive.should be_true
@@ -300,6 +304,7 @@ describe "async cache persistence" do
       snapshot.not_nil!.defines.map(&.name).should eq(["latest"])
     ensure
       release.send(true) unless release.closed?
+      GraphCache.clear_after_snapshot_enqueue_hook_for_test
       GraphCache.clear_before_snapshot_write_hook_for_test
       GraphCache.flush_snapshot_writes
       FileUtils.rm_rf(tmpdir)
