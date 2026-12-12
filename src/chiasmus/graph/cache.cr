@@ -9,15 +9,14 @@ require "openssl"
 require "./types"
 require "./graph_codec"
 require "./sqlite_cache_store"
+require "../../porting/extraction_cache"
 require "tree-sitter-manager"
 require "tracing"
 
 module Chiasmus
   module Graph
-    DEFAULT_MAX_BYTES = 64 * 1024 * 1024 # 64 MB
-    # Bump when cached graph or discovery output changes.
-    # Version 7 adds Ruby graph definitions.
-    EXTRACTION_CACHE_VERSION = "7"
+    DEFAULT_MAX_BYTES        = Porting::ExtractionCache::DEFAULT_MAX_BYTES
+    EXTRACTION_CACHE_VERSION = Porting::ExtractionCache::VERSION
 
     # A durable receipt for an asynchronously requested named snapshot. The
     # snapshot JSON remains the authoritative graph data; this small sidecar
@@ -66,10 +65,6 @@ module Chiasmus
 
       private alias AsyncWriteRequest = FileCacheWriteRequest | FlushRequest
       private alias AsyncSnapshotWriteRequest = SnapshotWriteRequest | SnapshotFlushRequest
-      private record GitRepoContext,
-        repo_root : String,
-        common_dir : String
-
       private record CacheIdentity,
         manifest_path : String,
         hash : String,
@@ -86,9 +81,7 @@ module Chiasmus
       @@before_file_cache_write_hook : Proc(Nil)? = nil
       @@before_snapshot_write_hook : Proc(Nil)? = nil
       @@after_snapshot_enqueue_hook : Proc(Nil)? = nil
-      @@store_mutex = Mutex.new
-      @@stores = Hash(String, SQLiteCacheStore).new
-      @@stores_closed = false
+      private EXTRACTION_CACHE = Porting::ExtractionCache.new
 
       # SHA-256(extraction schema version + \0 + content + \0 + path) → hex
       # digest. This rejects stale per-file payloads after extractor changes.
@@ -104,16 +97,15 @@ module Chiasmus
       end
 
       def default_repo_key(cwd : String = Dir.current) : String
-        key_source = git_repo_context_for(cwd).try(&.common_dir) || canonical_path(cwd)
-        OpenSSL::Digest.new("SHA256").update(key_source).final.hexstring[0, 16]
+        Porting::ExtractionCache.default_repo_key(cwd)
       end
 
       # A checkout-independent path for occurrence provenance when the file
       # belongs to a Git worktree. Absolute non-repository paths have no safe
       # logical identity until a caller supplies an explicit source root.
       def logical_source_path(path : String) : String?
-        if context = git_repo_context_for(path)
-          return repo_relative_path(context.repo_root, path)
+        if context = Porting::RepositoryIdentity.context_for(path)
+          return Porting::RepositoryIdentity.relative_path(context.repo_root, path)
         end
         return nil if Path.new(path).absolute?
         path
@@ -142,15 +134,11 @@ module Chiasmus
       end
 
       def resolve_cache_paths(cache_dir : String, repo_key : String? = nil) : Hash(String, String)
-        repo_key = resolve_repo_key(repo_key)
-        repo_dir = File.join(cache_dir, repo_key)
-        {
-          "cache_dir"     => cache_dir,
-          "repo_dir"      => repo_dir,
-          "files_dir"     => File.join(repo_dir, "files"),
-          "manifest_path" => File.join(repo_dir, "manifest.json"),
-          "database_path" => File.join(repo_dir, "graph-cache.sqlite3"),
-        }
+        Porting::ExtractionCache.resolve_cache_paths(cache_dir, resolve_repo_key(repo_key))
+      end
+
+      def extraction_cache : Porting::ExtractionCache
+        EXTRACTION_CACHE
       end
 
       # Check which files are cached. Returns {hits: [...], misses: [...]}.
@@ -162,7 +150,7 @@ module Chiasmus
       ) : NamedTuple(hits: Array(NamedTuple(path: String, graph: CodeGraph)), misses: Array(NamedTuple(path: String, content: String)))
         paths = resolve_cache_paths(cache_dir, repo_key)
         identities = build_cache_identities(files)
-        store = sqlite_store(paths["database_path"])
+        store = EXTRACTION_CACHE.open_store(paths["database_path"])
         cached_entries = store.fetch_many(identities.map do |identity|
           {path: identity.manifest_path, content_hash: identity.hash}
         end)
@@ -193,17 +181,11 @@ module Chiasmus
       # Store a versioned per-file extraction projection alongside, but not in
       # place of, the legacy graph entry. The caller owns the payload schema.
       def fetch_extraction_payload(path : String, content : String, language : String, fingerprint : String, cache_dir : String, repo_key : String? = nil) : NamedTuple(payload: String, origin_path: String)?
-        key = extraction_cache_key(path, language, fingerprint, content)
-        entry = sqlite_store(resolve_cache_paths(cache_dir, repo_key)["database_path"]).fetch(key[:path], key[:hash])
-        entry ? {payload: entry.payload, origin_path: entry.origin_path} : nil
+        EXTRACTION_CACHE.fetch(path, content, language, fingerprint, cache_dir, resolve_repo_key(repo_key))
       end
 
       def save_extraction_payload(path : String, content : String, language : String, fingerprint : String, payload : String, cache_dir : String, repo_key : String? = nil, max_bytes : Int32 = DEFAULT_MAX_BYTES) : Nil
-        key = extraction_cache_key(path, language, fingerprint, content)
-        entry = SQLiteCacheEntry.new(key[:path], key[:hash], path, payload, payload.bytesize.to_i64, Time.utc.to_unix_ms)
-        store = sqlite_store(resolve_cache_paths(cache_dir, repo_key)["database_path"])
-        store.apply_batch([entry], [] of String)
-        store.evict_over_budget(max_bytes)
+        EXTRACTION_CACHE.save(path, content, language, fingerprint, payload, cache_dir, resolve_repo_key(repo_key), max_bytes)
       end
 
       def rewrite_extraction_graph_paths(graph : CodeGraph, from_path : String, to_path : String) : CodeGraph
@@ -227,7 +209,7 @@ module Chiasmus
           payload = GraphCodec.encode(item[:graph])
           SQLiteCacheEntry.new(identity.manifest_path, identity.hash, identity.origin_path, payload, payload.bytesize.to_i64, now)
         end
-        store = sqlite_store(paths["database_path"])
+        store = EXTRACTION_CACHE.open_store(paths["database_path"])
         store.apply_batch(entries, [] of String)
         store.evict_over_budget(max_bytes)
       end
@@ -243,12 +225,12 @@ module Chiasmus
       end
 
       def evict_lru(cache_dir : String, repo_key : String? = nil, max_bytes : Int32 = DEFAULT_MAX_BYTES) : Nil
-        sqlite_store(resolve_cache_paths(cache_dir, repo_key)["database_path"]).evict_over_budget(max_bytes)
+        EXTRACTION_CACHE.open_store(resolve_cache_paths(cache_dir, repo_key)["database_path"]).evict_over_budget(max_bytes)
       end
 
       def clear_repo_cache(cache_dir : String, repo_key : String? = nil) : Nil
         paths = resolve_cache_paths(cache_dir, repo_key)
-        close_sqlite_store(paths["database_path"])
+        EXTRACTION_CACHE.close_store(paths["database_path"])
         FileUtils.rm_rf(paths["repo_dir"]) rescue nil
       end
 
@@ -266,16 +248,16 @@ module Chiasmus
         paths = resolve_cache_paths(cache_dir, repo_key)
         # Resolve the Git context once per directory. A large deletion batch
         # otherwise walks the tree from every file up to the repository root.
-        contexts = {} of String => GitRepoContext?
+        contexts = {} of String => Porting::RepositoryIdentity::Context?
         keys = file_paths.map do |abs_path|
           dir = File.dirname(abs_path)
-          context = contexts.fetch(dir) { contexts[dir] = git_repo_context_for(abs_path) }
-          context.try { |ctx| repo_relative_path(ctx.repo_root, abs_path) } || abs_path
+          context = contexts.fetch(dir) { contexts[dir] = Porting::RepositoryIdentity.context_for(abs_path) }
+          context.try { |ctx| Porting::RepositoryIdentity.relative_path(ctx.repo_root, abs_path) } || abs_path
         end.uniq!
         extraction_keys = keys.flat_map do |key|
           SHARED_EXTRACTION_LANGUAGES.map { |language| "extraction:#{language}:#{key}" }.to_a
         end
-        sqlite_store(paths["database_path"]).apply_batch([] of SQLiteCacheEntry, keys + extraction_keys)
+        EXTRACTION_CACHE.open_store(paths["database_path"]).apply_batch([] of SQLiteCacheEntry, keys + extraction_keys)
       end
 
       # --- Snapshots ---
@@ -419,41 +401,15 @@ module Chiasmus
         @@writer_mutex.synchronize { @@after_snapshot_enqueue_hook = nil }
       end
 
-      # Close every open file-cache store.
-      #
-      # Block new checkouts before closing handles. A caller that already holds
-      # a store is protected by the store's operation leases: close waits for
-      # active operations, and later operations raise CacheClosedError. Keep the
-      # map populated until all closes finish.
       def close_file_cache_stores : Nil
-        stores = @@store_mutex.synchronize do
-          @@stores_closed = true
-          @@stores.values
-        end
-        stores.each(&.close)
-        @@store_mutex.synchronize { @@stores.clear }
+        EXTRACTION_CACHE.close
       end
 
-      # Specs share this process-wide cache; reset the closed state so a suite
-      # that closed the stores can keep using them.
       def close_file_cache_stores_for_test : Nil
-        close_file_cache_stores
-        @@store_mutex.synchronize { @@stores_closed = false }
+        EXTRACTION_CACHE.reset_for_test
       end
 
       # --- Private helpers ---
-
-      private def sqlite_store(database_path : String) : SQLiteCacheStore
-        @@store_mutex.synchronize do
-          raise CacheClosedError.new("graph cache stores are closed") if @@stores_closed
-          @@stores[database_path] ||= SQLiteCacheStore.new(database_path)
-        end
-      end
-
-      private def close_sqlite_store(database_path : String) : Nil
-        store = @@store_mutex.synchronize { @@stores.delete(database_path) }
-        store.try(&.close)
-      end
 
       private def async_write_channel : Channel(AsyncWriteRequest)
         @@writer_mutex.synchronize do
@@ -612,7 +568,7 @@ module Chiasmus
       end
 
       private def snapshot_target_key(name : String, cache_dir : String, repo_key : String?) : String
-        "#{canonical_path(cache_dir)}\u0000#{resolve_repo_key(repo_key)}\u0000#{name}"
+        "#{Porting::RepositoryIdentity.canonical_path(cache_dir)}\u0000#{resolve_repo_key(repo_key)}\u0000#{name}"
       end
 
       private def snapshot_status_path(name : String, cache_dir : String, repo_key : String?) : String
@@ -650,13 +606,13 @@ module Chiasmus
 
       private def build_cache_identities(files : Array(CacheLookupItem)) : Array(CacheIdentity)
         identities = Array(CacheIdentity?).new(files.size, nil)
-        repo_groups = Hash(String, Array(NamedTuple(index: Int32, file: CacheLookupItem, rel_path: String, context: GitRepoContext))).new do |hash, key|
-          hash[key] = [] of NamedTuple(index: Int32, file: CacheLookupItem, rel_path: String, context: GitRepoContext)
+        repo_groups = Hash(String, Array(NamedTuple(index: Int32, file: CacheLookupItem, rel_path: String, context: Porting::RepositoryIdentity::Context))).new do |hash, key|
+          hash[key] = [] of NamedTuple(index: Int32, file: CacheLookupItem, rel_path: String, context: Porting::RepositoryIdentity::Context)
         end
 
         files.each_with_index do |file_info, index|
-          if context = git_repo_context_for(file_info[:path])
-            if rel_path = repo_relative_path(context.repo_root, file_info[:path])
+          if context = Porting::RepositoryIdentity.context_for(file_info[:path])
+            if rel_path = Porting::RepositoryIdentity.relative_path(context.repo_root, file_info[:path])
               repo_groups[context.repo_root] << {index: index.to_i32, file: file_info, rel_path: rel_path, context: context}
               next
             end
@@ -711,22 +667,6 @@ module Chiasmus
           .hexstring
       end
 
-      private def extraction_cache_key(path : String, language : String, fingerprint : String, content : String) : NamedTuple(path: String, hash: String)
-        logical_path = if context = git_repo_context_for(path)
-                         repo_relative_path(context.repo_root, path) || path
-                       else
-                         path
-                       end
-        hash = OpenSSL::Digest.new("SHA256")
-          .update(EXTRACTION_CACHE_VERSION)
-          .update("\u0000")
-          .update(fingerprint)
-          .update("\u0000")
-          .update(content)
-          .final.hexstring
-        {path: "extraction:#{language}:#{logical_path}", hash: hash}
-      end
-
       private def rewrite_cached_graph_paths(graph : CodeGraph, from_path : String, to_path : String) : CodeGraph
         return graph if from_path == to_path
 
@@ -762,66 +702,6 @@ module Chiasmus
           files: files,
           type_info: type_info
         )
-      end
-
-      private def git_repo_context_for(path : String) : GitRepoContext?
-        current = canonical_path(Dir.exists?(path) ? path : File.dirname(path))
-
-        loop do
-          git_entry = File.join(current, ".git")
-          if Dir.exists?(git_entry)
-            git_dir = canonical_path(git_entry)
-            if File.file?(File.join(git_dir, "HEAD"))
-              return GitRepoContext.new(repo_root: current, common_dir: git_common_dir_for(git_dir))
-            end
-          end
-
-          if File.file?(git_entry)
-            if git_dir = parse_git_dir_pointer(git_entry)
-              return GitRepoContext.new(repo_root: current, common_dir: git_common_dir_for(git_dir))
-            end
-          end
-
-          parent = File.dirname(current)
-          return nil if parent == current
-          current = parent
-        end
-      rescue
-        nil
-      end
-
-      private def parse_git_dir_pointer(git_file : String) : String?
-        line = File.read_lines(git_file).first?
-        return nil unless line
-        prefix = "gitdir: "
-        return nil unless line.starts_with?(prefix)
-        canonical_path(File.expand_path(line[prefix.size..], File.dirname(git_file)))
-      rescue
-        nil
-      end
-
-      private def git_common_dir_for(git_dir : String) : String
-        common_dir_file = File.join(git_dir, "commondir")
-        return canonical_path(git_dir) unless File.file?(common_dir_file)
-        rel_path = File.read(common_dir_file).strip
-        return canonical_path(git_dir) if rel_path.empty?
-        canonical_path(File.expand_path(rel_path, git_dir))
-      rescue
-        canonical_path(git_dir)
-      end
-
-      private def repo_relative_path(repo_root : String, abs_path : String) : String?
-        root = canonical_path(repo_root)
-        path = canonical_path(abs_path)
-        prefix = "#{root}/"
-        return nil unless path.starts_with?(prefix)
-        path.byte_slice(prefix.bytesize, path.bytesize - prefix.bytesize)
-      end
-
-      private def canonical_path(path : String) : String
-        File.realpath(path)
-      rescue
-        File.expand_path(path)
       end
 
       private def git_dirty_paths(repo_root : String, rel_paths : Array(String)) : Set(String)

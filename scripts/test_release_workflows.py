@@ -81,8 +81,10 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("uses: actions/upload-artifact@", build)
 
     def test_release_manifest_matches_graph_cache_version(self) -> None:
-        cache_source = (ROOT / "src" / "chiasmus" / "graph" / "cache.cr").read_text()
-        cache_version = re.search(r'(?m)^\s*EXTRACTION_CACHE_VERSION\s*=\s*"([^"]+)"', cache_source)
+        hosted_cache = (ROOT / "src" / "chiasmus" / "graph" / "cache.cr").read_text()
+        self.assertRegex(hosted_cache, r"(?m)^\s*EXTRACTION_CACHE_VERSION\s*=\s*Porting::ExtractionCache::VERSION\s*$")
+        cache_source = (ROOT / "src" / "porting" / "extraction_cache.cr").read_text()
+        cache_version = re.search(r'(?m)^\s*VERSION\s*=\s*"([^"]+)"\s*$', cache_source)
         self.assertIsNotNone(cache_version)
         schemas_argument = re.search(r"--schemas-json '([^']+)'", self.release)
         self.assertIsNotNone(schemas_argument)

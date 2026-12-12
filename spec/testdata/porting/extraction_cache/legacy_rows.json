@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "ddl": "CREATE TABLE cache_entries (\n  path TEXT PRIMARY KEY,\n  content_hash TEXT NOT NULL,\n  origin_path TEXT NOT NULL,\n  payload BLOB NOT NULL,\n  size INTEGER NOT NULL,\n  saved_at_ms INTEGER NOT NULL\n)",
+  "entries": [
+    [
+      "extraction:parity-bundle:source.pl",
+      "8790e55ada542f2e3e848eb97533b518c7bb73ba5b48d4d2ba716377c780f7ef",
+      "source.pl",
+      "{\"maps.tsv\":\"legacy replay probe\\n\",\"surfaces.tsv\":\"surfaces 🗺\\n\",\"maps.pl\":\"map(a,b).\\n\",\"port-concepts.jsonl\":\"{}\\n\",\"divergences.tsv\":\"legacy divergence\\n\"}",
+      162
+    ],
+    [
+      "extraction:ruby:source.pl",
+      "19a1e847392f2a7664148a27d52046eab0ab76ff712bca72ebebcaff81e3adef",
+      "source.pl",
+      "{\"legacy\":true}\n",
+      16
+    ]
+  ]
+}

@@ -28,8 +28,9 @@ planning inputs, dependency/cycle diagnostics and advisory freshness.
 The eventual shard name and repository are deliberately undecided.
 
 **Current implementation:** [M11a optional native discovery](porting-module-m11a.md)
-is complete. Next is [M11b parser/cache extraction](porting-module-m11b.md), then
-M11c standalone command/skill adoption. [M11](porting-module-m11.md) remains open.
+and [M11b1 standalone persistent cache](porting-module-m11b1.md) are complete.
+Next is [M11b2 parser lifecycle/configuration](porting-module-m11b2.md), then typed
+projections and M11c adoption. [M11](porting-module-m11.md) remains open.
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
@@ -158,7 +159,8 @@ Required architecture checks accumulate with the implementation:
 M1–M10 establish the standalone boundary, discovery, inventory reads,
 reconciliation, transactional updates, executed verification and guarded
 completion, baseline refresh, reviewed identity migration and deterministic
-planning. M11a adds optional native discovery; M11b/M11c and M12 remain open. Existing code gates at release
+planning. M11a adds native discovery and M11b1 standalone caching; parser/typed
+projections, M11c and M12 remain open. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -180,4 +182,6 @@ schema-v3 publication, retirement history and reviewed alias migration.
 planner artifacts and explicit evidence/dependency planning contracts.
 [M11a's checkpoint](porting-module-m11a.md) records 1,824-example gates, the
 isolated native consumer and unchanged cache/provider/CLI contracts.
-[M11b's handoff](porting-module-m11b.md) is next.
+[M11b1's checkpoint](porting-module-m11b1.md) records 1,825-example gates and
+standalone cache/row-byte/lifecycle compatibility. [M11b2](porting-module-m11b2.md)
+is next.

@@ -2,10 +2,15 @@
 
 ## Where we are
 
-**Current focus:** M11a optional standalone native discovery is complete.
+**Current focus:** M11b1 standalone opaque extraction/bundle cache is complete.
+[M11b1 evidence](porting-module-m11b1.md) and [cache decisions](design/porting-extraction-cache-m11b1.md)
+record shared persistence, isolated row-byte compatibility and asynchronous calls.
+Next is [M11b2 parser lifecycle/configuration](porting-module-m11b2.md).
+M11b/M11 remain open for parser, typed projections and adoption.
+M11a is complete at `72875a4`.
 [M11a evidence](porting-module-m11a.md) and [native decisions](design/porting-native-discovery-m11a.md)
 record the shared backend, compatibility facade and isolated native consumer.
-Next is [M11b parser/cache extraction](porting-module-m11b.md).
+The [M11b handoff](porting-module-m11b.md) owns the remaining backend sequence.
 [M11](porting-module-m11.md) remains open; CLI/skill adoption follows in M11c.
 M10 is complete at `1e44b01`. Prerequisite cache-test ordering was repaired in
 `53ca9a5` without weakening either waiter or the exact latest/two-write assertions.
@@ -29,16 +34,18 @@ joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M11b, standalone parser/cache backend extraction. Writes and guarded
+Next is M11b2, standalone parser lifecycle/configuration. Writes and guarded
 completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-11, M11a):** `make lint` passes (248 files); `make test` passes
-(1,824 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Current gates (2026-12-12, M11b1):** `make lint` passes (252 files); `make test` passes
+(1,825 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
 97 standalone specs; the optional native gate passes two rejection tests and
 an isolated consumer with exact native/regex/failure outputs and 19 signatures.
+The optional cache gate passes two rejection tests, legacy schema/raw-row replay,
+input/directory capture, concurrent writers, lease/shutdown and contention checks.
 All 13 planner artifacts and seven pre/post discovery CLI cases remain byte-identical. Twenty-six SQLite adapter specs pass on normal local temporary
 storage and the external SSD, including independent writers, pre/post-COMMIT
 process aborts, receipt restart, guarded completion and reviewed baseline migration. The native process backend
@@ -47,8 +54,8 @@ source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3
 Python comparison/release tests (46) and existing bundle/cache fixtures pass.
 The full suite uses normal system temporary storage; it requires localhost
 fixture binding outside the sandbox. No assertions were weakened.
-Only the `extractFromTree` Crystal implementation ref/note moved; no upstream
-identity, status, parser choice or identity scheme changed.
+Seven cache implementation refs/names moved mechanically; no upstream ID/kind/
+status, parser choice, dependency manifest or identity scheme changed.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
 ([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
@@ -69,9 +76,11 @@ or offline v0.3.4 caches need an explicit toolchain update.
    identity migration, preserving history. See [the checkpoint](porting-module-m9.md).
 6. [x] Implement M10: deterministic work planning; see [the checkpoint](porting-module-m10.md).
 7. [x] Implement [M11a optional native discovery](porting-module-m11a.md).
-8. [ ] Follow [M11b parser/cache extraction](porting-module-m11b.md), then
+8. [x] Implement [M11b1 standalone persistent cache](porting-module-m11b1.md).
+9. [ ] Follow [M11b2 parser lifecycle/configuration](porting-module-m11b2.md),
+   then [remaining typed projections](porting-module-m11b.md) and
    [M11c standalone commands and canonical skill adoption](porting-module-m11.md).
-9. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+10. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.
@@ -133,7 +142,8 @@ adapter; [M7](porting-module-m7.md) adds execution, receipts and freshness.
 [M8](porting-module-m8.md) adds assessment and guarded completion;
 [M9](porting-module-m9.md) adds reviewed refresh/migration;
 [M10](porting-module-m10.md) adds deterministic planning;
-[M11a](porting-module-m11a.md) adds the optional native backend. M11b is next. No live ledger migration occurred.
+[M11a](porting-module-m11a.md) adds the optional native backend;
+[M11b1](porting-module-m11b1.md) adds standalone caching. M11b2 is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

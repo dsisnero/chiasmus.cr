@@ -1,6 +1,6 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-11. M1–M10 and M11a are implemented;
+**Status:** staged design, updated 2026-12-12. M1–M10, M11a and M11b1 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
@@ -19,7 +19,9 @@ baseline proposals and explicit reviewed identity migration through opt-in SQLit
 heuristics, explicit work constraints, evidence-aware readiness and freshness.
 [M11a native discovery decisions](porting-native-discovery-m11a.md) describe the
 implemented optional backend and shared compatibility entrypoints.
-[M11b parser/cache extraction](../porting-module-m11b.md) is next; M11 stays open.
+[M11b1 cache decisions](porting-extraction-cache-m11b1.md) describe the implemented
+optional extraction/bundle store with shared hosted persistence and async use.
+[M11b2 parser lifecycle](../porting-module-m11b2.md) is next; M11 stays open.
 
 ## Boundary and dependency direction
 

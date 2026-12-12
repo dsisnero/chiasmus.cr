@@ -137,3 +137,12 @@ It requires the checkout's Ruby grammar and native tree-sitter runtime. Set
 `PORTING_DISCOVERY_GRAMMAR_DIR` to use another explicit grammar directory;
 the test never downloads grammars or installs tools. See
 [M11a decisions](../plans/design/porting-native-discovery-m11a.md).
+
+`make test-porting-extraction-cache` compiles a separate cache consumer using
+only the optional cache sources, `sqlite3`/`db` and stdlib. It checks captured
+pre-extraction schema/rows, bundle validation and size limits, directory/input
+capture, concurrent writers, leases, shutdown and SQLite contention. On Crystal
+1.21+, asynchronous cache work uses two dedicated workers; the 1.20 cooperative
+fallback is not a guarantee against native lock waits blocking that context.
+Two rejection tests prevent parser/application/ledger imports. See
+[M11b1 decisions](../plans/design/porting-extraction-cache-m11b1.md).
