@@ -1,6 +1,6 @@
 # M11b2 handoff: standalone parser lifecycle and configuration
 
-**Status: not started.** Read [parity.md](parity.md), [M11b](porting-module-m11b.md)
+**Status: in progress (2026-12-12); lifecycle repair first.** Read [parity.md](parity.md), [M11b](porting-module-m11b.md)
 and the completed backend decisions before implementation.
 
 ## Deliverable and required audit
@@ -44,3 +44,47 @@ Typed graph/facts/cache projections remain M11b3; general graph analysis stays
 hosted. Standalone command/configuration and skill adoption remain M11c, release
 M12. No vendor bump, live ledger or identity/parser/kind migration, global install
 or untracked issue-note changes.
+
+## Audited implementation sequence
+
+Baseline passes lint 252 files, all 1,825 examples and strict inventory/ref 867,
+source 867, tests 1,603 with cached native v0.3.5. Pre-change captures retain
+extension order, logical/grammar pairs, Ruby parse/tree/borrowed discovery,
+unsupported/missing/timeout error details and existing parser/provider identity.
+
+1. Commit a prerequisite hosted lifecycle repair separately: detach and terminally
+   cancel pending language waiters on clear/shutdown; prevent old loader success
+   or failure from populating caches or removing/notifying fresh same-key waiters.
+   Rotate parse-runner cache ownership and fence supported-list cache publication.
+   Already-admitted parse/support work may finish to its original caller but
+   cannot republish into a new generation. Buffer terminal channels; a closed
+   abandoned waiter cannot break sibling delivery. Async setup exceptions become
+   typed failures while direct init/sync parse retain existing exceptions and
+   serialized initialization semantics. Use deterministic collaborator barriers.
+2. Move the repaired service once into an optional parser backend with explicit
+   language bindings, prebuilt grammar directory and native ownership. Hosted
+   resolver/environment/gateway preserve adapter precedence, manager/XDG defaults
+   and compatibility entrypoints. Standalone defaults never search global grammar
+   state, auto-download or create user configuration. Reuse pinned native loading
+   and M11a borrowed-tree discovery rather than an alternate parser pipeline.
+
+The external manager is process-global and initializes its cache root once;
+constructing pretend independent managed instances cannot provide isolation.
+A root-isolated offline prebuilt-grammar gateway uses explicit library paths;
+managed setup remains a hosted or explicitly injected capability.
+
+## Prerequisite repair evidence
+
+The hosted lifecycle repair passes 24 focused parser/concurrency examples (six
+new deterministic cases), lint 252 files, full 1,831 examples with zero failures/
+errors/pending, server no-codegen and strict inventory/ref 867. Source/test
+parity remain 867/1,603 with cached native v0.3.5. No assertions were weakened.
+The pre-change probe reproduces old waiters timing out and a fresh waiter/cache
+receiving the old resolver's result after both clear and shutdown. The repair
+keeps synchronous setup/parse exceptions, gives asynchronous setup failures typed
+results and permits already-admitted parse/support work to finish only for its
+original caller/cache ownership.
+
+[Parser decisions](design/porting-parser-m11b2.md) record the repair semantics and
+planned explicit standalone boundary. The backend move remains to be implemented
+and verified after the repair commit.

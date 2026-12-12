@@ -143,6 +143,8 @@ module Chiasmus
       end
 
       class Service
+        alias LanguageResult = TreeSitterManager::Result(TreeSitter::Language?)
+
         getter grammar_cache, pending_requests
         getter supported_languages_cache
 
@@ -156,18 +158,12 @@ module Chiasmus
           @initialized = false
           @state_mutex = Mutex.new
           @grammar_cache = {} of String => TreeSitter::Language?
-          @pending_requests = {} of String => Array(Channel(TreeSitterManager::Result(TreeSitter::Language?)))
+          @pending_requests = {} of String => Array(Channel(LanguageResult))
           @supported_languages_cache = nil.as(Array(String)?)
         end
 
         def init(cache_dir : String? = nil) : Nil
-          @state_mutex.synchronize do
-            return if @initialized
-
-            @environment.ensure_tree_sitter_config
-            @grammar_gateway.init(cache_dir)
-            @initialized = true
-          end
+          @state_mutex.synchronize { init_locked(cache_dir) }
         end
 
         def get_language_for_file(file_path : String) : String?
@@ -183,69 +179,47 @@ module Chiasmus
         end
 
         def parse_async(content : String, file_path : String, timeout_ms : Int32 = 30_000) : Channel(TreeSitterManager::Result(ParseArtifact))
-          init unless initialized?
-
-          result_channel = Channel(TreeSitterManager::Result(ParseArtifact)).new
-
-          spawn do
-            result_channel.send(to_parse_result(parse_runner.run(content, file_path, timeout_ms)))
+          result_channel = Channel(TreeSitterManager::Result(ParseArtifact)).new(1)
+          runner = begin
+            parse_runner
+          rescue ex
+            result_channel.send(TreeSitterManager::Result(ParseArtifact).failure(
+              "Parser setup failed: #{ex.message}",
+              {"file_path" => file_path, "exception" => ex.class.to_s}
+            ))
+            return result_channel
           end
 
+          spawn { send_result(result_channel, to_parse_result(runner.run(content, file_path, timeout_ms))) }
           result_channel
         end
 
         def parse(content : String, file_path : String, timeout_ms : Int32 = 30_000) : TreeSitter::Tree?
-          init unless initialized?
           parse_runner.run(content, file_path, timeout_ms).tree
         end
 
-        def get_language_async(language : String, timeout_ms : Int32 = 60_000) : Channel(TreeSitterManager::Result(TreeSitter::Language?))
-          init unless initialized?
-
-          resolved = nil.as(Channel(TreeSitterManager::Result(TreeSitter::Language?))?)
-          spawn_resolution = false
-
-          @state_mutex.synchronize do
-            if cached = @grammar_cache[language]?
-              resolved = resolved_language_channel(cached)
-              next
-            end
-
-            if waiters = @pending_requests[language]?
-              channel = Channel(TreeSitterManager::Result(TreeSitter::Language?)).new(1)
-              waiters << channel
-              resolved = channel
-              next
-            end
-
-            result_channel = Channel(TreeSitterManager::Result(TreeSitter::Language?)).new(1)
-            @pending_requests[language] = [result_channel]
-            resolved = result_channel
-            spawn_resolution = true
-          end
-
-          if spawn_resolution
-            spawn do
-              resolve_language(language, timeout_ms)
-            end
-          end
-
-          resolved || raise "expected language result channel"
+        def get_language_async(language : String, timeout_ms : Int32 = 60_000) : Channel(LanguageResult)
+          request_language(language, timeout_ms)
+        rescue ex
+          channel = Channel(LanguageResult).new(1)
+          channel.send(LanguageResult.failure(
+            "Parser setup failed: #{ex.message}",
+            {"language" => language, "exception" => ex.class.to_s}
+          ))
+          channel
         end
 
         def get_language(language : String, timeout_ms : Int32 = 60_000) : TreeSitter::Language?
-          result = TreeSitterManager::Timeout.with_timeout_async(timeout_ms, get_language_async(language, timeout_ms))
+          result = TreeSitterManager::Timeout.with_timeout_async(timeout_ms, request_language(language, timeout_ms))
           return nil unless result && result.success?
 
           result.value
         end
 
         def supports_language_async?(language : String) : Channel(Bool)
-          channel = Channel(Bool).new
-
-          spawn do
-            channel.send(compute_support(language))
-          end
+          channel = Channel(Bool).new(1)
+          cache = @state_mutex.synchronize { @grammar_cache }
+          spawn { send_result(channel, compute_support(language, cache)) }
 
           channel
         end
@@ -255,11 +229,9 @@ module Chiasmus
         end
 
         def supported_languages_async : Channel(Array(String))
-          channel = Channel(Array(String)).new
-
-          spawn do
-            channel.send(compute_supported_languages)
-          end
+          channel = Channel(Array(String)).new(1)
+          cache, supported = @state_mutex.synchronize { {@grammar_cache, @supported_languages_cache} }
+          spawn { send_result(channel, supported || compute_supported_languages(cache)) }
 
           channel
         end
@@ -269,20 +241,11 @@ module Chiasmus
         end
 
         def clear_cache : Nil
-          @state_mutex.synchronize do
-            @grammar_cache.clear
-            @pending_requests.clear
-            @supported_languages_cache = nil
-          end
+          invalidate("Parser cache cleared")
         end
 
         def shutdown : Nil
-          @state_mutex.synchronize do
-            @grammar_cache.clear
-            @pending_requests.clear
-            @supported_languages_cache = nil
-            @initialized = false
-          end
+          invalidate("Parser service shut down", shutdown: true)
         end
 
         def reset_for_test : Nil
@@ -302,7 +265,26 @@ module Chiasmus
         end
 
         def notify_for_test(language : String, result : TreeSitterManager::Result(TreeSitter::Language?)) : Nil
-          notify_waiters(language, result)
+          waiters = @state_mutex.synchronize { @pending_requests.delete(language) }
+          waiters.try(&.each { |waiter| send_result(waiter, result) })
+        end
+
+        private def invalidate(reason : String, *, shutdown : Bool = false) : Nil
+          pending = @state_mutex.synchronize do
+            # Admitted parses may finish for their own callers. Any language
+            # they load belongs to the cache that existed when they began.
+            @grammar_cache = {} of String => TreeSitter::Language?
+            @supported_languages_cache = nil
+            @initialized = false if shutdown
+            detached = @pending_requests
+            @pending_requests = {} of String => Array(Channel(LanguageResult))
+            detached
+          end
+
+          pending.each do |language, waiters|
+            result = LanguageResult.failure(reason, {"language" => language})
+            waiters.each { |waiter| send_result(waiter, result) }
+          end
         end
 
         private def to_parse_result(outcome : ParseOutcome) : TreeSitterManager::Result(ParseArtifact)
@@ -313,63 +295,86 @@ module Chiasmus
           end
         end
 
-        private def resolve_language(language : String, timeout_ms : Int32) : Nil
-          lang = try_load_language(language)
-          if lang
-            @state_mutex.synchronize { @grammar_cache[language] = lang }
-            notify_waiters(language, TreeSitterManager::Result(TreeSitter::Language?).success(lang))
-            return
+        private def request_language(language : String, timeout_ms : Int32) : Channel(LanguageResult)
+          result_channel = Channel(LanguageResult).new(1)
+          @state_mutex.synchronize do
+            init_locked
+
+            if cached = @grammar_cache[language]?
+              result_channel.send(LanguageResult.success(cached))
+              return result_channel
+            end
+
+            if waiters = @pending_requests[language]?
+              waiters << result_channel
+              return result_channel
+            end
+
+            waiters = [result_channel]
+            @pending_requests[language] = waiters
+            spawn resolve_language(language, timeout_ms, waiters)
+          end
+
+          result_channel
+        end
+
+        private def resolve_language(language : String, timeout_ms : Int32, waiters : Array(Channel(LanguageResult))) : Nil
+          result = language_result(language, timeout_ms)
+          completed = @state_mutex.synchronize do
+            active = @pending_requests[language]?
+            if active && active.same?(waiters)
+              if lang = result.value
+                @grammar_cache[language] = lang
+              end
+              @pending_requests.delete(language)
+            end
+          end
+          completed.try(&.each { |waiter| send_result(waiter, result) })
+        end
+
+        private def language_result(language : String, timeout_ms : Int32) : LanguageResult
+          if lang = try_load_language(language)
+            return LanguageResult.success(lang)
           end
 
           ensure_channel = @grammar_gateway.ensure_grammar_async(language, timeout_ms)
           ensure_result = TreeSitterManager::Timeout.with_timeout_async(timeout_ms, ensure_channel)
 
           unless ensure_result
-            notify_waiters(language, TreeSitterManager::Result(TreeSitter::Language?).failure(
-              "Timeout ensuring grammar",
-              {"language" => language, "timeout_ms" => timeout_ms.to_s}
-            ))
-            return
+            return LanguageResult.failure("Timeout ensuring grammar", {"language" => language, "timeout_ms" => timeout_ms.to_s})
           end
 
           if ensure_result.failure?
-            notify_waiters(language, TreeSitterManager::Result(TreeSitter::Language?).failure(
-              "Failed to ensure grammar: #{ensure_result.error}",
-              ensure_result.details.merge({"language" => language})
-            ))
-            return
+            return LanguageResult.failure("Failed to ensure grammar: #{ensure_result.error}", ensure_result.details.merge({"language" => language}))
           end
 
-          final_lang = try_load_language(language)
-          if final_lang
-            @state_mutex.synchronize { @grammar_cache[language] = final_lang }
-            notify_waiters(language, TreeSitterManager::Result(TreeSitter::Language?).success(final_lang))
+          if lang = try_load_language(language)
+            LanguageResult.success(lang)
           else
-            notify_waiters(language, TreeSitterManager::Result(TreeSitter::Language?).failure(
-              "Grammar ensured but failed to load",
-              {"language" => language}
-            ))
+            LanguageResult.failure("Grammar ensured but failed to load", {"language" => language})
           end
         rescue ex
-          notify_waiters(language, TreeSitterManager::Result(TreeSitter::Language?).failure(
+          LanguageResult.failure(
             "Unexpected error getting language: #{ex.message}",
             {"language" => language, "exception" => ex.class.to_s}
-          ))
+          )
         end
 
-        private def compute_support(language : String) : Bool
+        private def report_support(channel : Channel(Bool), language : String, cache : Hash(String, TreeSitter::Language?)) : Nil
+          send_result(channel, compute_support(language, cache))
+        end
+
+        private def compute_support(language : String, cache : Hash(String, TreeSitter::Language?)) : Bool
           return false unless @resolver.known_language?(language)
-          return true if @state_mutex.synchronize { @grammar_cache[language]? }
+          return true if @state_mutex.synchronize { cache[language]? }
 
-          result = @grammar_gateway.grammar_available_async(language).receive
-          result.success? && result.value == true
+          result = @grammar_gateway.grammar_available_async(language).receive?
+          !!(result && result.success? && result.value == true)
+        rescue
+          false
         end
 
-        private def compute_supported_languages : Array(String)
-          if cached = @state_mutex.synchronize { @supported_languages_cache }
-            return cached
-          end
-
+        private def compute_supported_languages(cache : Hash(String, TreeSitter::Language?)) : Array(String)
           all_languages = @resolver.supported_languages
           supported = [] of String
 
@@ -379,31 +384,36 @@ module Chiasmus
 
           remaining = all_languages - fast_supported
           remaining.each_slice(5) do |batch|
-            batch_channels = batch.map { |language| {language, supports_language_async?(language)} }
+            batch_channels = batch.map do |language|
+              channel = Channel(Bool).new(1)
+              spawn report_support(channel, language, cache)
+              {language, channel}
+            end
             batch_channels.each do |language, supports_channel|
               supported << language if supports_channel.receive
             end
           end
 
-          @state_mutex.synchronize { @supported_languages_cache = supported }
+          @state_mutex.synchronize do
+            @supported_languages_cache = supported if @grammar_cache.same?(cache)
+          end
           supported
-        end
-
-        private def resolved_language_channel(lang : TreeSitter::Language?) : Channel(TreeSitterManager::Result(TreeSitter::Language?))
-          channel = Channel(TreeSitterManager::Result(TreeSitter::Language?)).new(1)
-          channel.send(TreeSitterManager::Result(TreeSitter::Language?).success(lang))
-          channel
+        rescue
+          [] of String
         end
 
         private def parse_runner : ParseRunner
-          ParseRunner.new(
-            @resolver,
-            @grammar_gateway,
-            @language_gateway,
-            @tree_builder,
-            @grammar_cache,
-            @state_mutex
-          )
+          @state_mutex.synchronize do
+            init_locked
+            ParseRunner.new(
+              @resolver,
+              @grammar_gateway,
+              @language_gateway,
+              @tree_builder,
+              @grammar_cache,
+              @state_mutex
+            )
+          end
         end
 
         private def try_load_language(language : String) : TreeSitter::Language?
@@ -419,14 +429,18 @@ module Chiasmus
           nil
         end
 
-        private def notify_waiters(language : String, result : TreeSitterManager::Result(TreeSitter::Language?)) : Nil
-          waiters = @state_mutex.synchronize { @pending_requests.delete(language) }
-          return unless waiters
-          waiters.each(&.send(result))
+        private def send_result(channel : Channel(T), result : T) : Nil forall T
+          channel.send(result)
+        rescue Channel::ClosedError
+          # Cancelling one result must not interrupt delivery to other callers.
         end
 
-        private def initialized? : Bool
-          @state_mutex.synchronize { @initialized }
+        private def init_locked(cache_dir : String? = nil) : Nil
+          return if @initialized
+
+          @environment.ensure_tree_sitter_config
+          @grammar_gateway.init(cache_dir)
+          @initialized = true
         end
       end
     end

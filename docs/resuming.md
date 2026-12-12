@@ -86,6 +86,8 @@ are already git-ignored.
 - `make format`, `make lint`, and `make test` delete `._*` under `src/` and
   `spec/` first, so a `._foo_spec.cr` sidecar cannot break globbing or test
   discovery.
+  Finish that cleanup before another compile: overlapping a cleanup target with
+  a globbing compiler can delete a sidecar after the compiler enumerates it.
 - If a git command prints
   `non-monotonic index .../._pack-*.idx`, clear the sidecars inside git's
   directories and rerun it:

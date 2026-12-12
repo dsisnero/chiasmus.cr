@@ -29,8 +29,9 @@ The eventual shard name and repository are deliberately undecided.
 
 **Current implementation:** [M11a optional native discovery](porting-module-m11a.md)
 and [M11b1 standalone persistent cache](porting-module-m11b1.md) are complete.
-Next is [M11b2 parser lifecycle/configuration](porting-module-m11b2.md), then typed
-projections and M11c adoption. [M11](porting-module-m11.md) remains open.
+[M11b2 parser lifecycle/configuration](porting-module-m11b2.md) is in progress,
+starting with a separate waiter/cache lifecycle repair; typed projections and
+M11c adoption follow. [M11](porting-module-m11.md) remains open.
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.

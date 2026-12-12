@@ -2,10 +2,14 @@
 
 ## Where we are
 
-**Current focus:** M11b1 standalone opaque extraction/bundle cache is complete.
+**Current focus:** M11b2 parser lifecycle/configuration is in progress. Its
+prerequisite repair now completes detached language waiters and fences stale cache
+publication. Repair gates pass lint 252, full 1,831 examples and server no-codegen;
+the standalone parser move follows. Follow [M11b2](porting-module-m11b2.md).
+M11b1 is complete at `bffa3e3`.
 [M11b1 evidence](porting-module-m11b1.md) and [cache decisions](design/porting-extraction-cache-m11b1.md)
 record shared persistence, isolated row-byte compatibility and asynchronous calls.
-Next is [M11b2 parser lifecycle/configuration](porting-module-m11b2.md).
+The [M11b2 handoff](porting-module-m11b2.md) owns this phase.
 M11b/M11 remain open for parser, typed projections and adoption.
 M11a is complete at `72875a4`.
 [M11a evidence](porting-module-m11a.md) and [native decisions](design/porting-native-discovery-m11a.md)
