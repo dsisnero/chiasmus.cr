@@ -35,6 +35,11 @@ module Porting
     InvalidCompletion
     CompletionUnsupported
     CompletionRejected
+    InvalidBaseline
+    BaselineMismatch
+    InvalidMigration
+    MigrationUnsupported
+    IdentityConflict
   end
 
   # A conflict reports the current revision when it was available.
@@ -75,7 +80,16 @@ module Porting
   end
 
   # A committed inventory and the exact immutable import, including any TSV archive.
-  record ProjectSnapshot, revision : Revision, inventory : Inventory::Snapshot, seed_json : String
+  record ProjectSnapshot, revision : Revision, inventory : Inventory::Snapshot, seed_json : String do
+    # The effective baseline may advance independently of the original import.
+    def baseline_sha256 : String
+      self.class.baseline_sha256(Inventory::JSONDocument.export(@inventory))
+    end
+
+    def self.baseline_sha256(inventory_json : String) : String
+      Digest::SHA256.hexdigest(RawJSON.object(inventory_json)["baseline"]? || "")
+    end
+  end
 
   # The exact raw row payloads proposed by a dry run or retained in update history.
   record Changeset,

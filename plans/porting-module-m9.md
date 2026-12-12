@@ -1,8 +1,10 @@
-# M9 handoff: baseline refresh and explicit identity migration
+# M9: baseline refresh and explicit identity migration
 
-**Status: not started.** Read [parity.md](parity.md) first. The
+**Status: complete (2026-12-11).** Read [parity.md](parity.md) first. The
 [module roadmap](porting-module.md) owns this phase. M4 identity/read contracts,
 M6 transactions, M7 verification and M8 completion remain the foundation.
+The [M9 decisions](design/porting-refresh-m9.md) record the manifest, reviewed
+proposal, schema and history implemented contract.
 
 ## Concrete deliverable
 
@@ -53,3 +55,49 @@ basis for carrying decisions forward.
 - Work planning, CLI/skill adoption and shard release remain M10–M12.
 - Keep optional backends outside the portable entrypoint and leave
   `issues/chiasmus-1.md` untouched and unstaged.
+
+## Implementation and evidence
+
+`Porting::BaselineRefresh` provides immutable byte-pinned manifests and pure
+versioned proposals. Required provenance includes source revision/external
+manifest digest, explicit parser/tool versions, scope and kinds. Exact survivors,
+additions, retirements, metadata changes and typed-subject conflicts are visible.
+Advisory correspondences require the same declared kind and explicit name;
+neither legacy-shaped IDs nor ambiguous candidates authorize a mapping.
+
+`Porting::Migration::Review` binds the entire proposal digest, reviewer, basis
+and one-to-one mappings. Optional SQLite v3 exposes channel-based dry-run and
+`migrate_id`, baseline artifact lookup, typed migration history/receipts and
+retired identity lookup. Each command publishes the entire reviewed active
+baseline, including all additions, retirements and alias effects shown in its
+plan. Current decisions/references carry only for exact or reviewed identities;
+incoming decision/alias claims are not authority and additions start missing.
+
+Schema v3 requires explicit seed opt-in or `upgrade_for_refresh` with an exact
+old artifact already matching the documented active metadata and typed subjects.
+Incomplete old provenance fails; no parser context is guessed. V1/V2 operations
+and immutable history/seed remain supported. Retired physical rows keep history
+foreign keys, active views omit them, and exact writes cannot use retired or
+alias keys. Historical identity and alias names remain reserved. Registry bytes
+are validated before read/publication, and new source artifacts remain archived.
+
+Publication commits rows, baseline/envelope, alias/retirement state, revision,
+history and receipt together. The request and receipt bind complete proposal,
+review, artifacts and pre/post images. Failed writes and interrupted commits
+roll back or expose the whole result. A shared effective-baseline fingerprint
+now feeds ordinary updates, M7 evidence and M8 certification; the seed stays
+historical. Old receipts remain readable but cannot certify the new active
+identity/baseline; fresh verification and completion remain available.
+
+Focused gates pass: lint 213 files, 83 standalone examples plus isolated stdlib
+consumer and two dependency tests, 26 SQLite examples locally and on temporary
+external-SSD storage outside the checkout, server no-codegen, 46 Python checks,
+strict inventory/ref 867, source 867 and tests 1,603 with native cached v0.3.5.
+The full suite passes 1,806 examples with zero failures/errors/pending. No assertions were weakened. Tests include precise
+unknown fields/archives, multi-pair and parser-context reviews, alias chaining,
+identity conflicts, stale requests, cross-command tokens, corrupted registries,
+SQL rollback, independent writers and process kills on either side of COMMIT.
+
+This is a local extension with no TypeScript row, live ledger, vendor, parser,
+dependency, compiler-floor or identity-scheme change. Continue with
+[M10 deterministic work planning](porting-module-m10.md).

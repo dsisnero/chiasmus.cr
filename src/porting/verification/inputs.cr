@@ -58,8 +58,7 @@ module Porting::Verification
       end
       files = fingerprint_files(roots, @staging)
       tools = checks.map { |check| fingerprint_tool(check) }
-      baseline = RawJSON.object(snapshot.seed_json)["baseline"]?
-      Fingerprints.new(snapshot.inventory.provenance.sha256, Digest::SHA256.hexdigest(baseline || ""),
+      Fingerprints.new(snapshot.inventory.provenance.sha256, snapshot.baseline_sha256,
         @profile.sha256, runner_sha256, files, tools)
     rescue error : IO::Error
       inaccessible(error)

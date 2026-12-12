@@ -2,9 +2,11 @@
 
 ## Where we are
 
-**Current focus:** M8 of [the porting module roadmap](porting-module.md),
-assessment and guarded completion, is complete in this feature commit. Resume
-with [the M9 handoff](porting-module-m9.md); refresh/migration has not started.
+**Current focus:** M9 baseline refresh and explicit identity migration is complete.
+[M9 evidence](porting-module-m9.md) and [refresh decisions](design/porting-refresh-m9.md)
+record byte-pinned proposals, reviewed schema-v3 publication and retirement history.
+Next is [M10 deterministic work planning](porting-module-m10.md) in
+[the porting module roadmap](porting-module.md). M8 is complete at `892bd0a`.
 [M8 evidence](porting-module-m8.md) and
 [completion decisions](design/porting-completion-m8.md) record exact policy
 assessment, explicit schema-v2 opt-in, final guards and certified post-images.
@@ -21,17 +23,17 @@ joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M9, baseline refresh and explicit identity migration. Writes and guarded
+Next is M10, deterministic work planning. Writes and guarded
 completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Gates (2026-12-11, M8):** `make lint` passes (209 files); `make test` passes
-(1,789 examples, 0 failures/errors/pending); no-codegen server build passes.
+**Current gates (2026-12-11, M9):** `make lint` passes (213 files); `make test` passes
+(1,806 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
-76 standalone specs. Sixteen SQLite adapter specs pass on normal local temporary
+83 standalone specs. Twenty-six SQLite adapter specs pass on normal local temporary
 storage and the external SSD, including independent writers, pre/post-COMMIT
-process aborts, verification receipt restart and guarded completion. The native process backend
+process aborts, receipt restart, guarded completion and reviewed baseline migration. The native process backend
 runs on macOS; its Linux branch passes a semantic compile. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
 Python comparison/release tests (46) and existing bundle/cache fixtures pass.
@@ -54,9 +56,10 @@ or offline v0.3.4 caches need an explicit toolchain update.
    profiles, bounded execution, immutable evidence receipts and freshness.
 4. [x] Implement M8: read-only assessment,
    explicit completion policy and recoverable evidence-checked `ported` writes.
-5. [ ] Follow [the M9 handoff](porting-module-m9.md): reproducible refresh
-   proposals and explicit reviewed identity migration, preserving history.
-6. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+5. [x] Implement M9: reproducible refresh proposals and explicit reviewed
+   identity migration, preserving history. See [the checkpoint](porting-module-m9.md).
+6. [ ] Follow [the M10 handoff](porting-module-m10.md): deterministic work planning.
+7. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.

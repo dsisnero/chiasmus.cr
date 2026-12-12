@@ -108,9 +108,8 @@ module Porting::Completion
     end
 
     def receipt(changeset : Changeset, before : ProjectSnapshot, after : ProjectSnapshot) : Receipt
-      baseline = RawJSON.object(before.seed_json)["baseline"]?
       Receipt.new(@operation_id, DIGEST_VERSION, @sha256, @id, changeset.before_revision,
-        changeset.after_revision, Digest::SHA256.hexdigest(baseline || ""), @policy_sha256, @profile_sha256, @evidence,
+        changeset.after_revision, before.baseline_sha256, @policy_sha256, @profile_sha256, @evidence,
         before.inventory.provenance.sha256, after.inventory.provenance.sha256, Digest::SHA256.hexdigest(changeset.after_json))
     end
 

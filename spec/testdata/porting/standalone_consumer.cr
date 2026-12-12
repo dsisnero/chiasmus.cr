@@ -147,4 +147,29 @@ finding = Porting::Completion::Finding.new(Porting::Completion::Criterion::Verif
 assessment = Porting::Completion::Assessment.new("fixture", revision, policy.sha256, nil, [finding])
 raise "Portable assessment accepted missing evidence" if Porting::Completion::Assessment.from_json(assessment.to_json).ready?
 
+module ConsumerRefresh
+  def self.manifest(revision : String, id : String) : Porting::BaselineRefresh::Manifest
+    content = {
+      schema_version: 1,
+      baseline: {source_revision: revision, source_manifest_sha256: Digest::SHA256.hexdigest(revision),
+                 parser_mode: "regex", parser_version: "1", tool: "fixture", tool_version: "1"},
+      scope: {include_paths: ["."], exclude_patterns: [] of String}, kinds: ["method"],
+      rows: [{id: id, subject: {kind: "method", name: "example"}, decision: {recorded_status: "missing"}}],
+    }.to_json
+    Porting::BaselineRefresh::Manifest.decode(content, expected_sha256: Digest::SHA256.hexdigest(content)).value!
+  end
+
+  def self.verify : Nil
+    refresh = Porting::BaselineRefresh::Request.new(manifest("old", "before"), manifest("new", "after"))
+    proposal = refresh.proposal
+    raise "Portable refresh lost exact effects" unless proposal.retirements == ["before"] && proposal.additions == ["after"]
+    review = Porting::Migration::Review.new(refresh, proposal.sha256, reviewer: "consumer", basis: "Reviewed fixture",
+      mappings: [Porting::Migration::Mapping.new("before", "after")])
+    request = Porting::Migration::Request.new("before", "after", review,
+      Porting::Revision.new("consumer-project", 1_i64), Porting::OperationID.new("migration"))
+    raise "Portable migration lost its reviewed binding" unless request.review.proposal.sha256 == proposal.sha256 && request.sha256.size == 64
+  end
+end
+
+ConsumerRefresh.verify
 puts "Standalone Porting consumer passed"
