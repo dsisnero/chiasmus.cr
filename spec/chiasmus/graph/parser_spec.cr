@@ -2,6 +2,7 @@ require "spec"
 require "tree_sitter"
 require "tree-sitter-manager"
 require "../../../src/chiasmus/graph/parser"
+require "../../../src/porting/native_discovery"
 
 private def build_test_language(name : String) : TreeSitter::Language
   ptr = Pointer(LibTreeSitter::TSLanguage).malloc(1_u64)
@@ -225,6 +226,22 @@ module Chiasmus
         res = result || raise "Expected result"
         res.failure?.should be_true
         res.error.should eq("Unsupported file extension")
+      end
+
+      it "shares a hosted parse artifact with native discovery while the caller retains the tree" do
+        source = "class Account\n  def total\n    20\n  end\nend\n"
+        path = "lib/account.rb"
+        result = TreeSitterManager::Timeout.with_timeout_async(5_000, Parser.parse_source_async(source, path))
+        hosted_artifact = (result || raise "expected parse result").unwrap
+        portable_artifact : ::Porting::Parser::ParseArtifact = hosted_artifact
+        tree = portable_artifact.tree || raise "expected Ruby tree"
+
+        discovery = ::Porting::NativeDiscovery.discover_tree("ruby", tree, source, path)
+        discovery.items.map(&.id).should eq([
+          "lib/account.rb::class::Account",
+          "lib/account.rb::method::Account.total",
+        ])
+        {tree.root_node.type, tree.root_node.child_count, tree.root_node.end_byte}.should eq({"program", 1, 43})
       end
 
       it "loads a language through injected collaborators" do

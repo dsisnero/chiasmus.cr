@@ -1,9 +1,11 @@
 require "tree-sitter-manager"
+require "../../porting/parser"
 
 module Chiasmus
   module Graph
     module Parser
-      class Environment
+      # Hosted setup for the existing XDG tree-sitter configuration.
+      class Environment < ::Porting::Parser::Environment
         def ensure_tree_sitter_config : Nil
           TreeSitterManager::GrammarLoader.register_grammar_directory(project_grammar_directory)
 

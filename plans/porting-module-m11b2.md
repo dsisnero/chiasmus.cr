@@ -1,6 +1,6 @@
 # M11b2 handoff: standalone parser lifecycle and configuration
 
-**Status: in progress (2026-12-12); lifecycle repair first.** Read [parity.md](parity.md), [M11b](porting-module-m11b.md)
+**Status: complete (2026-12-12).** Read [parity.md](parity.md), [M11b](porting-module-m11b.md)
 and the completed backend decisions before implementation.
 
 ## Deliverable and required audit
@@ -86,5 +86,32 @@ results and permits already-admitted parse/support work to finish only for its
 original caller/cache ownership.
 
 [Parser decisions](design/porting-parser-m11b2.md) record the repair semantics and
-planned explicit standalone boundary. The backend move remains to be implemented
-and verified after the repair commit.
+implemented explicit standalone boundary. Repair commit `f03e408` precedes the
+completed and verified move below.
+
+## Completed backend and evidence
+
+`require "porting/parser"` exposes per-service explicit language registrations,
+prebuilt grammar directories and the repaired service. Hosted subclasses retain
+manager/XDG/adapter defaults while artifact/outcome/builder/runner values are
+shared aliases. Invalid normalized registrations fail explicitly; configuration
+and cache/list getters are defensive snapshots. Standalone construction neither
+searches global grammar state nor installs grammars or writes user configuration.
+
+Final gates pass: lint 255 files; full 1,833 examples with zero failures/errors/
+pending; 52 focused parser/lifecycle/concurrency/adapter/parallel examples;
+core standalone 97 examples and two rejection tests; native, extraction-cache
+and parser isolated consumers with two rejection tests each; server no-codegen;
+46 Python checks; strict inventory/ref 867, source 867, test 1,603 with cached
+native v0.3.5. Exact pre/post hosted extension, alias/precedence, native tree/IDs
+and unsupported/missing/timeout details match. No assertions were weakened.
+
+`make verify-porting-repo` parses real `src/porting/naming.cr` with no syntax
+errors, discovers 45 declarations from the borrowed tree, reads all 867 inventory
+rows, proves cold/warm temporary caching and checks the ledger hash unchanged.
+This is repeatable local API verification; the unified CLI remains M11c.
+
+Two service refs/names move to the shared implementation; IDs/kinds/status and
+divergence policy stay unchanged. M11a discovery's separate grammar/query cache
+is unchanged: alternate per-profile discovery/facts integration belongs to
+[M11b3](porting-module-m11b3.md), which is next. M11b/M11 remain incomplete.

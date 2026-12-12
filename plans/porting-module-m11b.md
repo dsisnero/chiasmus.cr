@@ -1,6 +1,6 @@
 # M11b handoff: parser and cache backend extraction
 
-**Status: in progress; M11b1 complete, M11b2 next (2026-12-12).** Read [parity.md](parity.md), [M11](porting-module-m11.md)
+**Status: in progress; M11b2 complete, M11b3 next (2026-12-12).** Read [parity.md](parity.md), [M11](porting-module-m11.md)
 and [M11a decisions](design/porting-native-discovery-m11a.md) first.
 
 ## Concrete deliverable and first audit
@@ -65,8 +65,8 @@ can operate without application sources.
 | Delivery | Status | Outcome |
 | --- | --- | --- |
 | [M11b1](porting-module-m11b1.md) | Complete | Shared optional SQLite extraction/bundle cache with preserved payload identity, pool/LRU/lifecycle and independent typed asynchronous use. |
-| [M11b2](porting-module-m11b2.md) | Not started | Parser/environment/lifecycle boundary, explicit configuration and waiter/shutdown semantics. Audit and split if needed. |
-| M11b3 | Not started | Typed extraction, graph/facts/cache projections needed by standalone consumers; keep general graph analysis hosted. Audit after parser/cache contracts are settled. |
+| [M11b2](porting-module-m11b2.md) | Complete | Parser/environment/lifecycle boundary, explicit configuration and waiter/shutdown semantics. Audit and split if needed. |
+| [M11b3](porting-module-m11b3.md) | Not started | Typed extraction, graph/facts/cache projections needed by standalone consumers; keep general graph analysis hosted. Audit after parser/cache contracts are settled. |
 
 M11b1 does not move named snapshot persistence or graph codecs. The raw SQLite
 store has no TTL; its touched timestamps implement LRU. Project audit/evidence

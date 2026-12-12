@@ -53,6 +53,9 @@ mise.toml
 
 # Compiled tree-sitter parser binary
 parser
+# Parser source and fixtures are not compiled parser executables.
+!src/porting/parser/
+!spec/testdata/porting/parser/
 
 # Reference implementations for study only
 vendor/ruby-tree-sitter/

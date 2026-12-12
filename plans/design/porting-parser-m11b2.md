@@ -1,6 +1,6 @@
 # M11b2 parser lifecycle and explicit native configuration
 
-**Status:** implementation in progress, 2026-12-12.
+**Status:** implemented and verified, 2026-12-12.
 [M11b2's checklist](../porting-module-m11b2.md) owns signoff. The lifecycle
 prerequisite is committed separately before moving shared implementation.
 
@@ -37,7 +37,7 @@ receiving buffered parse/support results.
 
 ## Optional parser boundary
 
-The planned `porting/parser` capability owns shared parser/service values,
+The `porting/parser` capability owns shared parser/service values,
 lifecycle and per-instance explicit language registrations. The standalone path
 uses prebuilt grammars with explicit directories and no implicit environment,
 XDG configuration, download, manager initialization or global directory search.
@@ -48,7 +48,7 @@ Hosted resolver/environment/gateway policy stays hosted: S-expression logical
 aliases, external registry then graph adapters, existing XDG setup and managed
 installation/fallback. Small hosted subclasses choose those former constructor
 defaults; exact aliases would make a no-argument standalone service depend on
-application defaults. Native artifact/outcome/builder/runner values can be shared.
+application defaults. Native artifact/outcome/builder/runner values are shared aliases.
 
 Explicit registration and directory collections are defensive snapshots. Support
 queries for a configured logical name use its declared grammar; direct language
@@ -72,5 +72,35 @@ pinned source; unavailable external wiki indexes did not determine behavior.
 
 The lifecycle-focused run passes 24 examples (six new). Repair gates pass lint
 252 files, full 1,831 examples with zero failures/errors/pending, server no-codegen
-and strict inventory/ref 867. The standalone extraction remains in progress. No vendor, dependency/compiler-floor,
+and strict inventory/ref 867. Prerequisite repair is committed as `f03e408`; the standalone extraction is complete. No vendor, dependency/compiler-floor,
 parser/kind/identity scheme, live ledger or release change is part of this work.
+
+The independent consumer compiles only parser sources and `tree_sitter`,
+`tree-sitter-manager`, `dir-walk` shard sources. It poisons global grammar search
+with a valid grammar while a second explicit configuration remains empty, proving
+no fallback. It covers native trees, logical-to-grammar aliases, copied inputs,
+invalid/duplicate registrations, cache/list snapshots, reset/retry, timeout, detach
+and late-result ownership. Temporary XDG directories stay absent. Two negative
+tests reject undeclared imports and Chiasmus namespaces.
+
+Final gates: lint 255 files; full 1,833 examples; focused hosted 52; core standalone
+97; native/cache/parser consumers and two rejection tests each; server no-codegen;
+Python 46; strict inventory/ref 867, source 867, tests 1,603, all passing. Two
+implementation refs/names move to the shared service without changing statuses.
+`.gitignore` now exempts parser source/fixture directories from its compiled
+parser-binary rule. No assertions were weakened.
+
+## Real repository verification and remaining integration
+
+`make verify-porting-repo` runs `scripts/verify_porting_repo.cr`. It parses actual
+`src/porting/naming.cr`, rejects syntax errors/incomplete trees, borrows that tree
+for 45 discovered declarations, reads 867 curated inventory rows and verifies
+cold/warm caching in a temporary directory outside the checkout. It checks the
+ledger hash and tree retained by the caller. The temporary store is closed and
+removed; no source or ledger is changed.
+
+This smoke uses matching installed Crystal grammars. M11a's query compiler still
+loads/caches its grammar separately by name; this feature does not inject arbitrary
+per-profile grammar versions into discovery queries. Configured typed/facts
+integration and corresponding query/provider fingerprints remain
+[M11b3](../porting-module-m11b3.md), followed by CLI/skill adoption in M11c.

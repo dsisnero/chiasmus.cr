@@ -1,4 +1,4 @@
-.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting test-porting-native test-porting-extraction-cache clean build build_release build-clis release dist setup-grammars warm-cache verify-runtime strip-appledouble
+.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting test-porting-native test-porting-parser test-porting-extraction-cache verify-porting-repo clean build build_release build-clis release dist setup-grammars warm-cache verify-runtime strip-appledouble
 
 # Default: show help.
 help:
@@ -13,6 +13,8 @@ help:
 	@echo "  test               run specs"
 	@echo "  test-porting       verify the standalone Porting dependency boundary"
 	@echo "  test-porting-native verify isolated native discovery and legacy output"
+	@echo "  test-porting-parser verify isolated native parsing with prebuilt grammars"
+	@echo "  verify-porting-repo read-only parse/discovery/cache smoke on this repo"
 	@echo "  test-porting-extraction-cache verify isolated storage and legacy cache bytes"
 	@echo "  lint               format check + ameba"
 	@echo "  format             auto-format src/ and spec/"
@@ -61,9 +63,16 @@ test-porting-native: strip-appledouble
 	python3 -B -m unittest scripts.test_porting_native_discovery_boundary
 	python3 -B scripts/verify_porting_native_discovery.py
 
+test-porting-parser: strip-appledouble
+	python3 -B -m unittest scripts.test_porting_parser_boundary
+	python3 -B scripts/verify_porting_parser.py
+
 test-porting-extraction-cache: strip-appledouble
 	python3 -B -m unittest scripts.test_porting_extraction_cache_boundary
 	python3 -B scripts/verify_porting_extraction_cache.py
+
+verify-porting-repo: strip-appledouble
+	crystal run scripts/verify_porting_repo.cr
 
 SRC := $(shell find src -name "*.cr" -not -name "._*")
 SHARD_FILES := shard.yml shard.lock $(shell find lib -name "shard.yml" 2>/dev/null)

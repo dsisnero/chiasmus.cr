@@ -162,6 +162,25 @@ module Chiasmus
         Parser.get_language_for_file("foo.ts").should eq("typescript")
       end
 
+      it "preserves S-expression grammar aliases and external registry precedence over conflicting adapters" do
+        AdapterRegistry.register_adapter(TestAdapter.new(
+          extensions: [".testext", ".TS", ".SCM", ".RKT", ".LISP"]
+        ))
+
+        {
+          "sample.TESTEXT" => {"test-lang", "javascript"},
+          "sample.TS"      => {"typescript", "typescript"},
+          "sample.SCM"     => {"scheme", "scheme"},
+          "sample.RKT"     => {"racket", "scheme"},
+          "sample.LISP"    => {"commonlisp", "commonlisp"},
+        }.each do |file, (logical, grammar)|
+          Parser.get_language_for_file(file).should eq(logical)
+          Parser.grammar_language_for_file(file).should eq(grammar)
+        end
+      ensure
+        AdapterRegistry.clear_adapters
+      end
+
       it "includes adapter extensions in supported extensions" do
         AdapterRegistry.register_adapter(TestAdapter.new)
 

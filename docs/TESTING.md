@@ -146,3 +146,15 @@ capture, concurrent writers, leases, shutdown and SQLite contention. On Crystal
 fallback is not a guarantee against native lock waits blocking that context.
 Two rejection tests prevent parser/application/ledger imports. See
 [M11b1 decisions](../plans/design/porting-extraction-cache-m11b1.md).
+
+`make test-porting-parser` checks the optional `porting/parser` backend with
+explicit prebuilt Ruby grammars. Independent configurations remain isolated even
+when global grammar search points to a valid grammar. It checks reset/timeout/
+retry, native tree ownership, immutable configuration and two rejected dependency
+cases, with no implicit XDG state or installation.
+
+`make verify-porting-repo` is a read-only API smoke on this checkout: it parses
+real Crystal source without syntax errors, runs discovery on that tree, reads the
+curated inventory, verifies cold/warm temporary caching and checks that the ledger
+is unchanged. It needs the checkout's Crystal grammar. See
+[M11b2 decisions](../plans/design/porting-parser-m11b2.md).

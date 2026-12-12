@@ -29,9 +29,8 @@ The eventual shard name and repository are deliberately undecided.
 
 **Current implementation:** [M11a optional native discovery](porting-module-m11a.md)
 and [M11b1 standalone persistent cache](porting-module-m11b1.md) are complete.
-[M11b2 parser lifecycle/configuration](porting-module-m11b2.md) is in progress,
-starting with a separate waiter/cache lifecycle repair; typed projections and
-M11c adoption follow. [M11](porting-module-m11.md) remains open.
+[M11b2 parser lifecycle/configuration](porting-module-m11b2.md) is complete.
+Next is [M11b3 typed extraction/facts](porting-module-m11b3.md), then M11c adoption. [M11](porting-module-m11.md) remains open.
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
@@ -160,8 +159,8 @@ Required architecture checks accumulate with the implementation:
 M1–M10 establish the standalone boundary, discovery, inventory reads,
 reconciliation, transactional updates, executed verification and guarded
 completion, baseline refresh, reviewed identity migration and deterministic
-planning. M11a adds native discovery and M11b1 standalone caching; parser/typed
-projections, M11c and M12 remain open. Existing code gates at release
+planning. M11a adds native discovery, M11b1 caching and M11b2 isolated parsing;
+typed projections, M11c and M12 remain open. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -185,4 +184,5 @@ planner artifacts and explicit evidence/dependency planning contracts.
 isolated native consumer and unchanged cache/provider/CLI contracts.
 [M11b1's checkpoint](porting-module-m11b1.md) records 1,825-example gates and
 standalone cache/row-byte/lifecycle compatibility. [M11b2](porting-module-m11b2.md)
+records 1,833-example gates and real-repo API smoke. [M11b3](porting-module-m11b3.md)
 is next.

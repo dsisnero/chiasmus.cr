@@ -1,22 +1,15 @@
 require "tree-sitter-manager"
+require "../../porting/parser"
 require "./adapter_registry"
 
 module Chiasmus
   module Graph
     module Parser
-      record ParseArtifact,
-        tree : TreeSitter::Tree?
+      alias ParseArtifact = ::Porting::Parser::ParseArtifact
+      alias ParseOutcome = ::Porting::Parser::ParseOutcome
 
-      record ParseOutcome,
-        tree : TreeSitter::Tree? = nil,
-        error : String? = nil,
-        details : Hash(String, String) = {} of String => String do
-        def success? : Bool
-          error.nil?
-        end
-      end
-
-      class LanguageResolver
+      # Hosted resolver with the existing S-expression and graph-adapter precedence.
+      class LanguageResolver < ::Porting::Parser::LanguageResolver
         SEXP_EXTENSIONS = {
           "scm"  => {"scheme", "scheme"},
           "ss"   => {"scheme", "scheme"},
@@ -65,10 +58,6 @@ module Chiasmus
         def known_language?(language : String) : Bool
           SEXP_EXTENSIONS.values.any? { |logical, grammar| language == logical || language == grammar } ||
             !!TreeSitterManager::LanguageRegistry.get_language_info(language) || !!AdapterRegistry.get_adapter(language)
-        end
-
-        private def normalized_extension(file_path : String) : String
-          File.extname(file_path).lstrip('.').downcase
         end
       end
     end
