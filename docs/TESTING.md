@@ -180,3 +180,13 @@ Failed verification retains its receipt; stale evidence cannot certify a write.
 inventory rows and the real `naming.cr` projections (45 native items, 7 typed
 declarations, 5 surfaces, 19 declaration-fact rows), with exact config/source/
 ledger hashes unchanged. See [the command guide](PORTING-CLI.md).
+
+`make test-porting-package` exports and validates a source archive, installs it
+through actual Shards path and local-Git resolvers in isolated consumers, and
+builds/runs the installed core library and CLI. Optional profiles add native,
+SQLite and process builds, the configured CLI workflow, backend fixtures and all
+123 standalone/storage specs. Local optional checks can explicitly select
+existing dependencies with `PORTING_PACKAGE_TEST_FLAGS="--optional --dependency-source $PWD/lib"`;
+CI resolves the profiles' pinned dependencies independently. Exporter and workflow
+contracts test provenance, deterministic bytes, input races, unsafe destinations
+and required CI gates. See [source packaging](PORTING-PACKAGE.md).

@@ -2,7 +2,7 @@
 
 ## Where we are
 
-**Status (2026-12-12):** M1–M11 are complete.
+**Status (2026-12-13):** M1–M11 and M12a are complete.
 Naming/rules, generic discovery, identity and inventory reads have a standalone
 entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
 [M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
@@ -23,16 +23,17 @@ the exact resulting ledger image and rechecks current external evidence.
 [M10](porting-module-m10.md) adds shared heuristics and immutable evidence-aware
 planning inputs, dependency/cycle diagnostics and advisory freshness.
 
-**Current focus:** [M12 independent packaging/release](porting-module-m12.md).
+**Current focus:** [M12b archive/release adoption](porting-module-m12b.md).
 The standalone `Porting` library/CLI is usable; Chiasmus adapters remain compatible.
-The eventual shard name and repository are deliberately undecided.
+The source package is `porting` 0.1.0; remote publication ownership remains open.
 
 **Current implementation:** [M11a optional native discovery](porting-module-m11a.md)
 and [M11b1 standalone persistent cache](porting-module-m11b1.md) are complete.
 [M11b2 parser lifecycle/configuration](porting-module-m11b2.md) is complete.
 [M11b3 typed extraction/facts](porting-module-m11b3.md) is complete.
 [M11c standalone command/source-wrapper adoption](porting-module-m11c.md) is complete;
-[M11](porting-module-m11.md) is closed. Local API and CLI repo smokes pass.
+[M11](porting-module-m11.md) is closed. [M12a](porting-module-m12a.md) adds real Shards
+installs and deterministic source export; local API and CLI repo smokes pass.
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
@@ -162,7 +163,7 @@ M1–M10 establish the standalone boundary, discovery, inventory reads,
 reconciliation, transactional updates, executed verification and guarded
 completion, baseline refresh, reviewed identity migration and deterministic
 planning. M11a/M11b add native discovery, caching, isolated parsing and typed
-projections; M11c adds verified local commands and committed canonical source adoption. M12 remains open. Existing code gates at release
+projections; M11c adds verified local commands and committed canonical source adoption. M12a source packaging is complete; M12b remains open. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -188,4 +189,5 @@ isolated native consumer and unchanged cache/provider/CLI contracts.
 standalone cache/row-byte/lifecycle compatibility. [M11b2](porting-module-m11b2.md)
 records parser gates; [M11b3](porting-module-m11b3.md) records 1,833-example gates,
 four-language typed adapters and real-repo projections. [M11c](porting-module-m11c.md)
-records five CLI variants, 1,833 full-suite gates and wrapper commit `89597f1`. M12 is next.
+records five CLI variants, 1,833 full-suite gates and wrapper commit `89597f1`.
+[M12a](porting-module-m12a.md) records 123 installed-package specs; M12b is next.

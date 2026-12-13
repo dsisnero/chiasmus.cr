@@ -1,0 +1,18 @@
+name: porting_native_consumer
+version: 0.1.0
+crystal: '>= 1.20.2'
+dependencies:
+  porting:
+    path: ../..
+  dir-walk:
+    github: dsisnero/dir-walk
+    commit: 2cc9758436bc42008e2ed6e70c8f143c84796629
+  tree_sitter:
+    github: dsisnero/crystal-tree-sitter
+    commit: 967a40ab396ad9e906d4a8ca2d2a16fa562fbc7c
+  tree-sitter-manager:
+    github: dsisnero/tree-sitter-manager
+    commit: aeb88175ff63427a5a728eb27a2a7a20f1b536b0
+  clip:
+    github: erdnaxeli/clip
+    version: '= 0.2.4'

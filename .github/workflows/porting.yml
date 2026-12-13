@@ -1,0 +1,115 @@
+name: Porting source package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Package core (${{ matrix.os }}, Crystal ${{ matrix.crystal }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        crystal: [latest]
+        include:
+          - { os: ubuntu-latest, crystal: '1.20.2' }
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: false
+        persist-credentials: false
+
+    - uses: crystal-lang/install-crystal@v1
+      with:
+        crystal: ${{ matrix.crystal }}
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Test package export and workflow contract
+      run: python -B -m unittest scripts.test_export_porting_package scripts.test_porting_package_workflow
+
+    - name: Verify isolated package installs and core CLI
+      run: python -B scripts/verify_porting_package.py
+
+    - name: Verify unsupported Windows process backend
+      if: runner.os == 'Windows'
+      run: python -B scripts/verify_porting_package.py --process-only
+
+  optional:
+    name: Package backends and CLI workflow (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      # The full workflow invokes the macOS or glibc Linux process runner.
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: false
+        persist-credentials: false
+
+    - uses: crystal-lang/install-crystal@v1
+      with:
+        crystal: latest
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install Linux backend libraries
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y pkg-config libsqlite3-dev libssl-dev
+        git clone --depth 1 --branch v0.26.8 https://github.com/tree-sitter/tree-sitter.git "$RUNNER_TEMP/tree-sitter-runtime"
+        make -C "$RUNNER_TEMP/tree-sitter-runtime"
+        sudo make -C "$RUNNER_TEMP/tree-sitter-runtime" install
+        sudo ldconfig
+
+    - name: Install macOS backend libraries
+      if: runner.os == 'macOS'
+      run: |
+        brew install pkg-config tree-sitter openssl
+        # The macOS SDK supplies SQLite.
+
+    - name: Build fixture grammars from pinned submodules
+      shell: bash
+      run: |
+        git submodule update --init --depth 1 -- \
+          grammars/tree-sitter-crystal grammars/tree-sitter-go grammars/tree-sitter-java \
+          grammars/tree-sitter-ruby grammars/tree-sitter-rust
+        grammar_dir="$RUNNER_TEMP/porting-grammars"
+        mkdir -p "$grammar_dir"
+        case "$RUNNER_OS" in
+          Linux) shared_flag=-shared; extension=so ;;
+          macOS) shared_flag=-dynamiclib; extension=dylib ;;
+          *) exit 1 ;;
+        esac
+        for language in crystal go java ruby rust; do
+          source_dir="grammars/tree-sitter-$language/src"
+          sources=("$source_dir/parser.c")
+          if [ -f "$source_dir/scanner.c" ]; then
+            sources+=("$source_dir/scanner.c")
+          fi
+          cc "$shared_flag" -fPIC -O2 -I "$source_dir" "${sources[@]}" \
+            -o "$grammar_dir/libtree-sitter-$language.$extension"
+        done
+        echo "PORTING_DISCOVERY_GRAMMAR_DIR=$grammar_dir" >> "$GITHUB_ENV"
+
+    - name: Verify exported backend packages and run CLI/config fixtures
+      run: python -B scripts/verify_porting_package.py --optional

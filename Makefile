@@ -1,4 +1,4 @@
-.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting test-porting-native test-porting-parser test-porting-typed-extraction test-porting-extraction-cache test-porting-cli verify-porting-repo verify-porting-cli-repo clean build build_release build-clis build-porting build-porting-core release dist setup-grammars warm-cache verify-runtime strip-appledouble
+.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting test-porting-native test-porting-parser test-porting-typed-extraction test-porting-extraction-cache test-porting-cli test-porting-package package-porting verify-porting-repo verify-porting-cli-repo clean build build_release build-clis build-porting build-porting-core release dist setup-grammars warm-cache verify-runtime strip-appledouble
 
 # Default: show help.
 help:
@@ -9,6 +9,7 @@ help:
 	@echo "  build_release      release binary (parallel contexts enabled at runtime)"
 	@echo "  build-porting      local standalone CLI with native, SQLite and process backends"
 	@echo "  build-porting-core local standalone CLI using only the Crystal standard library"
+	@echo "  package-porting    export a standalone source directory and tar.gz"
 	@echo "  warm-cache         build release + warm extraction cache for src/"
 	@echo ""
 	@echo "QA targets:"
@@ -18,6 +19,7 @@ help:
 	@echo "  test-porting-parser verify isolated native parsing with prebuilt grammars"
 	@echo "  test-porting-typed-extraction verify isolated typed declarations, facts and cache"
 	@echo "  test-porting-cli   verify isolated CLI variants and fixture-only workflows"
+	@echo "  test-porting-package verify actual Shards installs and the packaged CLI"
 	@echo "  verify-porting-cli-repo read-only standalone CLI smoke on this repo"
 	@echo "  verify-porting-repo read-only typed extraction/cache smoke on this repo"
 	@echo "  test-porting-extraction-cache verify isolated storage and legacy cache bytes"
@@ -82,6 +84,16 @@ test-porting-typed-extraction: strip-appledouble
 
 test-porting-cli: strip-appledouble
 	python3 -B scripts/verify_porting_cli.py
+
+PORTING_PACKAGE_DIR ?= dist/porting
+PORTING_PACKAGE_ARCHIVE ?= $(PORTING_PACKAGE_DIR).tar.gz
+
+package-porting:
+	python3 -B scripts/export_porting_package.py "$(PORTING_PACKAGE_DIR)" --archive "$(PORTING_PACKAGE_ARCHIVE)" $(PORTING_PACKAGE_FLAGS)
+
+test-porting-package:
+	python3 -B -m unittest scripts.test_export_porting_package
+	python3 -B scripts/verify_porting_package.py $(PORTING_PACKAGE_TEST_FLAGS)
 
 verify-porting-repo: strip-appledouble
 	crystal run scripts/verify_porting_repo.cr

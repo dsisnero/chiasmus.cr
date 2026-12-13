@@ -1,5 +1,8 @@
 # Standalone porting commands
 
+For an independently installable source package, see
+[Porting source packaging](PORTING-PACKAGE.md).
+
 `chiasmus-porting` exposes the shared porting services without importing the MCP
 server, graph analysis, LLM drivers or solvers. Existing Chiasmus commands keep
 their formats. In particular, `chiasmus-complete` remains the legacy structural

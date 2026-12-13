@@ -1,6 +1,6 @@
 # M12 handoff: independent shard and release packaging
 
-**Status: not started.** Read [parity.md](parity.md), the
+**Status: in progress; M12a complete, M12b archive/release adoption next (2026-12-13).** Read [parity.md](parity.md), the
 [module roadmap](porting-module.md), and the completed
 [M11c commands/adoption checkpoint](porting-module-m11c.md) first.
 
@@ -44,3 +44,31 @@ using or verifying them in this checkout.
 No vendor bump, live ledger migration, parser/kind/identity switch or unrelated
 embedding work. Keep `issues/chiasmus-1.md` untouched. Local CLI readiness and
 source-wrapper verification do not imply a public package has been released.
+
+## Audited delivery sequence
+
+The audit identified independently usable source packaging and binary release
+deliveries. Complete and commit each before starting its successor; M12 remains
+open until publication/consumer integration is verified.
+
+| Unit | Status | Deliverable |
+| --- | --- | --- |
+| [M12a](porting-module-m12a.md) | Complete | Root-shaped `porting` source package, stdlib-only core manifest, explicit optional profiles, real Shards path/Git installation, deterministic export and independent CI. |
+| [M12b](porting-module-m12b.md) | Not started | Actual binary/archive integration, cross-platform runtime gates, publication and canonical consumer selection of the released package/toolchain. |
+
+Keep canonical authoring in `src/porting*` in this repository and export only its
+reviewed allowlist into a root-shaped package. This preserves hosted imports, the
+real-repo sample path and path-derived identities while avoiding a second authored
+implementation. Package name is `porting`, initial unpublished version `0.1.0`,
+with `Porting`, `require "porting"` and `chiasmus-porting` unchanged. Shards has
+local path/Git resolvers but no Git subdirectory selector; test installation from
+the actual exported package root, not just an adjusted compiler search path.
+The sibling unversioned `porting_helpers` scaffold is not the source of truth.
+
+M12a does not create a remote repository or change application dependencies. A
+future remote Git distribution must expose the package's `shard.yml` at its root;
+publication provenance and ownership will be concrete before consumers switch.
+
+M12a is implemented and locally verified, including actual installed package
+behavior and deterministic source archives. Continue with the
+[M12b handoff](porting-module-m12b.md). No public artifact or remote CI pass is claimed.

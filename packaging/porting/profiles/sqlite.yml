@@ -1,0 +1,12 @@
+name: porting_sqlite_consumer
+version: 0.1.0
+crystal: '>= 1.20.2'
+dependencies:
+  porting:
+    path: ../..
+  sqlite3:
+    github: dsisnero/crystal-sqlite3
+    commit: 0f06a9de2c373e73496e25ed29f1a38f006d1003
+  db:
+    github: crystal-lang/crystal-db
+    version: '= 0.14.0'

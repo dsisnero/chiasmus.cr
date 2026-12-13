@@ -2,10 +2,13 @@
 
 ## Where we are
 
-**Current focus:** M11c standalone commands/configuration and canonical source-wrapper adoption is complete.
+**Current focus:** M12a independent source packaging and real Shards installation is complete.
+[M12a evidence](porting-module-m12a.md) records the package/export/installation/CI delivery;
+[M12](porting-module-m12.md) remains open; [M12b archive/release adoption](porting-module-m12b.md) is next.
+M11c is complete at `b993a7f`.
 [M11c evidence](porting-module-m11c.md) and [command decisions](design/porting-cli-m11c.md)
 record the actual CLI/config workflow and committed Crystal Forge change `89597f1`.
-Next is [M12 independent shard/release packaging](porting-module-m12.md).
+Follow [M12 independent shard/release packaging](porting-module-m12.md).
 M11b3 configured typed extraction/facts is complete at `a62ba2c`.
 [M11b3 evidence](porting-module-m11b3.md) and [typed decisions](design/porting-typed-extraction-m11b3.md)
 record the four-language adapter, actual-tree queries, projections and cache guards.
@@ -54,7 +57,7 @@ completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-12, M11c):** `make lint` passes (270 files); `make test` passes
+**Current gates (2026-12-13, M12a):** `make lint` passes (270 files); `make test` passes
 (1,833 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
 97 standalone specs; the optional native gate passes two rejection tests and
@@ -72,6 +75,11 @@ process aborts, receipt restart, guarded completion and reviewed baseline migrat
 runs on macOS; its Linux branch passes a semantic compile. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
 Python comparison/release tests (46) and existing bundle/cache fixtures pass.
+Package export/workflow contracts add 14 passing tests (60 combined), plus actionlint.
+Real Shards path and cold/offline local-Git installs pass; installed optional
+profiles pass backend/CLI fixtures and all 123 standalone/storage specs. Local
+optional installs use explicit path overrides; CI resolves pinned profiles online.
+The platform/floor matrix is authored and validated, not remotely executed.
 The independent CLI gate passes five build variants, two rejection probes, strict
 scopes/Ruby RSpec, typed cache replay and the actual fixture workflow. Both repo
 smokes pass. Crystal Forge `89597f1` passes 44 Python tests, existing Ruby suites
@@ -105,7 +113,8 @@ or offline v0.3.4 caches need an explicit toolchain update.
 9. [x] Implement [M11b2 parser lifecycle/configuration](porting-module-m11b2.md).
 10. [x] Implement [M11b3 typed extraction/facts](porting-module-m11b3.md).
 11. [x] Implement [M11c standalone commands and source-wrapper adoption](porting-module-m11c.md).
-12. [ ] Follow [M12 independent shard/release packaging](porting-module-m12.md).
+12. [ ] Finish [M12b archive/release adoption](porting-module-m12b.md);
+    [M12a source packaging](porting-module-m12a.md) is complete.
 13. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -173,7 +182,8 @@ adapter; [M7](porting-module-m7.md) adds execution, receipts and freshness.
 [M11b2](porting-module-m11b2.md) adds isolated parsing and
 [M11b3](porting-module-m11b3.md) adds configured typed adapters;
 [M11c](porting-module-m11c.md) adds commands and canonical source-wrapper adoption.
-M12 packaging is next. No live ledger migration occurred.
+[M12a](porting-module-m12a.md) adds independent source packaging/installations;
+M12b release adoption is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

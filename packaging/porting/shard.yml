@@ -1,0 +1,9 @@
+name: porting
+version: 0.1.0
+authors:
+  - Dominic Sisneros <dsisnero@gmail.com>
+crystal: '>= 1.20.2'
+license: MIT
+targets:
+  chiasmus-porting:
+    main: src/chiasmus_porting.cr

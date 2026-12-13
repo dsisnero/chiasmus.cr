@@ -29,6 +29,7 @@
 - [crig-graph-analysis.md](crig-graph-analysis.md): graph analysis through the Crig boundary
 - [parity-rule-data.md](parity-rule-data.md): conversion-rule data used by the inventory tooling
 - [PORTING-CLI.md](PORTING-CLI.md): standalone configured porting commands and guarded workflow
+- [PORTING-PACKAGE.md](PORTING-PACKAGE.md): independent source-package export, Shards installation and optional profiles
 - [swi_prolog/README.md](swi_prolog/README.md): SWI-Prolog reference notes used during integration work
 
 ## Useful Entry Points In The Codebase

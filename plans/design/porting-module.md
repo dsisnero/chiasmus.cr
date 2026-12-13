@@ -1,8 +1,8 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-12. M1–M11 are implemented;
+**Status:** staged design, updated 2026-12-13. M1–M11 and M12a are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
-Working namespace: `Porting`. Final shard/repository naming is open.
+Namespace: `Porting`; source package: `porting` 0.1.0. Remote publication ownership is open.
 
 [M6 transaction decisions](porting-transactions-m6.md) describe the implemented
 ordinary update API and optional SQLite adapter.
@@ -24,7 +24,9 @@ optional extraction/bundle store with shared hosted persistence and async use.
 [M11b2 parser decisions](porting-parser-m11b2.md) describe shared lifecycle and
 explicit offline grammar configuration. [M11b3 typed decisions](porting-typed-extraction-m11b3.md)
 record configured four-language projections. [M11c command decisions](porting-cli-m11c.md)
-record verified commands and committed canonical source adoption; M12 packaging is next.
+record verified commands and committed canonical source adoption.
+[M12a](../porting-module-m12a.md) exports the single canonical implementation with
+actual Shards installation proof; M12b archive/release adoption is next.
 
 ## Boundary and dependency direction
 

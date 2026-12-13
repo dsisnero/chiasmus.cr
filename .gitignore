@@ -1,6 +1,8 @@
 /.crystal-cache/
 /.lattice-cache/
 /bin/
+/dist/porting/
+/dist/porting.tar.gz
 /.shards/
 /plans/generated/
 *.dwarf
