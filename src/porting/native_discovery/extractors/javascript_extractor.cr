@@ -28,7 +28,8 @@ module Porting
             (expression_statement
               (call_expression
                 function: (identifier) @meta_func
-                arguments: (arguments (string (string_fragment) @name))) @def)
+                arguments: (arguments (string (string_fragment) @name))) @def
+              (#match? @meta_func "^(test|it|describe|specify|bench|context)$"))
           QUERY
         }
       end
@@ -41,7 +42,7 @@ module Porting
             (import_statement (import_clause (named_imports (import_specifier name: (identifier) @name))))
           QUERY
           "reference.call"     => "(call_expression function: (identifier) @name)",
-          "reference.call_sel" => "(call_expression function: (member_expression property: (property_identifier) @name object: (identifier) @parent))",
+          "reference.call_sel" => "(call_expression function: (member_expression object: (identifier) @parent property: (property_identifier) @name))",
           "reference.class"    => "(new_expression constructor: (identifier) @name)",
           "field"              => "(class_body (field_definition property: (property_identifier) @name))",
         }

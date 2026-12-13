@@ -358,6 +358,10 @@ module Porting
         cursor = TreeSitter::QueryCursor.new(query)
         cursor.exec(root_node)
         while match = cursor.next_match
+          metadata = {} of String => String
+          adjacent = {} of String => Array(TreeSitter::Node)
+          next unless PredicateEvaluator.evaluate_match_predicates(query, match, source, metadata, adjacent)
+
           name = nil
           name_node = nil
           meta = {} of String => String
