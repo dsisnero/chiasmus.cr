@@ -21,11 +21,48 @@ module Chiasmus
         end
 
         return if handle_crystal_scope(node, source, file_path, scope_stack, defines, calls, imports, exports, contains, call_set)
+        return if handle_crystal_record(node, source, file_path, scope_stack, defines, contains)
         return if handle_crystal_call(node, source, file_path, scope_stack, calls, imports, call_set)
         handle_crystal_identifier_call(node, source, scope_stack, calls, call_set)
         return if handle_crystal_require(node, source, file_path, imports)
 
         walk_crystal_children(node, source, file_path, scope_stack, defines, calls, imports, exports, contains, call_set)
+      end
+
+      # Crystal records parse as a `record` macro call, not a container node.
+      # Index the declared type so symbol lookup and graph consumers see it.
+      private def handle_crystal_record(
+        node : TreeSitter::Node,
+        source : String,
+        file_path : String,
+        scope_stack : Array(String),
+        defines : Array(DefinesFact),
+        contains : Array(ContainsFact),
+      ) : Bool
+        return false unless node.type == "call"
+
+        method = node.child_by_field_name("method")
+        return false unless method && method.text(source) == "record"
+
+        arguments = node.child_by_field_name("arguments")
+        return false unless arguments
+
+        name_node = arguments.children.find { |child| child.type == "constant" }
+        return false unless name_node
+
+        name = name_node.text(source)
+        qualified_name = crystal_qualified_name(scope_stack, name)
+        defines << DefinesFact.new(
+          file: file_path,
+          name: name,
+          kind: SymbolKind::Class,
+          span: Span.from_node(node),
+          qualified_name: qualified_name,
+        )
+        if enclosing = scope_stack.last?
+          contains << ContainsFact.new(parent: enclosing, child: name)
+        end
+        true
       end
 
       # A Crystal `{% ... %}` block is evaluated at compile time. Tree-sitter

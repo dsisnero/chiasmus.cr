@@ -46,6 +46,21 @@ describe "Crystal walker call extraction" do
     result.result.as(Array(String)).to_set.should eq(Set{"Demo.Alpha.run", "Demo.Alpha.helper"})
   end
 
+  it "indexes Crystal record declarations" do
+    cr = <<-CR
+      module Demo
+        record Point, x : Int32, y : Int32
+      end
+    CR
+
+    graph = Extractor.extract_graph([SourceFile.new(path: "/tmp/record.cr", content: cr)])
+    point = graph.defines.find { |defn| defn.name == "Point" }
+    point.should_not be_nil
+    point = point || raise "expected Point"
+    point.kind.should eq(SymbolKind::Class)
+    point.qualified_name.should eq("Demo.Point")
+  end
+
   it "extracts method signatures" do
     cr = <<-CR
       class Widget
