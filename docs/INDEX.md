@@ -28,6 +28,7 @@
 - [snapshot-performance-analysis.md](snapshot-performance-analysis.md): snapshot write-path measurements
 - [crig-graph-analysis.md](crig-graph-analysis.md): graph analysis through the Crig boundary
 - [parity-rule-data.md](parity-rule-data.md): conversion-rule data used by the inventory tooling
+- [PORTING-CLI.md](PORTING-CLI.md): standalone configured porting commands and guarded workflow
 - [swi_prolog/README.md](swi_prolog/README.md): SWI-Prolog reference notes used during integration work
 
 ## Useful Entry Points In The Codebase
@@ -53,3 +54,4 @@
 - `chiasmus-parity`: curated-ledger parity report + reconciliation/diff formats
 - `chiasmus-plan`: port planner over source facts
 - `chiasmus-complete`: completion gate over the curated ledger
+- `chiasmus-porting`: standalone inventory, extraction and evidence-checked workflow

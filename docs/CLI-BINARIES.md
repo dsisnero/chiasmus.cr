@@ -3,7 +3,8 @@
 For packaged platforms, grammars, and runtime prerequisites, see
 [release requirements](RELEASES.md).
 
-`shard.yml` builds these executables. They split into the **MCP server** family
+`shard.yml` builds the existing executables; `make build-porting` builds the new
+standalone command separately. They split into the **MCP server** family
 (LLM-facing) and the **parity toolchain** family (porting/verification). All
 parity binaries consume or emit Prolog facts (`defines/5`, `calls/2`, …) via
 `chiasmus-facts` and share the rule-data schema in
@@ -19,6 +20,12 @@ parity binaries consume or emit Prolog facts (`defines/5`, `calls/2`, …) via
 | `chiasmus-parity` | toolchain | curated-ledger parity report + reconciliation/diff formats |
 | `chiasmus-plan` | toolchain | plan a port from source facts (rank/slice/seed/track) |
 | `chiasmus-complete` | toolchain | completion gate over the curated ledger |
+| `chiasmus-porting` | standalone | explicitly configured inventory, extraction and guarded porting workflow |
+
+Build the optional standalone command with `make build-porting`. Its versioned
+JSON interface and project/request configuration are documented in
+[standalone porting commands](PORTING-CLI.md). It uses shared Porting services;
+the legacy commands above retain their existing formats and semantics.
 
 ---
 

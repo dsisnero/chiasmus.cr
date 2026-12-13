@@ -2,27 +2,31 @@
 
 ## Where we are
 
-**Current focus:** M11b3 configured typed extraction/facts is complete.
+**Current focus:** M11c standalone commands/configuration and canonical source-wrapper adoption is complete.
+[M11c evidence](porting-module-m11c.md) and [command decisions](design/porting-cli-m11c.md)
+record the actual CLI/config workflow and committed Crystal Forge change `89597f1`.
+Next is [M12 independent shard/release packaging](porting-module-m12.md).
+M11b3 configured typed extraction/facts is complete at `a62ba2c`.
 [M11b3 evidence](porting-module-m11b3.md) and [typed decisions](design/porting-typed-extraction-m11b3.md)
 record the four-language adapter, actual-tree queries, projections and cache guards.
-Next is [M11c standalone commands and canonical skill adoption](porting-module-m11c.md).
-M11b is complete for its declared backend capabilities; M11 remains open for adoption.
+M11 is complete for local CLI and canonical source adoption. No public package is claimed.
 M11b2 is complete at `ac65fd9`.
 [M11b2 evidence](porting-module-m11b2.md) and [parser decisions](design/porting-parser-m11b2.md)
 record explicit offline grammar configuration, the shared service and compatibility.
 Prerequisite lifecycle repair is `f03e408`; the
-[M11b3 handoff](porting-module-m11b3.md) owns the current delivery.
-Run `make verify-porting-repo` for the read-only real-repository API smoke.
+[M11b3 handoff](porting-module-m11b3.md) records the typed delivery.
+Run `make verify-porting-cli-repo` for the actual command smoke;
+`make verify-porting-repo` checks the library API. Both are read-only.
 M11b1 is complete at `bffa3e3`.
 [M11b1 evidence](porting-module-m11b1.md) and [cache decisions](design/porting-extraction-cache-m11b1.md)
 record shared persistence, isolated row-byte compatibility and asynchronous calls.
 The [M11b2 handoff](porting-module-m11b2.md) records the parser delivery.
-The native/typed backends are available; unified command/skill adoption remains.
+The native/typed backends and standalone command are available locally.
 M11a is complete at `72875a4`.
 [M11a evidence](porting-module-m11a.md) and [native decisions](design/porting-native-discovery-m11a.md)
 record the shared backend, compatibility facade and isolated native consumer.
 The [M11b handoff](porting-module-m11b.md) records the completed backend sequence.
-[M11](porting-module-m11.md) remains open; CLI/skill adoption follows in M11c.
+[M11](porting-module-m11.md) is complete; installed skills and published caches are untouched.
 M10 is complete at `1e44b01`. Prerequisite cache-test ordering was repaired in
 `53ca9a5` without weakening either waiter or the exact latest/two-write assertions.
 M9 is complete at `00d01e1`.
@@ -45,12 +49,12 @@ joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M11c, standalone commands and canonical skill adoption. Writes and guarded
+Next is M12 packaging; local commands are usable and verified. Writes and guarded
 completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-12, M11b3):** `make lint` passes (262 files); `make test` passes
+**Current gates (2026-12-12, M11c):** `make lint` passes (270 files); `make test` passes
 (1,833 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
 97 standalone specs; the optional native gate passes two rejection tests and
@@ -68,10 +72,15 @@ process aborts, receipt restart, guarded completion and reviewed baseline migrat
 runs on macOS; its Linux branch passes a semantic compile. Strict inventory/ref validation passes (867 items), plus
 source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
 Python comparison/release tests (46) and existing bundle/cache fixtures pass.
+The independent CLI gate passes five build variants, two rejection probes, strict
+scopes/Ruby RSpec, typed cache replay and the actual fixture workflow. Both repo
+smokes pass. Crystal Forge `89597f1` passes 44 Python tests, existing Ruby suites
+(24 runs/191 assertions) and the actual CLI workflow through a separate complete
+manifest-verified local bundle; no immutable release cache was replaced.
 The full suite uses normal system temporary storage; it requires localhost
 fixture binding outside the sandbox. No assertions were weakened.
-The shared atom-escaping ref moved mechanically; no upstream ID/kind/status,
-parser choice, dependency manifest or identity scheme changed.
+No TypeScript inventory rows, parser choice, dependency manifest or identity scheme changed.
+Configured-only Ruby selector ordering is corrected; legacy queries remain unchanged.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
 ([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
@@ -95,8 +104,9 @@ or offline v0.3.4 caches need an explicit toolchain update.
 8. [x] Implement [M11b1 standalone persistent cache](porting-module-m11b1.md).
 9. [x] Implement [M11b2 parser lifecycle/configuration](porting-module-m11b2.md).
 10. [x] Implement [M11b3 typed extraction/facts](porting-module-m11b3.md).
-11. [ ] Follow [M11c standalone commands and skill adoption](porting-module-m11c.md).
-12. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
+11. [x] Implement [M11c standalone commands and source-wrapper adoption](porting-module-m11c.md).
+12. [ ] Follow [M12 independent shard/release packaging](porting-module-m12.md).
+13. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
    (`all-minilm`, `nomic-embed-text`) resolves to 0 and fails the cache check.
@@ -161,7 +171,9 @@ adapter; [M7](porting-module-m7.md) adds execution, receipts and freshness.
 [M11a](porting-module-m11a.md) adds the optional native backend;
 [M11b1](porting-module-m11b1.md) adds standalone caching;
 [M11b2](porting-module-m11b2.md) adds isolated parsing and
-[M11b3](porting-module-m11b3.md) adds configured typed adapters. M11c is next. No live ledger migration occurred.
+[M11b3](porting-module-m11b3.md) adds configured typed adapters;
+[M11c](porting-module-m11c.md) adds commands and canonical source-wrapper adoption.
+M12 packaging is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

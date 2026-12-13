@@ -167,3 +167,16 @@ The real-repo smoke now also checks typed identities, callable parameters/return
 types, declaration facts and configured cache equality. General graph/call/insight
 facts remain the hosted command's responsibility. See
 [M11b3 decisions](../plans/design/porting-typed-extraction-m11b3.md).
+
+`make test-porting-cli` builds actual core, native-only, SQLite-only, process-only
+and combined commands in an independent copied source tree with only selected
+optional shards. It checks capabilities, two dependency rejection probes,
+config-relative scope, configured Ruby/RSpec behavior, strict traversal errors,
+typed cache replay and fixture-only verification/completion/migration/planning.
+Failed verification retains its receipt; stale evidence cannot certify a write.
+
+`make verify-porting-cli-repo` builds the local full command and invokes it using
+[`plans/porting-project.json`](../plans/porting-project.json). It checks all 867
+inventory rows and the real `naming.cr` projections (45 native items, 7 typed
+declarations, 5 surfaces, 19 declaration-fact rows), with exact config/source/
+ledger hashes unchanged. See [the command guide](PORTING-CLI.md).

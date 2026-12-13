@@ -7,9 +7,11 @@ module Porting
     module DirectoryWalk
       extend self
 
-      def files(root : String, max_depth : Int32 = 0) : Array(String)
+      def files(root : String, max_depth : Int32 = 0, *, strict : Bool = false) : Array(String)
         paths = Channel(String).new(256)
         result = Channel(Array(String)).new(1)
+        first_error : Exception? = nil
+        error_mutex = Mutex.new
 
         spawn do
           collected = [] of String
@@ -21,13 +23,21 @@ module Porting
 
         begin
           Dir::Walk.walk(config(max_depth), root) do |path, entry, error|
-            next if error || entry.nil? || !entry.file?
+            if error
+              error_mutex.synchronize { first_error ||= error } if strict
+              next
+            end
+            next unless entry && entry.file?
+
             paths.send(path)
           end
         ensure
           paths.close
         end
 
+        if error = error_mutex.synchronize { first_error }
+          raise error
+        end
         result.receive
       end
 

@@ -37,6 +37,10 @@ module Porting
         }
       end
 
+      def configured_predicate_queries : Hash(String, String)
+        predicate_queries.merge({"reference.call_sel" => "(call receiver: (constant) @parent method: (identifier) @name)"})
+      end
+
       def post_filter(kind : String, name : String, node : TreeSitter::Node?, source : String) : String?
         case kind
         when "method"

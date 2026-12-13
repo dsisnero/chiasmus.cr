@@ -34,7 +34,22 @@ module Porting
     record Result,
       items : Array(Item),
       parser_mode : String, # "tree-sitter" or "regex"
-      test_reports : Array(Augmentation::Report) = [] of Augmentation::Report
+      test_reports : Array(Augmentation::Report) = [] of Augmentation::Report do
+      def relocate(from : String, to : String) : self
+        return self if from == to
+
+        prefix = "#{from}::"
+        items = @items.map do |item|
+          file = item.file == from ? to : item.file
+          id = item.id.starts_with?(prefix) ? "#{to}::#{item.id.byte_slice(prefix.bytesize)}" : item.id
+          Item.new(id: id, kind: item.kind, scope: item.scope, name: item.name, file: file, span: item.span)
+        end
+        reports = @test_reports.map do |report|
+          report.file_path == from ? report.with_file_path(to) : report
+        end
+        Result.new(items, @parser_mode, reports)
+      end
+    end
 
     record AsyncDiscoveryResult,
       value : Result? = nil,

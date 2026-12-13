@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "source_root": "..",
+  "target_root": "..",
+  "inventory": {
+    "format": "legacy_tsv",
+    "path": "inventory/typescript_port_inventory.tsv"
+  },
+  "native": {
+    "parser": "tree-sitter",
+    "registrations": [
+      {
+        "extension": ".cr",
+        "logical_language": "crystal",
+        "grammar_language": "crystal"
+      }
+    ],
+    "grammar_directories": {
+      "crystal": "../grammars/tree-sitter-crystal"
+    },
+    "scope": {
+      "root": "target",
+      "language": "crystal",
+      "include_paths": ["src/porting/naming.cr"],
+      "exclude_patterns": []
+    }
+  }
+}

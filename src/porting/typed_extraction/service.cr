@@ -50,16 +50,7 @@ module Porting::TypedExtraction
         raise ArgumentError.new("Cached typed extraction does not match its recorded file and language")
       end
 
-      prefix = "#{from}::"
-      items = @items.map do |item|
-        file = item.file == from ? to : item.file
-        id = item.id.starts_with?(prefix) ? "#{to}::#{item.id.byte_slice(prefix.bytesize)}" : item.id
-        NativeDiscovery::Item.new(id: id, kind: item.kind, scope: item.scope, name: item.name, file: file, span: item.span)
-      end
-      reports = @test_reports.map do |report|
-        report.file_path == from ? report.with_file_path(to) : report
-      end
-      discovery = NativeDiscovery::Result.new(items, @parser_mode, reports)
+      discovery = NativeDiscovery::Result.new(@items, @parser_mode, @test_reports).relocate(from, to)
       FileResult.new(to, language, Discovery::Status::Ok, @typed.relocate(from, to), discovery, cache_hit: true)
     end
 

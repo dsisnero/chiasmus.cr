@@ -1,6 +1,6 @@
 # M11 handoff: standalone backends and CLI/skill adoption
 
-**Status: in progress; M11b complete, M11c next (2026-12-12).** Read [parity.md](parity.md) first, then the
+**Status: complete (2026-12-12).** Read [parity.md](parity.md) first, then the
 [module roadmap](porting-module.md) and the completed phase decisions.
 
 ## Concrete deliverable
@@ -59,10 +59,14 @@ before starting the next; M11 stays open until all are satisfied.
 | --- | --- | --- |
 | [M11a](porting-module-m11a.md) | Complete | Optional standalone native discovery, all existing extractors/static RSpec, one implementation and compatibility/cache identity preservation. |
 | [M11b](porting-module-m11b.md) | Complete for declared capabilities | Untangle parser lifecycle/environment and graph/facts/cache projections into standalone-capable optional backends, preserving coalescing, cache formats and graph consumers. Audit and split further if needed. |
-| [M11c](porting-module-m11c.md) | Not started | Standalone command/configuration facade and canonical skill-wrapper adoption with explicit capabilities and compatibility fixtures. Coordinate external repositories; no installed-only adoption claim. |
+| [M11c](porting-module-m11c.md) | Complete | Standalone command/configuration facade and canonical skill-wrapper adoption with explicit capabilities and compatibility fixtures. Coordinate external repositories; no installed-only adoption claim. |
 
 Discovery's bounded-work and directory-walk helpers are neutral. Graph parser
 service/environment, typed extraction, graph cache/codec and facts analyses have
 a distinct dependency closure and remain outside M11a. Canonical parity wrappers
 currently resolve pinned binaries and invoke facts/parity CLIs; M11a changes no
 wrapper or published binary contract.
+
+M11c closes the local command and committed canonical source-wrapper boundary;
+see [its evidence](porting-module-m11c.md). Installed skills and published caches
+are untouched. [M12 independent packaging/release](porting-module-m12.md) is next.

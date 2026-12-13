@@ -1,4 +1,4 @@
-.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting test-porting-native test-porting-parser test-porting-typed-extraction test-porting-extraction-cache verify-porting-repo clean build build_release build-clis release dist setup-grammars warm-cache verify-runtime strip-appledouble
+.PHONY: help install-deps ensure-shards install install-built install-with-build update format lint test test-porting test-porting-native test-porting-parser test-porting-typed-extraction test-porting-extraction-cache test-porting-cli verify-porting-repo verify-porting-cli-repo clean build build_release build-clis build-porting build-porting-core release dist setup-grammars warm-cache verify-runtime strip-appledouble
 
 # Default: show help.
 help:
@@ -7,6 +7,8 @@ help:
 	@echo "Build targets:"
 	@echo "  build              release binary (bin/chiasmus)"
 	@echo "  build_release      release binary (parallel contexts enabled at runtime)"
+	@echo "  build-porting      local standalone CLI with native, SQLite and process backends"
+	@echo "  build-porting-core local standalone CLI using only the Crystal standard library"
 	@echo "  warm-cache         build release + warm extraction cache for src/"
 	@echo ""
 	@echo "QA targets:"
@@ -15,6 +17,8 @@ help:
 	@echo "  test-porting-native verify isolated native discovery and legacy output"
 	@echo "  test-porting-parser verify isolated native parsing with prebuilt grammars"
 	@echo "  test-porting-typed-extraction verify isolated typed declarations, facts and cache"
+	@echo "  test-porting-cli   verify isolated CLI variants and fixture-only workflows"
+	@echo "  verify-porting-cli-repo read-only standalone CLI smoke on this repo"
 	@echo "  verify-porting-repo read-only typed extraction/cache smoke on this repo"
 	@echo "  test-porting-extraction-cache verify isolated storage and legacy cache bytes"
 	@echo "  lint               format check + ameba"
@@ -76,14 +80,22 @@ test-porting-typed-extraction: strip-appledouble
 	python3 -B -m unittest scripts.test_porting_typed_extraction_boundary
 	python3 -B scripts/verify_porting_typed_extraction.py
 
+test-porting-cli: strip-appledouble
+	python3 -B scripts/verify_porting_cli.py
+
 verify-porting-repo: strip-appledouble
 	crystal run scripts/verify_porting_repo.cr
+
+verify-porting-cli-repo: build-porting
+	python3 -B scripts/verify_porting_cli.py --repo-smoke bin/chiasmus-porting
 
 SRC := $(shell find src -name "*.cr" -not -name "._*")
 SHARD_FILES := shard.yml shard.lock $(shell find lib -name "shard.yml" 2>/dev/null)
 BUILD_DIR := .build
 SHARDS_STAMP := $(BUILD_DIR)/shards-installed
 BUILD_INPUTS := $(SRC) $(SHARD_FILES) Makefile
+PORTING_CLI_INPUTS := $(filter src/porting% src/chiasmus_porting.cr,$(SRC)) Makefile
+PORTING_CLI_SHARDS := tree_sitter tree-sitter-manager dir-walk sqlite3 db
 TREE_SITTER_RUNTIME := $(shell find -L /opt/homebrew/opt/tree-sitter/lib /usr/local/opt/tree-sitter/lib -maxdepth 1 -type f \( -name 'libtree-sitter*.dylib' -o -name 'libtree-sitter*.so*' \) -print -quit 2>/dev/null)
 CLI_STAMPS := $(BUILD_DIR)/chiasmus-discover $(BUILD_DIR)/chiasmus-grammar $(BUILD_DIR)/chiasmus-parity $(BUILD_DIR)/chiasmus-plan $(BUILD_DIR)/chiasmus-complete $(BUILD_DIR)/chiasmus-facts
 INSTALL_FLAGS := --release
@@ -120,6 +132,21 @@ $(BUILD_DIR)/chiasmus: $(BUILD_INPUTS) $(TREE_SITTER_RUNTIME)
 build_release: release
 
 build-clis: $(CLI_STAMPS)
+
+build-porting: bin/chiasmus-porting
+
+build-porting-core: bin/chiasmus-porting-core
+
+bin/chiasmus-porting: $(PORTING_CLI_INPUTS) $(foreach shard,$(PORTING_CLI_SHARDS),$(wildcard lib/$(shard)/shard.yml)) $(TREE_SITTER_RUNTIME)
+	@for shard in $(PORTING_CLI_SHARDS); do \
+		test -d "lib/$$shard/src" || { echo "Missing standalone CLI dependency lib/$$shard. Run make install-deps or supply the optional shards on CRYSTAL_PATH and build the CLI directly." >&2; exit 1; }; \
+	done
+	@mkdir -p bin
+	crystal build -Dporting_native -Dporting_sqlite -Dporting_process -o $@ src/chiasmus_porting.cr
+
+bin/chiasmus-porting-core: $(PORTING_CLI_INPUTS)
+	@mkdir -p bin
+	crystal build -o $@ src/chiasmus_porting.cr
 
 $(BUILD_DIR)/chiasmus-discover: $(BUILD_INPUTS)
 	@mkdir -p bin $(BUILD_DIR)

@@ -2,7 +2,7 @@
 
 ## Where we are
 
-**Status (2026-12-11):** M1–M10 are complete.
+**Status (2026-12-12):** M1–M11 are complete.
 Naming/rules, generic discovery, identity and inventory reads have a standalone
 entrypoint. [M1](porting-module-m1.md), [M2](porting-module-m2.md) and
 [M3](porting-module-m3.md) record the boundary, shared execution, static RSpec
@@ -23,15 +23,16 @@ the exact resulting ledger image and rechecks current external evidence.
 [M10](porting-module-m10.md) adds shared heuristics and immutable evidence-aware
 planning inputs, dependency/cycle diagnostics and advisory freshness.
 
-**Current focus:** establish a standalone-capable `Porting` namespace under
-`src/porting/`, keeping current Chiasmus entrypoints as compatibility adapters.
+**Current focus:** [M12 independent packaging/release](porting-module-m12.md).
+The standalone `Porting` library/CLI is usable; Chiasmus adapters remain compatible.
 The eventual shard name and repository are deliberately undecided.
 
 **Current implementation:** [M11a optional native discovery](porting-module-m11a.md)
 and [M11b1 standalone persistent cache](porting-module-m11b1.md) are complete.
 [M11b2 parser lifecycle/configuration](porting-module-m11b2.md) is complete.
 [M11b3 typed extraction/facts](porting-module-m11b3.md) is complete.
-Next is [M11c standalone command/skill adoption](porting-module-m11c.md). [M11](porting-module-m11.md) remains open.
+[M11c standalone command/source-wrapper adoption](porting-module-m11c.md) is complete;
+[M11](porting-module-m11.md) is closed. Local API and CLI repo smokes pass.
 Read [the design](design/porting-module.md) before
 touching source. A directory move that still requires the Chiasmus application
 does not close the boundary phase.
@@ -99,8 +100,8 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | M8 [x] | `check` and `complete(id)` | Exact per-ID policies, structured findings, final evidence/input guards, atomic completion and certified post-image assessment. [Evidence](porting-module-m8.md) and [decisions](design/porting-completion-m8.md) record explicit v2 opt-in/upgrade, shared command identity, rollback/crash tests and protected legacy claims. |
 | M9 [x] | Baseline refresh and explicit identity migration | Depends on M4/M6. Reproducible drift reports, additions/removals, alias migration and candidate rebases. Preserve decisions only for exact surviving or explicitly reviewed mapped identities; retain retirement evidence. |
 | M10 [x] | Deterministic work planning | Depends on M5/M8/M9. Move port-specific planning behind explicit inputs, dependency constraints and stable tie-breaks. Structural graph scores remain explainable priorities; they cannot certify completion. |
-| M11 [ ] | Standalone backends and CLI/skill adoption | Remove the temporary dependency on Chiasmus-hosted graph/cache adapters. Move neutral extraction primitives once, expose standalone CLI commands and migrate canonical skill wrappers with equivalence tests. Keep old Chiasmus commands available during a documented transition. |
-| M12 [ ] | Extract and release a shard | Standalone consumer/CI builds and runs without Chiasmus, Crig, MCP, Z3 or SWI-Prolog. Publish compatible schemas/capabilities and verified archives, then point Chiasmus and Crystal Forge at the released dependency. |
+| M11 [x] | Standalone backends and CLI/skill adoption | Remove the temporary dependency on Chiasmus-hosted graph/cache adapters. Move neutral extraction primitives once, expose standalone CLI commands and migrate canonical skill wrappers with equivalence tests. Keep old Chiasmus commands available during a documented transition. |
+| M12 [ ] | [Extract and release a shard](porting-module-m12.md) | Standalone consumer/CI builds and runs without Chiasmus, Crig, MCP, Z3 or SWI-Prolog. Publish compatible schemas/capabilities and verified archives, then point Chiasmus and Crystal Forge at the released dependency. |
 
 M1/M2 precede new RSpec work so the first provider exercises the intended boundary.
 Only the `Tests` augmentation surface is implemented initially. Additional
@@ -161,7 +162,7 @@ M1–M10 establish the standalone boundary, discovery, inventory reads,
 reconciliation, transactional updates, executed verification and guarded
 completion, baseline refresh, reviewed identity migration and deterministic
 planning. M11a/M11b add native discovery, caching, isolated parsing and typed
-projections; M11c and M12 remain open. Existing code gates at release
+projections; M11c adds verified local commands and committed canonical source adoption. M12 remains open. Existing code gates at release
 commit `ff7e0ca` passed on 2026-12-03: lint 169 files, tests
 1,653 examples with zero failures/errors/pending, and no-codegen server build.
 Release contract tests passed (11 workflow, 10 manifest, 16 smoke); the published
@@ -187,4 +188,4 @@ isolated native consumer and unchanged cache/provider/CLI contracts.
 standalone cache/row-byte/lifecycle compatibility. [M11b2](porting-module-m11b2.md)
 records parser gates; [M11b3](porting-module-m11b3.md) records 1,833-example gates,
 four-language typed adapters and real-repo projections. [M11c](porting-module-m11c.md)
-is next.
+records five CLI variants, 1,833 full-suite gates and wrapper commit `89597f1`. M12 is next.

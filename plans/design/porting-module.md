@@ -1,6 +1,6 @@
 # A standalone-capable porting engine
 
-**Status:** staged design, updated 2026-12-12. M1–M10, M11a and M11b are implemented;
+**Status:** staged design, updated 2026-12-12. M1–M11 are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
 Working namespace: `Porting`. Final shard/repository naming is open.
 
@@ -11,8 +11,8 @@ captured-input execution, receipt sidecars and freshness.
 [M8 completion decisions](porting-completion-m8.md) describe implemented
 read-only assessment, exact policy/evidence coverage and transactional completion.
 `Verification::Verifier` and `Completion::Service` compose a project reader with
-explicit configuration; the unified all-command project facade remains an
-adoption step rather than an empty forwarding API.
+explicit configuration; the M11c command adapter composes these same services
+through versioned project/request inputs.
 [M9 refresh decisions](porting-refresh-m9.md) describe implemented byte-pinned
 baseline proposals and explicit reviewed identity migration through opt-in SQLite v3.
 [M10 planning decisions](porting-planning-m10.md) describe implemented shared
@@ -23,8 +23,8 @@ implemented optional backend and shared compatibility entrypoints.
 optional extraction/bundle store with shared hosted persistence and async use.
 [M11b2 parser decisions](porting-parser-m11b2.md) describe shared lifecycle and
 explicit offline grammar configuration. [M11b3 typed decisions](porting-typed-extraction-m11b3.md)
-record configured four-language projections. [M11c adoption](../porting-module-m11c.md)
-is next; M11 stays open.
+record configured four-language projections. [M11c command decisions](porting-cli-m11c.md)
+record verified commands and committed canonical source adoption; M12 packaging is next.
 
 ## Boundary and dependency direction
 
