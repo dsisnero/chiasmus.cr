@@ -24,13 +24,12 @@ module Porting
           "interface" => "(trait_item name: (type_identifier) @name) @def",
           "function"  => "(function_item name: (identifier) @name) @def",
           "const"     => "(const_item name: (identifier) @name) @def",
+          "type"      => "(type_item name: (type_identifier) @name) @def",
         }
       end
 
       def post_filter(kind : String, name : String, node : TreeSitter::Node?, source : String) : String?
         case kind
-        when "const"
-          name =~ /^[A-Z][A-Z0-9_]*$/ ? name : nil
         when "function"
           # If inside impl_item, it's a method — handled via method detection below
           name
@@ -74,8 +73,8 @@ module Porting
           end
         end
 
-        # Process class, interface, const queries
-        ["class", "interface", "const"].each do |kind|
+        # Process class, interface, const and type-alias queries.
+        ["class", "interface", "const", "type"].each do |kind|
           query_src = queries[kind]?
           next unless query_src
           query = TreeSitter::Query.new(lang, query_src)
