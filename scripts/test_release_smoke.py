@@ -109,12 +109,15 @@ class ReleaseSmokeTests(unittest.TestCase):
         inherited = {"PATH": "/bin", "HOME": "/outside", "XDG_CONFIG_DIRS": "/outside",
                      "CHIASMUS_GRAMMAR_DIR": "/outside", "CHIASMUS_HOME": "/outside",
                      "CHIASMUS_CACHE_DIR": "/outside", "CHIASMUS_FACTS_CACHE_DIR": "/outside",
-                     "CHIASMUS_FACTS_REPO_KEY": "outside", "CHIASMUS_FUTURE_OVERRIDE": "outside"}
+                     "CHIASMUS_FACTS_REPO_KEY": "outside", "CHIASMUS_FUTURE_OVERRIDE": "outside",
+                     "PORTING_DISCOVERY_GRAMMAR_DIR": "/outside", "TREE_SITTER_MANAGER_GRAMMAR_DIR": "/outside"}
         root = self.scratch / "package"
         with patch.dict(os.environ, inherited, clear=True):
             environment = release_smoke.isolated_environment(root, self.scratch)
             self.assertEqual(dict(os.environ), inherited)
         self.assertEqual(environment["PATH"], "/bin")
+        self.assertNotIn("PORTING_DISCOVERY_GRAMMAR_DIR", environment)
+        self.assertNotIn("TREE_SITTER_MANAGER_GRAMMAR_DIR", environment)
         self.assertEqual({key for key in environment if key.startswith("CHIASMUS_")},
                          {"CHIASMUS_GRAMMAR_DIR"})
         self.assertEqual(environment["CHIASMUS_GRAMMAR_DIR"], str(root / "grammars"))
@@ -204,6 +207,103 @@ class ReleaseSmokeTests(unittest.TestCase):
             return
         with self.assertRaisesRegex(RuntimeError, "inside the package"):
             release_smoke.resolve_tools(root, "linux-x86_64")
+
+    def test_manifest_requires_exact_porting_binary_only_when_advertised(self):
+        root = self.scratch / "package"
+        root.mkdir()
+        (root / "grammars").mkdir()
+        (root / "grammars" / "fixture.dll").write_text("placeholder")
+        for name in ("discover", "facts", "parity", "plan", "complete"):
+            (root / f"chiasmus-{name}.exe").write_text("placeholder")
+        manifest = root / release_smoke.MANIFEST_NAME
+        manifest.write_text(json.dumps({"capabilities": {"discover": ["tree-sitter"]}}))
+        self.assertNotIn("porting", release_smoke.resolve_tools(root, "windows-x86_64"))
+
+        manifest.write_text(json.dumps({"capabilities": {"porting": ["cli-v1"]}}))
+        (root / "chiasmus-porting").write_text("wrong platform")
+        with self.assertRaisesRegex(RuntimeError, r"chiasmus-porting\.exe"):
+            release_smoke.resolve_tools(root, "windows-x86_64")
+        executable = root / "chiasmus-porting.exe"
+        executable.write_text("placeholder")
+        tools = release_smoke.resolve_tools(root, "windows-x86_64")
+        self.assertEqual(tools["porting"], str(executable.resolve()))
+
+    def test_release_smoke_invokes_advertised_porting_from_the_package(self):
+        root = self.scratch / "package"
+        grammar_dir = root / "grammars"
+        grammar_dir.mkdir(parents=True)
+        (grammar_dir / "fixture.dll").write_text("placeholder")
+        for name in ("discover", "facts", "parity", "plan", "complete", "porting"):
+            (root / f"chiasmus-{name}.exe").write_text("placeholder")
+        (root / release_smoke.MANIFEST_NAME).write_text(json.dumps({"capabilities": {"porting": ["cli-v1"]}}))
+        with (
+            patch.object(release_smoke, "run", return_value="help"),
+            patch.object(release_smoke, "check_cli_options"),
+            patch.object(release_smoke, "check_packaged_porting", side_effect=RuntimeError("porting probe")) as check,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "porting probe"):
+                release_smoke.smoke(root, "windows-x86_64")
+        check.assert_called_once()
+        binary, platform, grammars, environment, cwd = check.call_args.args
+        self.assertEqual(Path(binary), root / "chiasmus-porting.exe")
+        self.assertEqual(platform, "windows-x86_64")
+        self.assertEqual(grammars, grammar_dir)
+        self.assertEqual(environment["CHIASMUS_GRAMMAR_DIR"], str(grammar_dir))
+        self.assertNotEqual(cwd, root)
+
+    @staticmethod
+    def porting_capabilities(process_supported):
+        commands = "inventory refresh reconcile plan discover typed initialize update migrate".split()
+        if process_supported:
+            commands += ["verify", "check", "complete"]
+        return {"version": 1, "command": "capabilities", "result": {
+            "capability": "porting.cli-v1", "protocol_version": 1, "commands": commands,
+            "native_discovery": True, "typed_extraction": True, "sqlite": True,
+            "process_backend": True, "process_verification": process_supported,
+        }}
+
+    def test_porting_capabilities_fail_closed_on_missing_backend_or_wrong_platform(self):
+        for process_supported in (False, True):
+            capabilities = self.porting_capabilities(process_supported)
+            release_smoke.check_porting_capabilities(json.dumps(capabilities), process_supported)
+            with self.assertRaisesRegex(RuntimeError, "platform process"):
+                release_smoke.check_porting_capabilities(json.dumps(capabilities), not process_supported)
+        for field in ("native_discovery", "typed_extraction", "sqlite", "process_backend"):
+            capabilities = self.porting_capabilities(True)
+            capabilities["result"][field] = False
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, field):
+                release_smoke.check_porting_capabilities(json.dumps(capabilities), True)
+        capabilities = self.porting_capabilities(False)
+        capabilities["result"]["commands"].append("verify")
+        with self.assertRaisesRegex(RuntimeError, "command set"):
+            release_smoke.check_porting_capabilities(json.dumps(capabilities), False)
+
+    def test_porting_smoke_selects_real_workflow_for_platform_and_keeps_native_checks(self):
+        for platform, supported in (("darwin-aarch64", True), ("linux-x86_64", True),
+                                    ("windows-x86_64", False)):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as directory:
+                scratch = Path(directory)
+                environment = {"CHIASMUS_GRAMMAR_DIR": str(scratch / "grammars")}
+                binary = "chiasmus-porting" if supported else "chiasmus-porting.exe"
+                output = json.dumps(self.porting_capabilities(supported))
+                with (
+                    patch.object(release_smoke, "run", return_value=output) as child,
+                    patch.object(release_smoke, "check_porting_native") as native,
+                    patch.object(release_smoke, "verify_workflow") as full,
+                    patch.object(release_smoke, "check_porting_without_process") as without_process,
+                ):
+                    release_smoke.check_packaged_porting(binary, platform, scratch / "grammars",
+                                                          environment, scratch)
+                child.assert_called_once_with([binary, "capabilities"], environment, scratch)
+                native.assert_called_once()
+                self.assertEqual(native.call_args.args[1], scratch / "grammars")
+                self.assertEqual(full.call_count, int(supported))
+                self.assertEqual(without_process.call_count, int(not supported))
+                driver = native.call_args.args[0]
+                self.assertEqual(driver.env, environment)
+                config = json.loads(driver.config.read_text(encoding="utf-8"))
+                self.assertEqual("verification" in config["workflow"], supported)
+                self.assertEqual((driver.root / "target/collector.sh").exists(), supported)
 
     def test_cli_options_used_by_the_skill_are_required(self):
         good = {

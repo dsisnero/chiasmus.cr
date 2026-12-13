@@ -4,6 +4,18 @@ Release archives contain discover, facts, parity, plan, and complete CLIs, their
 matching grammar libraries, and toolchain-manifest.json. Install the whole
 archive as a unit. Independent binary replacement is unsupported.
 
+The next release candidate also includes `chiasmus-porting`, built from a
+manifest-verified engine source archive with explicit pinned backend dependencies.
+Archives advertising `porting.cli-v1` must contain the platform's executable and
+pass its actual configuration/workflow smoke. Old archives without that capability
+retain their existing requirements. `porting_cli: 1` records the JSON protocol.
+
+The separate [`dsisnero/porting`](https://github.com/dsisnero/porting) application
+depends on Chiasmus and calls its Porting APIs. Chiasmus does not depend on the
+application, and engine implementation is not copied into it. The companion
+`porting-engine-0.1.0-source.tar.gz` asset is the internal engine export, not the
+application repository.
+
 ## Supported Release Platforms
 
 | Archive platform | Architecture |
@@ -15,6 +27,11 @@ archive as a unit. Independent binary replacement is unsupported.
 macOS Intel and Linux ARM64 are not produced by the current release matrix.
 A successful build-runner smoke test does not establish support for every OS
 version or a host without the runner's system libraries.
+
+The Porting process backend is available on macOS and glibc Linux. Windows
+archives report it unsupported and exercise native discovery, typed cache,
+inventory and SQLite update behavior instead. A process-enabled build cannot
+advertise executable verification on an unsupported platform.
 
 ## Runtime Libraries
 
@@ -80,3 +97,17 @@ After publication, from the canonical Crystal Forge parity skill directory, run
 Repeat both commands with `CHIASMUS_TOOLCHAIN_OFFLINE=1` to verify the pinned
 cache without network access. Record platform-specific results; fixture tests
 and local macOS results do not verify Linux or Windows.
+
+## Candidate verification and publication ordering
+
+The release workflow can be dispatched on a candidate branch. Untagged builds
+use a `candidate-<commit>` archive suffix; safe release tags retain their exact
+tag names. This avoids treating a branch slash as a filesystem path. Build
+manifests bind the actual checked-out commit, including annotated tag builds.
+
+Publication waits for both the reusable source-package matrix and all binary
+archive jobs. Every platform builds the new command from an extracted, verified
+engine source package. Linux uploads the platform-independent source archive
+once. `SHA256SUMS` covers source and binary assets. A dispatch builds reviewable
+artifacts and does not publish a release; tag publication occurs only after the
+required jobs pass.

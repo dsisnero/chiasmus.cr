@@ -10,25 +10,27 @@ require "./cli/workflow"
 {% end %}
 
 module Porting::CLI
+  private DEFAULT_PROGRAM_NAME = "chiasmus-porting"
+
   COMMANDS = %w(discover typed inventory initialize verify check update complete refresh migrate reconcile plan)
   USAGE    = <<-TEXT
-    Usage: chiasmus-porting capabilities
-           chiasmus-porting <command> --config PATH [--request PATH]
+    Usage: #{DEFAULT_PROGRAM_NAME} capabilities
+           #{DEFAULT_PROGRAM_NAME} <command> --config PATH [--request PATH]
 
     Commands: #{COMMANDS.join(", ")}
     TEXT
 
-  def self.run(args : Array(String), output : IO = STDOUT, error : IO = STDERR) : Int32
+  def self.run(args : Array(String), output : IO = STDOUT, error : IO = STDERR, *, program_name : String = DEFAULT_PROGRAM_NAME) : Int32
     command = args.first?
     if command.in?("--help", "-h") && args.size == 1
-      output.puts USAGE
+      output.puts usage(program_name)
       return 0
     end
     if command == "capabilities" && args.size == 1
       output.puts({version: VERSION, command: command, result: capabilities}.to_json)
       return 0
     end
-    run_project(command, args.skip(1), output)
+    run_project(command, args.skip(1), output, program_name)
     0
   rescue ex : CommandError
     emit_error(error, command, ex.code, ex.message, ex.details)
@@ -49,9 +51,15 @@ module Porting::CLI
     2
   end
 
-  private def self.run_project(command : String?, arguments : Array(String), output : IO) : Nil
+  private def self.usage(program_name : String) : String
+    return USAGE if program_name == DEFAULT_PROGRAM_NAME
+
+    USAGE.gsub(DEFAULT_PROGRAM_NAME) { program_name }
+  end
+
+  private def self.run_project(command : String?, arguments : Array(String), output : IO, program_name : String) : Nil
     unless command && COMMANDS.includes?(command)
-      raise CommandError.new("usage_error", USAGE, 2)
+      raise CommandError.new("usage_error", usage(program_name), 2)
     end
 
     options = options(arguments)

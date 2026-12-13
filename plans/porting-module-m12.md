@@ -1,6 +1,6 @@
 # M12 handoff: independent shard and release packaging
 
-**Status: in progress; M12a complete, M12b archive/release adoption next (2026-12-13).** Read [parity.md](parity.md), the
+**Status: in progress; M12a complete, M12b archive/release and app adoption in progress (2026-12-13).** Read [parity.md](parity.md), the
 [module roadmap](porting-module.md), and the completed
 [M11c commands/adoption checkpoint](porting-module-m11c.md) first.
 
@@ -54,7 +54,7 @@ open until publication/consumer integration is verified.
 | Unit | Status | Deliverable |
 | --- | --- | --- |
 | [M12a](porting-module-m12a.md) | Complete | Root-shaped `porting` source package, stdlib-only core manifest, explicit optional profiles, real Shards path/Git installation, deterministic export and independent CI. |
-| [M12b](porting-module-m12b.md) | Not started | Actual binary/archive integration, cross-platform runtime gates, publication and canonical consumer selection of the released package/toolchain. |
+| [M12b](porting-module-m12b.md) | In progress | Actual binary/archive integration, cross-platform runtime gates, publication and canonical consumer selection of the released package/toolchain. |
 
 Keep canonical authoring in `src/porting*` in this repository and export only its
 reviewed allowlist into a root-shaped package. This preserves hosted imports, the
@@ -72,3 +72,7 @@ publication provenance and ownership will be concrete before consumers switch.
 M12a is implemented and locally verified, including actual installed package
 behavior and deterministic source archives. Continue with the
 [M12b handoff](porting-module-m12b.md). No public artifact or remote CI pass is claimed.
+
+User-directed M12b ownership: the separate `dsisnero/porting` app depends on
+Chiasmus. The engine is not moved and Chiasmus has no dependency on that app.
+The internal engine source export remains a build/verification input.

@@ -34,6 +34,10 @@ end
 
 first_root, second_root = ARGV
 path = "spec/account_spec.rb"
+prune_specs = ->(entry : String) { File.basename(entry) == "spec" }
+pruned = Porting::Support::DirectoryWalk.files(first_root, strict: true, prune: prune_specs)
+raise "Directory walk entered a pruned scope" if pruned.any? { |entry| File.basename(entry) == "account_spec.rb" }
+
 source = File.read(File.join(first_root, path))
 pending_native = Native.discover_file_async("ruby", source, path, "tree-sitter")
 pipeline = Native.default_pipeline

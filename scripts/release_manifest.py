@@ -23,6 +23,7 @@ REQUIRED_TOOLS = (
 )
 REQUIRED_GRAMMARS = ("java", "go", "crystal")
 EXTENSIONS = {"linux": "so", "darwin": "dylib", "macos": "dylib", "windows": "dll"}
+PORTING_TOOL = "chiasmus-porting"
 
 
 class ManifestError(Exception):
@@ -54,26 +55,28 @@ def archive_files(root: Path) -> dict[str, Path]:
     return files
 
 
-def required_paths(platform: str) -> set[str]:
+def required_tools(capabilities: dict) -> tuple[str, ...]:
+    if "cli-v1" in capabilities.get("porting", []):
+        return (*REQUIRED_TOOLS, PORTING_TOOL)
+    return REQUIRED_TOOLS
+
+
+def check_required(files: dict[str, Path], platform: str, capabilities: dict) -> None:
     system, executable, grammar = platform_parts(platform)
-    required = {f"{name}{executable}" for name in REQUIRED_TOOLS} | {
+    tools = required_tools(capabilities)
+    required = {f"{name}{executable}" for name in tools} | {
         f"grammars/libtree-sitter-{language}.{grammar}"
         for language in REQUIRED_GRAMMARS
     }
     if system == "windows":
         required.add("sqlite3.dll")
-    return required
-
-
-def check_required(files: dict[str, Path], platform: str) -> None:
-    missing = required_paths(platform) - files.keys()
+    missing = {path for path in required if path not in files or not files[path].is_file()}
     if missing:
         raise ManifestError("missing required archive file: " + ", ".join(sorted(missing)))
-    system, executable, _grammar = platform_parts(platform)
     # Windows does not preserve POSIX execute bits when inspecting a Unix
     # fixture; native Unix archive verification checks the actual file mode.
     if system != "windows" and os.name != "nt":
-        for name in REQUIRED_TOOLS:
+        for name in tools:
             path = files[f"{name}{executable}"]
             if not path.stat().st_mode & 0o111:
                 raise ManifestError(f"Unix CLI is not executable: {name}")
@@ -97,25 +100,34 @@ def parse_object(raw: str, label: str) -> dict:
     return value
 
 
+def check_capabilities(capabilities: object) -> dict:
+    if not isinstance(capabilities, dict):
+        raise ManifestError("capabilities must be an object")
+    if not all(isinstance(names, list) and all(isinstance(name, str) for name in names)
+               for names in capabilities.values()):
+        raise ManifestError("capabilities must map tools to string arrays")
+    return capabilities
+
+
+def check_source_commit(source_commit: object) -> str:
+    if not isinstance(source_commit, str) or not re.fullmatch(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?", source_commit):
+        raise ManifestError("source commit must be a full hexadecimal Git commit ID")
+    return source_commit.lower()
+
+
 def create(args: argparse.Namespace) -> None:
     root = Path(args.root)
     files = archive_files(root)
-    check_required(files, args.platform)
-    if not re.fullmatch(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?", args.source_commit):
-        raise ManifestError("source commit must be a full hexadecimal Git commit ID")
+    source_commit = check_source_commit(args.source_commit)
     if not args.build_id.strip():
         raise ManifestError("build ID must not be empty")
-    capabilities = parse_object(args.capabilities_json, "capabilities")
+    capabilities = check_capabilities(parse_object(args.capabilities_json, "capabilities"))
     schemas = parse_object(args.schemas_json, "schemas")
-    if not all(
-        isinstance(names, list) and all(isinstance(name, str) for name in names)
-        for names in capabilities.values()
-    ):
-        raise ManifestError("capabilities must map tools to string arrays")
+    check_required(files, args.platform, capabilities)
     manifest = {
         "manifest_version": MANIFEST_VERSION,
         "platform": args.platform,
-        "source_commit": args.source_commit.lower(),
+        "source_commit": source_commit,
         "build_id": args.build_id,
         "capabilities": capabilities,
         "schema_versions": schemas,
@@ -144,11 +156,17 @@ def verify(args: argparse.Namespace) -> None:
         raise ManifestError("unsupported manifest version")
     if manifest.get("platform") != args.platform:
         raise ManifestError(f"platform mismatch: expected {args.platform}, got {manifest.get('platform')}")
+    expected_commit = getattr(args, "source_commit", None)
+    if expected_commit:
+        source_commit = check_source_commit(manifest.get("source_commit"))
+        if source_commit != check_source_commit(expected_commit):
+            raise ManifestError(f"source commit mismatch: expected {expected_commit}, got {source_commit}")
     build_id = manifest.get("build_id")
     if not isinstance(build_id, str) or not build_id.strip():
         raise ManifestError("build ID must not be empty")
     actual = archive_files(root)
-    check_required(actual, args.platform)
+    capabilities = check_capabilities(manifest.get("capabilities"))
+    check_required(actual, args.platform, capabilities)
     entries = manifest.get("files")
     if not isinstance(entries, dict):
         raise ManifestError("manifest files must be an object")
@@ -168,9 +186,6 @@ def verify(args: argparse.Namespace) -> None:
             raise ManifestError(f"checksum mismatch: {name}")
         if record.get("size") != path.stat().st_size:
             raise ManifestError(f"size mismatch: {name}")
-    capabilities = manifest.get("capabilities")
-    if not isinstance(capabilities, dict):
-        raise ManifestError("capabilities must be an object")
     for capability in args.require_capability:
         tool, separator, name = capability.partition(".")
         if not separator or name not in capabilities.get(tool, []):
@@ -191,6 +206,7 @@ def main() -> int:
     verify_parser = commands.add_parser("verify")
     verify_parser.add_argument("--root", required=True)
     verify_parser.add_argument("--platform", required=True)
+    verify_parser.add_argument("--source-commit", help="require this exact source revision")
     verify_parser.add_argument("--require-capability", action="append", default=[])
     args = parser.parse_args()
     try:

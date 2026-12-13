@@ -7,7 +7,8 @@ module Porting
     module DirectoryWalk
       extend self
 
-      def files(root : String, max_depth : Int32 = 0, *, strict : Bool = false) : Array(String)
+      def files(root : String, max_depth : Int32 = 0, *, strict : Bool = false,
+                prune : Proc(String, Bool)? = nil) : Array(String)
         paths = Channel(String).new(256)
         result = Channel(Array(String)).new(1)
         first_error : Exception? = nil
@@ -27,7 +28,13 @@ module Porting
               error_mutex.synchronize { first_error ||= error } if strict
               next
             end
-            next unless entry && entry.file?
+            next unless entry
+
+            if prune.try(&.call(path))
+              raise Dir::Walk::ErrSkipDir.new if entry.dir?
+              next
+            end
+            next unless entry.file?
 
             paths.send(path)
           end

@@ -25,7 +25,7 @@ planning inputs, dependency/cycle diagnostics and advisory freshness.
 
 **Current focus:** [M12b archive/release adoption](porting-module-m12b.md).
 The standalone `Porting` library/CLI is usable; Chiasmus adapters remain compatible.
-The source package is `porting` 0.1.0; remote publication ownership remains open.
+The `dsisnero/porting` app depends on Chiasmus; engine source remains here.
 
 **Current implementation:** [M11a optional native discovery](porting-module-m11a.md)
 and [M11b1 standalone persistent cache](porting-module-m11b1.md) are complete.
@@ -102,7 +102,7 @@ feature commits if their dependency audit shows the stated outcome is too broad.
 | M9 [x] | Baseline refresh and explicit identity migration | Depends on M4/M6. Reproducible drift reports, additions/removals, alias migration and candidate rebases. Preserve decisions only for exact surviving or explicitly reviewed mapped identities; retain retirement evidence. |
 | M10 [x] | Deterministic work planning | Depends on M5/M8/M9. Move port-specific planning behind explicit inputs, dependency constraints and stable tie-breaks. Structural graph scores remain explainable priorities; they cannot certify completion. |
 | M11 [x] | Standalone backends and CLI/skill adoption | Remove the temporary dependency on Chiasmus-hosted graph/cache adapters. Move neutral extraction primitives once, expose standalone CLI commands and migrate canonical skill wrappers with equivalence tests. Keep old Chiasmus commands available during a documented transition. |
-| M12 [ ] | [Extract and release a shard](porting-module-m12.md) | Standalone consumer/CI builds and runs without Chiasmus, Crig, MCP, Z3 or SWI-Prolog. Publish compatible schemas/capabilities and verified archives, then point Chiasmus and Crystal Forge at the released dependency. |
+| M12 [ ] | [Extract and release a shard](porting-module-m12.md) | Publish the separate Porting app depending on Chiasmus; keep engine source single-owned and core export isolated. Verify source/binary archives and platform execution, then adopt released toolchain capabilities. |
 
 M1/M2 precede new RSpec work so the first provider exercises the intended boundary.
 Only the `Tests` augmentation surface is implemented initially. Additional

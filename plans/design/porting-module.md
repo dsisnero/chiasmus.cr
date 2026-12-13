@@ -2,7 +2,9 @@
 
 **Status:** staged design, updated 2026-12-13. M1–M11 and M12a are implemented;
 [the module roadmap](../porting-module.md) tracks the remaining proposed APIs.
-Namespace: `Porting`; source package: `porting` 0.1.0. Remote publication ownership is open.
+Engine namespace: `Porting`, owned by Chiasmus. The separate `dsisnero/porting`
+app depends on Chiasmus; the reverse dependency and engine duplication are forbidden.
+The `porting` 0.1.0 engine export is an internal packaging/verification input.
 
 [M6 transaction decisions](porting-transactions-m6.md) describe the implemented
 ordinary update API and optional SQLite adapter.

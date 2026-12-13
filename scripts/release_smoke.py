@@ -13,6 +13,13 @@ import subprocess
 import sys
 import tempfile
 
+if __package__:
+    from .release_manifest import MANIFEST_NAME, ManifestError, platform_parts
+    from .test_porting_cli_workflows import Driver, sha256, verify_update, verify_workflow, write_json
+else:
+    from release_manifest import MANIFEST_NAME, ManifestError, platform_parts
+    from test_porting_cli_workflows import Driver, sha256, verify_update, verify_workflow, write_json
+
 
 SOURCES = {
     "java": ("Widget.java", "class Widget { int size() { return 1; } }\n"),
@@ -23,6 +30,20 @@ CRYSTAL = "class Widget\n  def size : Int32\n    1\n  end\nend\n"
 
 def success_message(language: str) -> str:
     return f"{language} - Crystal release smoke passed"
+
+
+def advertises_porting(root: Path) -> bool:
+    manifest = root / MANIFEST_NAME
+    if not manifest.exists():
+        return False
+    try:
+        capabilities = json.loads(manifest.read_text(encoding="utf-8"))["capabilities"]
+        porting = capabilities.get("porting", [])
+        if not isinstance(porting, list):
+            raise ValueError("capabilities.porting must be an array")
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(f"Invalid toolchain manifest capabilities: {error}") from error
+    return "cli-v1" in porting
 
 
 def resolve_tools(root: Path, platform: str) -> dict[str, str]:
@@ -40,7 +61,10 @@ def resolve_tools(root: Path, platform: str) -> dict[str, str]:
 
     suffix = ".exe" if platform.startswith("windows-") else ""
     tools = {}
-    for name in ("discover", "facts", "parity", "plan", "complete"):
+    names = ["discover", "facts", "parity", "plan", "complete"]
+    if advertises_porting(root):
+        names.append("porting")
+    for name in names:
         candidate = root / f"chiasmus-{name}{suffix}"
         try:
             executable = candidate.resolve(strict=True)
@@ -79,7 +103,7 @@ def run(command: list[str], env: dict[str, str], cwd: Path,
 
 def isolated_environment(root: Path, scratch: Path) -> dict[str, str]:
     environment = {key: value for key, value in os.environ.items()
-                   if not key.startswith(("CHIASMUS_", "XDG_"))}
+                   if not key.startswith(("CHIASMUS_", "XDG_", "PORTING_", "TREE_SITTER_MANAGER_"))}
     for key, name in (("HOME", "home"), ("USERPROFILE", "home"),
                       ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),
                       ("XDG_DATA_HOME", "data"), ("XDG_STATE_HOME", "state"),
@@ -273,6 +297,120 @@ def check_planning(tool, environment: dict[str, str], scratch: Path) -> None:
                 raise RuntimeError(f"complete --query {query} returned incorrect IDs")
 
 
+def check_porting_capabilities(output: str, process_supported: bool) -> None:
+    commands = {"inventory", "refresh", "reconcile", "plan", "discover", "typed",
+                "initialize", "update", "migrate"}
+    if process_supported:
+        commands.update(("verify", "check", "complete"))
+    try:
+        envelope = json.loads(output)
+        result = envelope["result"]
+        if (envelope["version"], envelope["command"], result["protocol_version"], result["capability"]) != (
+            1, "capabilities", 1, "porting.cli-v1",
+        ):
+            raise ValueError("unexpected Porting capability protocol")
+        for name in ("native_discovery", "typed_extraction", "sqlite", "process_backend"):
+            if result[name] is not True:
+                raise ValueError(f"missing packaged backend {name}")
+        if result["process_verification"] is not process_supported:
+            raise ValueError("incorrect platform process verification capability")
+        if sorted(result["commands"]) != sorted(commands):
+            raise ValueError("incorrect packaged command set")
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(f"Porting capabilities: {error}") from error
+
+
+def check_porting_native(driver: Driver, grammar_dir: Path, extension: str) -> None:
+    grammar = grammar_dir / f"libtree-sitter-crystal.{extension}"
+    if not grammar.is_file():
+        raise RuntimeError(f"packaged Crystal grammar missing: {grammar}")
+    logical = "src/widget.cr"
+    source = driver.root / "source" / logical
+    source.parent.mkdir()
+    (source.parent / "excluded.cr").write_text("class Excluded; end\n", encoding="utf-8")
+    source.write_text("class Widget\n  def size(value : Int32) : Int32\n    value\n  end\nend\n", encoding="utf-8")
+    before = sha256(source)
+    config = {
+        "version": 1,
+        "source_root": "source",
+        "target_root": "target",
+        "inventory": {"format": "json", "path": "old.json"},
+        "native": {
+            "parser": "tree-sitter",
+            "registrations": [{"extension": ".cr", "logical_language": "crystal", "grammar_language": "crystal"}],
+            "grammar_directories": {"crystal": str(grammar_dir)},
+            "scope": {"root": "source", "language": "crystal", "include_paths": ["src", logical],
+                      "exclude_patterns": ["src/excluded.cr"]},
+            "typed_cache": {"directory": "typed-cache", "repo_key": "fixture"},
+        },
+    }
+    configured = write_json(driver.root / "native.json", config)
+    row = driver.run("inventory", {"id": "exact"}, config=configured)["row"]
+    assert row["id"] == "exact" and row["decision"]["recorded_status"] == "missing", row
+    discovery = driver.run("discover", config=configured)
+    assert discovery["parser_mode"] == "tree-sitter", discovery
+    assert {item["file"] for item in discovery["items"]} == {logical}, discovery
+    assert any(item["name"] == "Widget.size" for item in discovery["items"]), discovery
+    cold, = driver.run("typed", config=configured)["files"]
+    warm, = driver.run("typed", config=configured)["files"]
+    assert cold.pop("cache_hit") is False and warm.pop("cache_hit") is True, (cold, warm)
+    assert cold == warm and cold["path"] == logical, (cold, warm)
+    assert cold["discovery_items"] == discovery["items"], cold
+    assert any(item["name"] == "size" and item["return_type"]["name"] == "Int32"
+               for item in cold["surfaces"]), cold
+    assert "signature(" in cold["declaration_facts"], cold
+    assert (driver.root / "typed-cache/fixture/graph-cache.sqlite3").is_file()
+    assert sha256(source) == before, "Porting modified fixture source"
+
+
+def check_porting_without_process(driver: Driver) -> None:
+    old = driver.root / "old.json"
+    new = driver.root / "new.json"
+    before = sha256(old), sha256(new)
+    driver.run("inventory", exit_status=1, code="missing_store")
+    refresh = driver.run("refresh")["proposal"]
+    assert refresh["retirements"] == ["move"] and refresh["additions"] == ["destination"], refresh
+    revision = driver.run("initialize", {"store": "project", "seed": "old.json"})["revision"]
+    assert revision["number"] == 0, revision
+    revision = verify_update(driver, revision)
+    row = driver.run("inventory", {"id": "exact"})["row"]
+    assert row["decision"] == {"recorded_status": "partial", "notes": "edited"}, row
+    structural = driver.run("reconcile")
+    assert structural["status"] == "analyzed" and structural["mappings"][0]["status"] == "matched", structural
+    units = driver.run("plan")["units"]
+    assert len(units) == 1 and units[0]["state"] == "blocked", units
+
+    request = {"id": "exact", "expected_revision": revision}
+    for command, payload in (
+        ("verify", dict(request, check_ids=["suite"])),
+        ("check", {"id": "exact"}),
+        ("complete", dict(request, operation_id="complete", evidence="a" * 64, dry_run=False)),
+    ):
+        driver.run(command, payload, exit_status=3, code="capability_unavailable")
+    assert driver.run("inventory")["revision"] == revision
+    assert (sha256(old), sha256(new)) == before, "Porting modified reviewed fixture inputs"
+    assert not (driver.root / "receipts").exists() and not list((driver.root / "stage").iterdir())
+
+
+def check_packaged_porting(binary: str, platform: str, grammar_dir: Path,
+                           environment: dict[str, str], scratch: Path) -> None:
+    system, _, extension = platform_parts(platform)
+    process_supported = system != "windows"
+    check_porting_capabilities(run([binary, "capabilities"], environment, scratch), process_supported)
+    project = scratch / "porting-project"
+    project.mkdir()
+    driver = Driver(project, binary, env=environment, process_fixture=process_supported)
+    try:
+        check_porting_native(driver, grammar_dir, extension)
+        if process_supported:
+            verify_workflow(driver)
+        else:
+            check_porting_without_process(driver)
+    except (AssertionError, KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(f"Packaged Porting workflow failed: {error}") from error
+    print("packaged Porting release smoke passed")
+
+
 def smoke(root: Path, platform: str) -> None:
     tools = resolve_tools(root, platform)
     tool = tools.__getitem__
@@ -282,6 +420,8 @@ def smoke(root: Path, platform: str) -> None:
         help_output = {name: run([tool(name), "--help"], environment, scratch)
                        for name in ("discover", "facts", "parity", "plan", "complete")}
         check_cli_options(help_output)
+        if "porting" in tools:
+            check_packaged_porting(tool("porting"), platform, root.resolve() / "grammars", environment, scratch)
         parity_cache_args = ["--cache-dir", str(scratch / "cache" / "parity")]
         check_planning(tool, environment, scratch)
         check_ruby_facts(tool("facts"), environment, scratch)
@@ -356,7 +496,7 @@ def main() -> int:
     arguments = parser.parse_args()
     try:
         smoke(arguments.root, arguments.platform)
-    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+    except (ManifestError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         print(f"release smoke: {error}", file=sys.stderr)
         return 1
     return 0

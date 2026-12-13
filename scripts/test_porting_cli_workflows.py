@@ -57,16 +57,11 @@ def declaration(identity, name):
     return {"id": identity, "name": name, "kind": "method", "file": "fixture", "signature": "()"}
 
 
-def fixture(root):
+def fixture(root, *, process_fixture=True):
     for directory in ("source", "target", "stage", "elsewhere"):
         (root / directory).mkdir()
     (root / "source/work.txt").write_text("fixture source\n", encoding="utf-8")
     (root / "target/work.txt").write_text("fixture target\n", encoding="utf-8")
-    tests = {"id": "suite", "collected": 1, "executed": 1, "passed": 1, "skipped": 0}
-    (root / "target/collector.sh").write_text(
-        "printf '%s\\n' '" + json.dumps({"version": 1, "tests": [tests]}) + "'\n",
-        encoding="utf-8",
-    )
     references = [reference("implementation", "work.txt"), reference("test", "collector.sh")]
     old = write_json(root / "old.json", manifest("old", [
         row("exact", "work", "missing", references),
@@ -81,29 +76,6 @@ def fixture(root):
     (root / "rules.yml").write_text("version: 1\n", encoding="utf-8")
 
     selection = {"id": "suite", "granularity": "suite"}
-    check = {
-        "id": "suite",
-        "tool": {"executable": "/bin/sh", "version": "fixture"},
-        "argv": [{"value": "collector.sh", "root": "target"}],
-        "selections": [selection],
-        "environment": {},
-        "working_root": "target",
-        "working_path": ".",
-        "timeout_nanoseconds": 5_000_000_000,
-        "output_limit": 8192,
-        "collection_protocol": 1,
-    }
-    profile = {
-        "digest_version": 1,
-        "id": "fixture",
-        "version": "1",
-        "inputs": [
-            {"root": "source", "role": "source", "path": "work.txt"},
-            {"root": "target", "role": "target", "path": "work.txt"},
-            {"root": "target", "role": "test", "path": "collector.sh"},
-        ],
-        "checks": [check, dict(check, id="fails", argv=[{"value": "-c"}, {"value": "exit 7"}])],
-    }
     target = dict(references[0], path="work.txt", root="target")
     test = dict(references[1], path="collector.sh", root="target")
     policy = {
@@ -117,13 +89,12 @@ def fixture(root):
             {"criterion": "executed_test", "check_id": "suite", "selection": selection, "link": test},
         ],
     }
-    return {
+    configuration = {
         "version": 1,
         "source_root": "source",
         "target_root": "target",
         "inventory": {"format": "sqlite", "path": "store"},
         "workflow": {
-            "verification": {"receipts": "receipts", "work_directory": "stage", "profile": profile},
             "policies": [policy],
             "refresh": {"old_manifest": artifact(old), "new_manifest": artifact(new)},
             "planning": {
@@ -133,21 +104,56 @@ def fixture(root):
         },
     }
 
+    if process_fixture:
+        tests = {"id": "suite", "collected": 1, "executed": 1, "passed": 1, "skipped": 0}
+        (root / "target/collector.sh").write_text(
+            "printf '%s\\n' '" + json.dumps({"version": 1, "tests": [tests]}) + "'\n",
+            encoding="utf-8",
+        )
+        check = {
+            "id": "suite",
+            "tool": {"executable": "/bin/sh", "version": "fixture"},
+            "argv": [{"value": "collector.sh", "root": "target"}],
+            "selections": [selection],
+            "environment": {},
+            "working_root": "target",
+            "working_path": ".",
+            "timeout_nanoseconds": 5_000_000_000,
+            "output_limit": 8192,
+            "collection_protocol": 1,
+        }
+        profile = {
+            "digest_version": 1,
+            "id": "fixture",
+            "version": "1",
+            "inputs": [
+                {"root": "source", "role": "source", "path": "work.txt"},
+                {"root": "target", "role": "target", "path": "work.txt"},
+                {"root": "target", "role": "test", "path": "collector.sh"},
+            ],
+            "checks": [check, dict(check, id="fails", argv=[{"value": "-c"}, {"value": "exit 7"}])],
+        }
+        configuration["workflow"]["verification"] = {
+            "receipts": "receipts", "work_directory": "stage", "profile": profile,
+        }
+    return configuration
+
 
 class Driver:
-    def __init__(self, root, full, core):
+    def __init__(self, root, full, core=None, *, env=None, process_fixture=True):
         self.root = root
         self.full = full
         self.core = core
-        self.config = write_json(root / "porting.json", fixture(root))
+        self.env = env
+        self.config = write_json(root / "porting.json", fixture(root, process_fixture=process_fixture))
 
     def run(self, command, request=None, *, core=False, config=None, exit_status=0, code=None):
         config = self.config if config is None else config
-        argv = [self.core if core else self.full, command, "--config", str(config)]
+        argv = [(self.core or self.full) if core else self.full, command, "--config", str(config)]
         if request is not None:
             request_path = write_json(self.root / "request.json", dict(request, version=1))
             argv += ["--request", str(request_path)]
-        process = subprocess.run(argv, cwd=self.root / "elsewhere", text=True, capture_output=True, timeout=30)
+        process = subprocess.run(argv, cwd=self.root / "elsewhere", env=self.env, text=True, capture_output=True, timeout=30)
         assert process.returncode == exit_status, (argv, process.returncode, process.stdout, process.stderr)
         if exit_status == 0:
             assert not process.stderr, process.stderr
@@ -163,11 +169,26 @@ class Driver:
         return envelope["error"]
 
 
+def verify_update(driver, revision):
+    update = {"id": "exact", "expected_revision": revision, "operation_id": "update", "patch": {"status": "partial", "notes": "edited"}}
+    preview = driver.run("update", dict(update, dry_run=True))
+    assert json.loads(preview["after_json"])["decision"] == {"recorded_status": "partial", "notes": "edited"}
+    assert driver.run("inventory")["revision"] == revision
+    updated = driver.run("update", dict(update, dry_run=False))
+    assert updated == driver.run("update", dict(update, dry_run=False))
+    driver.run("update", dict(update, operation_id="stale", dry_run=False), exit_status=1, code="revision_conflict")
+    revision = updated["after_revision"]
+    driver.run("update", dict(update, expected_revision=revision, operation_id="forged", patch={"status": "ported"}, dry_run=False),
+               exit_status=1, code="invalid_patch")
+    return revision
+
+
 def verify_workflow(driver):
     root = driver.root
     project_seed = {"store": "project", "seed": "old.json", "completion": True, "reviewed_migration": True}
 
-    driver.run("initialize", project_seed, core=True, exit_status=3, code="capability_unavailable")
+    if driver.core is not None:
+        driver.run("initialize", project_seed, core=True, exit_status=3, code="capability_unavailable")
     driver.run("inventory", exit_status=1, code="missing_store")
     refresh = driver.run("refresh", core=True)
     assert refresh["proposal"]["retirements"] == ["move"]
@@ -187,16 +208,7 @@ def verify_workflow(driver):
     assert not (root / "receipts").exists()
     assert driver.run("initialize", {"store": "receipts"})["revision"] == revision
 
-    update = {"id": "exact", "expected_revision": revision, "operation_id": "update", "patch": {"status": "partial", "notes": "edited"}}
-    preview = driver.run("update", dict(update, dry_run=True))
-    assert json.loads(preview["after_json"])["decision"] == {"recorded_status": "partial", "notes": "edited"}
-    assert driver.run("inventory")["revision"] == revision
-    updated = driver.run("update", dict(update, dry_run=False))
-    assert updated == driver.run("update", dict(update, dry_run=False))
-    driver.run("update", dict(update, operation_id="stale", dry_run=False), exit_status=1, code="revision_conflict")
-    revision = updated["after_revision"]
-    driver.run("update", dict(update, expected_revision=revision, operation_id="forged", patch={"status": "ported"}, dry_run=False),
-               exit_status=1, code="invalid_patch")
+    revision = verify_update(driver, revision)
 
     failed = driver.run("verify", {"id": "exact", "expected_revision": revision, "check_ids": ["fails"]},
                         exit_status=1, code="verification_failed")["details"]
@@ -273,8 +285,9 @@ def verify_workflow(driver):
     config["workflow"]["planning"]["scope"] = ["exact"]
     read_only_config = write_json(root / "read_only.json", config)
     assert driver.run("plan", core=True, config=read_only_config)["units"][0]["state"] == "blocked"
-    driver.run("verify", {"id": "exact", "expected_revision": revision, "check_ids": ["suite"]},
-               core=True, exit_status=3, code="capability_unavailable")
+    if driver.core is not None:
+        driver.run("verify", {"id": "exact", "expected_revision": revision, "check_ids": ["suite"]},
+                   core=True, exit_status=3, code="capability_unavailable")
     bad_fields = copy.deepcopy(config)
     bad_fields["workflow"]["planning"]["scoop"] = ["exact"]
     bad_fields_config = write_json(root / "bad_fields.json", bad_fields)

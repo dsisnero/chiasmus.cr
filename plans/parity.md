@@ -2,9 +2,11 @@
 
 ## Where we are
 
-**Current focus:** M12a independent source packaging and real Shards installation is complete.
+**Current focus:** M12b archive verification and the new `dsisnero/porting` app are in progress.
+User direction: the sibling app depends on Chiasmus; Chiasmus must not depend on it.
+The engine remains single-owned in this repository. M12a source packaging is complete.
 [M12a evidence](porting-module-m12a.md) records the package/export/installation/CI delivery;
-[M12](porting-module-m12.md) remains open; [M12b archive/release adoption](porting-module-m12b.md) is next.
+[M12b](porting-module-m12b.md) owns the candidate, actual platform gates and app publication.
 M11c is complete at `b993a7f`.
 [M11c evidence](porting-module-m11c.md) and [command decisions](design/porting-cli-m11c.md)
 record the actual CLI/config workflow and committed Crystal Forge change `89597f1`.
@@ -57,7 +59,7 @@ completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-13, M12a):** `make lint` passes (270 files); `make test` passes
+**Baseline gates (2026-12-13, M12b):** `make lint` passes (270 files); `make test` passes
 (1,833 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
 97 standalone specs; the optional native gate passes two rejection tests and

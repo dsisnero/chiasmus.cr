@@ -6,6 +6,25 @@ The format is based on Keep a Changelog, and the project uses semantic version t
 
 ## [Unreleased]
 
+### Added
+
+- Shared Porting APIs and the configured `chiasmus-porting` command for discovery,
+  inventories, reconciliation, executed verification, guarded completion, reviewed
+  migration and work planning. The separate `dsisnero/porting` app depends on
+  Chiasmus and delegates to this implementation.
+- Explicit native, SQLite and process capabilities, isolated prebuilt grammars,
+  typed declarations/facts/surfaces and persistent cache selection.
+- Manifest-verified release packaging builds the standalone command from an
+  exported engine archive. Independent source-package and archive matrices gate
+  publication; legacy tools and manifests remain compatible.
+
+### Fixed
+
+- Configured native query errors for Java/Go/Ruby and Windows scope path handling;
+  legacy query behavior, curated identities and parser policy are preserved.
+- Parser waiter/reset ownership and snapshot retry ordering under overlapping
+  requests.
+
 ## [0.3.5] - 2026-12-03
 
 ### Fixed

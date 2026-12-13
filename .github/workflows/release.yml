@@ -9,6 +9,9 @@ permissions:
   contents: read
 
 jobs:
+  source-package:
+    uses: ./.github/workflows/porting.yml
+
   build:
     strategy:
       fail-fast: false
@@ -19,11 +22,28 @@ jobs:
           - { os: windows-latest,  arch: x86_64,  ext: ".exe" }
 
     runs-on: ${{ matrix.os }}
+    env:
+      PORTING_SOURCE_ARCHIVE: dist/porting-engine-0.1.0-source.tar.gz
 
     steps:
     - uses: actions/checkout@v4
       with:
         submodules: false
+
+    - name: Set archive reference
+      shell: bash
+      run: |
+        if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          artifact_ref="$GITHUB_REF_NAME"
+          if [[ ! "$artifact_ref" =~ ^v[A-Za-z0-9._-]+$ ]]; then
+            printf 'Invalid release tag for archive filename: %s\n' "$artifact_ref" >&2
+            exit 1
+          fi
+        else
+          source_commit=$(git rev-parse HEAD)
+          artifact_ref="candidate-$source_commit"
+        fi
+        printf 'ARTIFACT_REF=%s\n' "$artifact_ref" >> "$GITHUB_ENV"
 
     - name: Initialize build grammars
       shell: bash
@@ -48,12 +68,15 @@ jobs:
     - name: Test release smoke contract
       run: python scripts/test_release_smoke.py
 
+    - name: Test Porting distribution producer
+      run: python scripts/test_build_porting_distribution.py
+
     # Platform-specific system dependencies (matching CI installs)
     - name: Install Linux dependencies
       if: runner.os == 'Linux'
       run: |
         sudo apt-get update
-        sudo apt-get install -y libgmp-dev libssl-dev pkg-config liblzma-dev libz3-dev swi-prolog
+        sudo apt-get install -y libgmp-dev libssl-dev pkg-config liblzma-dev libsqlite3-dev libz3-dev swi-prolog
         git clone --depth 1 --branch v0.26.8 https://github.com/tree-sitter/tree-sitter.git /tmp/tree-sitter-lib
         cd /tmp/tree-sitter-lib && make && sudo make install && sudo ldconfig
 
@@ -115,6 +138,13 @@ jobs:
         crystal build --release -o dist/chiasmus/chiasmus-plan${{ matrix.ext }} src/chiasmus_plan.cr
         crystal build --release -o dist/chiasmus/chiasmus-complete${{ matrix.ext }} src/chiasmus_complete.cr
 
+    - name: Build Porting from verified source export
+      shell: bash
+      run: |
+        python -B scripts/build_porting_distribution.py \
+          --binary "dist/chiasmus/chiasmus-porting${{ matrix.ext }}" \
+          --source-archive "$PORTING_SOURCE_ARCHIVE"
+
     - name: Copy Windows runtime libraries
       if: runner.os == 'Windows'
       shell: bash
@@ -147,6 +177,7 @@ jobs:
     - name: Create and verify toolchain manifest
       shell: bash
       run: |
+        source_commit=$(git rev-parse HEAD)
         case "${{ runner.os }}" in
           macOS) platform="darwin-${{ matrix.arch }}" ;;
           Linux) platform="linux-${{ matrix.arch }}" ;;
@@ -155,29 +186,31 @@ jobs:
         python scripts/release_manifest.py create \
           --root dist/chiasmus \
           --platform "$platform" \
-          --source-commit "${{ github.sha }}" \
-          --build-id "${{ github.sha }}-${platform}-${{ github.run_id }}-${{ github.run_attempt }}" \
-          --capabilities-json '{"discover":["tree-sitter","test-reports","rspec-static"],"facts":["typed-declarations"],"parity":["bundle","typed-declarations","maps-prolog","surfaces"],"plan":[],"complete":[]}' \
-          --schemas-json '{"extraction_cache":"7","declaration_id":"v1","port_concept":1,"report":1}'
+          --source-commit "$source_commit" \
+          --build-id "${source_commit}-${platform}-${{ github.run_id }}-${{ github.run_attempt }}" \
+          --capabilities-json '{"discover":["tree-sitter","test-reports","rspec-static"],"facts":["typed-declarations"],"parity":["bundle","typed-declarations","maps-prolog","surfaces"],"plan":[],"complete":[],"porting":["cli-v1"]}' \
+          --schemas-json '{"extraction_cache":"7","declaration_id":"v1","port_concept":1,"report":1,"porting_cli":1}'
         python scripts/release_manifest.py verify \
           --root dist/chiasmus --platform "$platform" \
+          --source-commit "$source_commit" \
           --require-capability discover.tree-sitter \
           --require-capability discover.test-reports \
           --require-capability discover.rspec-static \
           --require-capability facts.typed-declarations \
-          --require-capability parity.bundle
+          --require-capability parity.bundle \
+          --require-capability porting.cli-v1
 
     - name: Package (unix)
       if: runner.os != 'Windows'
       run: |
         cd dist
-        tar czf ../chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ github.ref_name }}.tar.gz chiasmus/
+        tar czf "../chiasmus-${{ runner.os }}-${{ matrix.arch }}-${ARTIFACT_REF}.tar.gz" chiasmus/
 
     - name: Package (windows)
       if: runner.os == 'Windows'
       run: |
         cd dist
-        7z a ../chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ github.ref_name }}.zip chiasmus/
+        7z a "../chiasmus-${{ runner.os }}-${{ matrix.arch }}-${ARTIFACT_REF}.zip" chiasmus/
 
     - name: Verify and smoke-test packaged archive
       shell: bash
@@ -186,34 +219,45 @@ jobs:
         case "${{ runner.os }}" in
           macOS)
             platform="darwin-${{ matrix.arch }}"
-            tar -xzf chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ github.ref_name }}.tar.gz -C unpacked
+            tar -xzf "chiasmus-${{ runner.os }}-${{ matrix.arch }}-${ARTIFACT_REF}.tar.gz" -C unpacked
             ;;
           Linux)
             platform="linux-${{ matrix.arch }}"
-            tar -xzf chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ github.ref_name }}.tar.gz -C unpacked
+            tar -xzf "chiasmus-${{ runner.os }}-${{ matrix.arch }}-${ARTIFACT_REF}.tar.gz" -C unpacked
             ;;
           Windows)
             platform="windows-${{ matrix.arch }}"
-            7z x chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ github.ref_name }}.zip -ounpacked
+            7z x "chiasmus-${{ runner.os }}-${{ matrix.arch }}-${ARTIFACT_REF}.zip" -ounpacked
             ;;
         esac
         python scripts/release_manifest.py verify \
           --root unpacked/chiasmus --platform "$platform" \
+          --source-commit "$(git rev-parse HEAD)" \
           --require-capability discover.tree-sitter \
           --require-capability discover.test-reports \
           --require-capability discover.rspec-static \
           --require-capability facts.typed-declarations \
-          --require-capability parity.bundle
+          --require-capability parity.bundle \
+          --require-capability porting.cli-v1
         python scripts/release_smoke.py --root unpacked/chiasmus --platform "$platform"
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: chiasmus-${{ runner.os }}-${{ matrix.arch }}
-        path: chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ github.ref_name }}.*
+        path: chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ env.ARTIFACT_REF }}.*
+        if-no-files-found: error
+
+    - name: Upload Porting engine source archive
+      if: runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: porting-engine-source
+        path: ${{ env.PORTING_SOURCE_ARCHIVE }}
+        if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [build, source-package]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -224,7 +268,7 @@ jobs:
         path: artifacts
         merge-multiple: true
     - run: ls -laR artifacts/
-    - run: cd artifacts && sha256sum chiasmus-* > SHA256SUMS
+    - run: cd artifacts && sha256sum chiasmus-* porting-engine-*-source.tar.gz > SHA256SUMS
     - uses: softprops/action-gh-release@v2
       with:
         files: artifacts/*

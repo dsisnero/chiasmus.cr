@@ -67,21 +67,24 @@ def extract_package(archive, destination):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as stream:
                 shutil.copyfileobj(bundle.extractfile(member), stream)
-    manifest = json.loads((destination / MANIFEST).read_text(encoding="utf-8"))
-    assert manifest["manifest_version"] == 1
+    manifest_path = destination / MANIFEST
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("manifest_version") != 1:
+        raise RuntimeError("Unsupported Porting package manifest version")
     files = {path.relative_to(destination).as_posix(): path
-             for path in destination.rglob("*") if path.is_file() and path.name != MANIFEST}
-    assert set(files) == set(manifest["files"]), manifest
+             for path in destination.rglob("*") if path.is_file() and path != manifest_path}
+    if set(files) != set(manifest["files"]):
+        raise RuntimeError("Porting archive files differ from its package manifest")
     for name, path in files.items():
         content = path.read_bytes()
-        assert manifest["files"][name] == {
-            "sha256": hashlib.sha256(content).hexdigest(), "size": len(content),
-        }, name
+        if manifest["files"][name] != {"sha256": hashlib.sha256(content).hexdigest(), "size": len(content)}:
+            raise RuntimeError(f"Porting archive checksum or size mismatch: {name}")
 
 
 def assert_installed(project, expected):
     installed = {path.name for path in (project / "lib").iterdir() if path.is_dir()}
-    assert installed == expected, (project, installed, expected)
+    if installed != expected:
+        raise RuntimeError(f"Unexpected installed shards in {project}: {sorted(installed)}. Expected {sorted(expected)}")
 
 
 def install_consumer(repo, project, env, stdlib, dependency, *, local=True):
@@ -103,24 +106,27 @@ def binary_path(directory, name):
     return directory / (name + (".exe" if os.name == "nt" else ""))
 
 
-def compile_cli(project, entry, env, stdlib, name, *flags):
+def compile_cli(project, entry, env, stdlib, name, *flags, release=False):
     binary = binary_path(project, name)
     compiler_env = env | {"CRYSTAL_PATH": os.pathsep.join((str(project / "lib"), str(stdlib)))}
+    options = ("--release",) if release else ()
     run(compiler_env, project, "crystal", "build",
-        *("-Dporting_" + flag for flag in flags), entry, "-o", binary)
+        *options, *("-Dporting_" + flag for flag in flags), entry, "-o", binary)
     return binary
 
 
 def check_capabilities(binary, root, env, *, native=False, sqlite=False, process=False):
     result = invoke(binary, "capabilities", cwd=root, env=env)["result"]
-    assert result["capability"] == "porting.cli-v1" and result["protocol_version"] == 1, result
-    assert result["native_discovery"] == native and result["sqlite"] == sqlite, result
-    assert result["typed_extraction"] == (native and sqlite), result
-    assert result["process_backend"] == process, result
     supported = process and (sys.platform == "darwin" or
                              sys.platform == "linux" and os.confstr("CS_GNU_LIBC_VERSION") is not None)
-    assert result["process_verification"] == supported, result
-    assert ("verify" in result["commands"]) == (supported and sqlite), result
+    expected = {
+        "capability": "porting.cli-v1", "protocol_version": 1,
+        "native_discovery": native, "sqlite": sqlite, "typed_extraction": native and sqlite,
+        "process_backend": process, "process_verification": supported,
+    }
+    if (any(result.get(key) != value for key, value in expected.items()) or
+            ("verify" in result["commands"]) != (supported and sqlite)):
+        raise RuntimeError(f"Unexpected Porting CLI capabilities: {result}")
     return supported
 
 

@@ -1,4 +1,5 @@
 require "./configuration"
+require "./scope_paths"
 require "../native_discovery"
 require "../parser"
 
@@ -62,16 +63,15 @@ module Porting::CLI::Native
   end
 
   private def scoped_files(scope : NativeConfig, resolver : Parser::LanguageResolver) : Array(ScopedFile)
-    root = File.realpath(scope.root)
+    root = Path[File.realpath(scope.root)].normalize
     CLI.invalid("Native scope root must be a directory: #{scope.root}") unless Dir.exists?(root)
-    prefix = root.ends_with?('/') ? root : "#{root}/"
-    collected = Set(String).new
+    collected = Set(Path).new
     scope.include_paths.each do |relative|
-      path = include_path(root, prefix, relative)
+      path = include_path(root, relative)
       if Dir.exists?(path)
-        scan_directory(path).each { |file| collected << file }
+        scan_directory(path.to_s).each { |file| collected << Path[file].normalize }
       elsif File.file?(path)
-        unless resolver.language_for_file(path) == scope.language
+        unless resolver.language_for_file(path.to_s) == scope.language
           CLI.invalid("Native include file #{relative.inspect} is not registered for #{scope.language.inspect}")
         end
         collected << path
@@ -81,14 +81,15 @@ module Porting::CLI::Native
     end
 
     excludes = scope.exclude_patterns
-    paths = collected.to_a.sort!.compact_map do |path|
-      next unless resolver.language_for_file(path) == scope.language
+    paths = collected.to_a.sort_by!(&.to_s).compact_map do |path|
+      next unless resolver.language_for_file(path.to_s) == scope.language
 
-      logical = path.lchop(prefix)
+      logical = ScopePaths.logical_relative(root, path) ||
+                CLI.invalid("Native discovered file escaped the scope: #{path.inspect}")
       next if excludes.any? { |pattern| pattern == "." || File.match?(pattern, logical) || logical.starts_with?("#{pattern}/") }
 
-      grammar = resolver.grammar_language_for_file(path) || CLI.invalid("Grammar is not registered for #{logical.inspect}")
-      ScopedFile.new(path, logical, grammar)
+      grammar = resolver.grammar_language_for_file(path.to_s) || CLI.invalid("Grammar is not registered for #{logical.inspect}")
+      ScopedFile.new(path.to_s, logical, grammar)
     end
     if paths.empty?
       raise CommandError.new("empty_scope", "Native scope includes no files registered for #{scope.language.inspect}")
@@ -96,18 +97,35 @@ module Porting::CLI::Native
     paths
   end
 
-  private def include_path(root : String, prefix : String, relative : String) : String
-    path = File.expand_path(relative, root)
-    unless File.realpath(path) == path && (path == root || path.starts_with?(prefix))
+  private def include_path(root : Path, relative : String) : Path
+    path = Path[File.expand_path(relative, root)].normalize
+    resolved = Path[File.realpath(path)].normalize
+    unless path == resolved && ScopePaths.logical_relative(root, path)
       CLI.invalid("Native include paths must be contained in the root and must not use symlinks: #{relative.inspect}")
     end
+    {% if flag?(:win32) %}
+      # Windows realpath follows the final component, so inspect each
+      # descendant for a symlink or other reparse point such as a junction.
+      entry = path
+      until entry == root
+        if ScopePaths.reparse_point?(entry.to_s)
+          CLI.invalid("Native include paths must not use symlinks or reparse points: #{relative.inspect}")
+        end
+        entry = entry.parent
+      end
+    {% end %}
     path
   rescue error : File::Error
     CLI.invalid("Native include path #{relative.inspect} is unavailable: #{error.message}")
   end
 
   private def scan_directory(path : String) : Array(String)
-    Support::DirectoryWalk.files(path, strict: true)
+    {% if flag?(:win32) %}
+      skip_reparse_point = ->(entry : String) { entry != path && ScopePaths.reparse_point?(Path[entry].normalize.to_s) }
+      Support::DirectoryWalk.files(path, strict: true, prune: skip_reparse_point)
+    {% else %}
+      Support::DirectoryWalk.files(path, strict: true)
+    {% end %}
   rescue error
     raise CommandError.new("scope_read_failed", "Could not scan #{path}: #{error.message}")
   end

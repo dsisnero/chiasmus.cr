@@ -67,11 +67,17 @@ class ReleaseWorkflowTest(unittest.TestCase):
         publish = job_block(self.release, "publish")
         permissions = named_block(self.release, "permissions", 0)
         self.assertIn("contents: read", permissions)
-        self.assertRegex(publish, r"(?m)^\s+needs:\s*build\s*$")
+        self.assertRegex(publish, r"(?m)^\s+needs:\s*\[build, source-package\]\s*$")
         self.assertRegex(publish, r"(?m)^\s+if:.*github\.event_name.*push")
         self.assertRegex(publish, r"(?m)^\s+if:.*startsWith\(github\.ref,\s*'refs/tags/v'\)")
         self.assertRegex(publish, r"(?m)^\s+contents:\s*write\s*$")
         self.assertIn("softprops/action-gh-release@", publish)
+
+        source_job = job_block(self.release, "source-package")
+        self.assertIn("uses: ./.github/workflows/porting.yml", source_job)
+        self.assertNotRegex(source_job, r"(?m)^\s+if:")
+        source_workflow = (WORKFLOWS / "porting.yml").read_text()
+        self.assertIn("workflow_call:", named_block(source_workflow, "on", 0))
 
     def test_release_matrix_uploads_artifacts_for_all_three_platforms(self) -> None:
         build = job_block(self.release, "build")
@@ -93,6 +99,47 @@ class ReleaseWorkflowTest(unittest.TestCase):
     def test_release_smoke_unit_tests_run_in_all_matrix_jobs(self) -> None:
         build = job_block(self.release, "build")
         self.assertIn("python scripts/test_release_smoke.py", build)
+
+    def test_porting_producer_feeds_build_and_complete_archive_workflows(self) -> None:
+        build = job_block(self.release, "build")
+        clis = job_block(self.ci, "build-clis")
+        self.assertIn("python scripts/test_build_porting_distribution.py", build)
+        for job in (build, clis):
+            self.assertIn("scripts/build_porting_distribution.py", job)
+            self.assertNotIn("--allow-dirty", job)
+            self.assertNotIn("--dependency-source", job)
+        self.assertIn('dist/chiasmus/chiasmus-porting${{ matrix.ext }}', build)
+        self.assertIn('--source-commit "$(git rev-parse HEAD)"', build)
+        self.assertEqual(build.count("--require-capability porting.cli-v1"), 2)
+        capabilities = json.loads(re.search(r"--capabilities-json '([^']+)'", build).group(1))
+        self.assertIn("cli-v1", capabilities["porting"])
+        schemas = json.loads(re.search(r"--schemas-json '([^']+)'", build).group(1))
+        self.assertEqual(schemas["porting_cli"], 1)
+
+    def test_release_archives_porting_engine_source_once_and_hashes_it(self) -> None:
+        build = job_block(self.release, "build")
+        source_upload = build.split("- name: Upload Porting engine source archive", 1)[1]
+        self.assertIn("if: runner.os == 'Linux'", source_upload)
+        self.assertIn("if-no-files-found: error", source_upload)
+        package_manifest = (ROOT / "packaging" / "porting" / "shard.yml").read_text()
+        version = re.search(r"(?m)^version: (.+)$", package_manifest).group(1)
+        self.assertIn(f"PORTING_SOURCE_ARCHIVE: dist/porting-engine-{version}-source.tar.gz", build)
+        self.assertIn("sha256sum chiasmus-* porting-engine-*-source.tar.gz", job_block(self.release, "publish"))
+
+    def test_release_archive_names_keep_tags_and_use_safe_commit_refs_for_candidates(self) -> None:
+        build = job_block(self.release, "build")
+        naming = build.split("- name: Set archive reference", 1)[1].split("\n    - ", 1)[0]
+        self.assertIn('if [[ "$GITHUB_REF" == refs/tags/v* ]]', naming)
+        self.assertIn('artifact_ref="$GITHUB_REF_NAME"', naming)
+        self.assertIn('=~ ^v[A-Za-z0-9._-]+$', naming)
+        self.assertIn('source_commit=$(git rev-parse HEAD)', naming)
+        self.assertIn('artifact_ref="candidate-$source_commit"', naming)
+        self.assertIn('>> "$GITHUB_ENV"', naming)
+        self.assertNotIn("github.ref_name", build)
+        archive = build.split("- name: Package (unix)", 1)[1]
+        self.assertEqual(archive.count('${ARTIFACT_REF}.tar.gz'), 3)
+        self.assertEqual(archive.count('${ARTIFACT_REF}.zip'), 2)
+        self.assertIn("path: chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ env.ARTIFACT_REF }}.*", archive)
 
     def test_release_advertises_and_verifies_static_rspec_discovery(self) -> None:
         capabilities_argument = re.search(r"--capabilities-json '([^']+)'", self.release)

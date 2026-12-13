@@ -74,7 +74,7 @@ class ReleaseManifestTest(unittest.TestCase):
             self.fail("manifest command unexpectedly succeeded")
         return result
 
-    def create_manifest(self) -> dict:
+    def create_manifest(self, capabilities: dict = CAPABILITIES) -> dict:
         result = self.run_manifest(
             "create",
             "--root",
@@ -86,7 +86,7 @@ class ReleaseManifestTest(unittest.TestCase):
             "--build-id",
             "build-2026-10-15.1",
             "--capabilities-json",
-            json.dumps(CAPABILITIES),
+            json.dumps(capabilities),
             "--schemas-json",
             json.dumps(SCHEMA_VERSIONS),
         )
@@ -117,6 +117,51 @@ class ReleaseManifestTest(unittest.TestCase):
             "verify", "--root", str(self.root), "--platform", PLATFORM, succeeds=False
         )
         self.assertIn("checksum", result.stderr.lower())
+
+    def test_advertised_porting_cli_is_required_at_archive_root(self) -> None:
+        legacy = self.create_manifest()
+        nested = self.root / "grammars" / "chiasmus-porting"
+        nested.write_bytes(b"wrong location")
+        result = self.run_manifest(
+            "create", "--root", str(self.root), "--platform", PLATFORM,
+            "--source-commit", "a" * 40, "--build-id", "new-build",
+            "--capabilities-json", json.dumps(CAPABILITIES | {"porting": ["cli-v1"]}),
+            "--schemas-json", "{}", succeeds=False,
+        )
+        self.assertIn("chiasmus-porting", result.stderr)
+        nested.unlink()
+        legacy["capabilities"]["porting"] = ["cli-v1"]
+        (self.root / "toolchain-manifest.json").write_text(json.dumps(legacy))
+        result = self.run_manifest("verify", "--root", str(self.root), "--platform", PLATFORM,
+                                   succeeds=False)
+        self.assertIn("chiasmus-porting", result.stderr)
+
+    def test_porting_cli_hash_and_optional_source_pin_are_verified(self) -> None:
+        cli = self.root / "chiasmus-porting"
+        cli.write_bytes(b"packaged CLI")
+        cli.chmod(0o755)
+        manifest = self.create_manifest(CAPABILITIES | {"porting": ["cli-v1"]})
+        self.assertEqual(manifest["files"]["chiasmus-porting"]["sha256"],
+                         hashlib.sha256(cli.read_bytes()).hexdigest())
+        verify = ("verify", "--root", str(self.root), "--platform", PLATFORM,
+                  "--require-capability", "porting.cli-v1")
+        self.run_manifest(*verify, "--source-commit", "a" * 40)
+        result = self.run_manifest(*verify, "--source-commit", "b" * 40, succeeds=False)
+        self.assertIn("source commit mismatch", result.stderr)
+        cli.write_bytes(b"modified CLI")
+        result = self.run_manifest(*verify, succeeds=False)
+        self.assertIn("checksum mismatch: chiasmus-porting", result.stderr)
+
+    @unittest.skipIf(os.name == "nt", "Windows does not preserve Unix executable bits")
+    def test_advertised_porting_cli_requires_unix_executable_mode(self) -> None:
+        cli = self.root / "chiasmus-porting"
+        cli.write_bytes(b"packaged CLI")
+        cli.chmod(0o755)
+        self.create_manifest(CAPABILITIES | {"porting": ["cli-v1"]})
+        cli.chmod(0o644)
+        result = self.run_manifest("verify", "--root", str(self.root), "--platform", PLATFORM,
+                                   succeeds=False)
+        self.assertIn("Unix CLI is not executable: chiasmus-porting", result.stderr)
 
     @unittest.skipIf(os.name == "nt", "Windows does not preserve Unix executable bits")
     def test_verifier_rejects_non_executable_unix_cli(self) -> None:
@@ -214,6 +259,25 @@ class ReleaseManifestTest(unittest.TestCase):
             "--schemas-json", json.dumps(SCHEMA_VERSIONS), succeeds=False,
         )
         self.assertIn("sqlite3.dll", result.stderr)
+
+    def test_windows_porting_capability_requires_exe_suffix(self) -> None:
+        for name in TOOLS:
+            (self.root / f"{name}.exe").write_bytes(b"Windows tool")
+        for name in GRAMMARS:
+            (self.root / "grammars" / name.replace(".so", ".dll")).write_bytes(b"Windows grammar")
+        (self.root / "sqlite3.dll").write_bytes(b"Windows runtime")
+        (self.root / "chiasmus-porting").write_bytes(b"wrong filename")
+        create = (
+            "create", "--root", str(self.root), "--platform", "windows-x86_64",
+            "--source-commit", "a" * 40, "--build-id", "windows-build",
+            "--capabilities-json", json.dumps(CAPABILITIES | {"porting": ["cli-v1"]}), "--schemas-json", "{}",
+        )
+        result = self.run_manifest(*create, succeeds=False)
+        self.assertIn("chiasmus-porting.exe", result.stderr)
+        (self.root / "chiasmus-porting").rename(self.root / "chiasmus-porting.exe")
+        self.run_manifest(*create)
+        self.run_manifest("verify", "--root", str(self.root), "--platform", "windows-x86_64",
+                          "--require-capability", "porting.cli-v1")
 
     def test_verifier_rejects_unmanifested_files_and_symlinked_files(self) -> None:
         self.create_manifest()

@@ -1,5 +1,9 @@
 # Porting
 
+This is the Porting **engine** source export maintained by Chiasmus. The separate
+[`dsisnero/porting`](https://github.com/dsisnero/porting) application depends on
+Chiasmus and delegates to its APIs; Chiasmus does not depend on that application.
+
 Porting provides Crystal APIs for inventory, reconciliation, planning, verification
 evidence and reviewed migration. This source package is maintained in
 [Chiasmus.cr](https://github.com/dsisnero/chiasmus.cr). The package manifest

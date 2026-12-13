@@ -10,6 +10,7 @@ require "./cache"
 require "./file_extraction"
 require "./parallel_io"
 require "../utils/bounded_work"
+require "../utils/execution_pool"
 require "tracing"
 
 module Chiasmus

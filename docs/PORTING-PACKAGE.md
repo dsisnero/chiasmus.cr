@@ -1,4 +1,8 @@
-# Standalone Porting source package
+# Porting engine source package
+
+The separate [`dsisnero/porting`](https://github.com/dsisnero/porting) app depends
+on Chiasmus. This page describes the engine source export used for isolated
+installation and Chiasmus release builds; it is not the app's Git dependency.
 
 The `porting` source package contains the same implementation used by Chiasmus.
 Canonical authoring remains in `src/porting.cr`, `src/porting/**` and

@@ -3,6 +3,11 @@
 For an independently installable source package, see
 [Porting source packaging](PORTING-PACKAGE.md).
 
+The dedicated [`porting` app](https://github.com/dsisnero/porting) depends on
+Chiasmus and delegates these commands to the same engine. Its executable is
+named `porting`; `chiasmus-porting` remains the compatible Chiasmus entrypoint.
+Chiasmus has no dependency on the app.
+
 `chiasmus-porting` exposes the shared porting services without importing the MCP
 server, graph analysis, LLM drivers or solvers. Existing Chiasmus commands keep
 their formats. In particular, `chiasmus-complete` remains the legacy structural
