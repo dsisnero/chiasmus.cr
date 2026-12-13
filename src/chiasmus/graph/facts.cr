@@ -1,6 +1,7 @@
 require "./ir"
 require "./community"
 require "./insights"
+require "../../porting/declaration_facts"
 
 module Chiasmus
   module Graph
@@ -39,9 +40,7 @@ module Chiasmus
       PROLOG
 
       def escape_atom(value : String) : String
-        return value if value.matches?(/^[a-z][a-z0-9_]*$/)
-
-        "'#{value.gsub("'", "''")}'"
+        ::Porting::DeclarationFacts.escape_atom(value)
       end
 
       def graph_to_prolog(graph : CodeGraph, entry_points : Array(String)? = nil, include_insights : Bool = false) : String
@@ -86,18 +85,7 @@ module Chiasmus
         lines << ":- dynamic(entry_point_file/2)."
         lines << ""
 
-        graph.defines.each do |fact|
-          span = fact.span
-          lines << "defines(#{escape_atom(fact.file)}, #{escape_atom(fact.name)}, #{escape_atom(fact.kind.to_prolog_atom)}, #{span.start_line}, #{span.end_line})."
-        end
-        graph.defines.each do |fact|
-          next unless qualified_name = fact.qualified_name
-          lines << "qualified_name(#{escape_atom(fact.file)}, #{escape_atom(fact.name)}, #{escape_atom(qualified_name)})."
-        end
-        graph.defines.each do |fact|
-          next unless signature = fact.signature
-          lines << "signature(#{escape_atom(fact.file)}, #{escape_atom(fact.name)}, #{escape_atom(signature)})."
-        end
+        ::Porting::DeclarationFacts.append(lines, graph.defines, &.kind.to_prolog_atom)
         lines << "" unless graph.defines.empty?
 
         graph.calls.each do |fact|

@@ -158,3 +158,12 @@ real Crystal source without syntax errors, runs discovery on that tree, reads th
 curated inventory, verifies cold/warm temporary caching and checks that the ledger
 is unchanged. It needs the checkout's Crystal grammar. See
 [M11b2 decisions](../plans/design/porting-parser-m11b2.md).
+
+`make test-porting-typed-extraction` checks the configured Java/Go/Crystal/Rust
+adapter in an independent source tree. It covers exact pre-move typed bytes,
+method surfaces/declaration facts, real-tree query grammar isolation, ordered
+failures and cache invalidation/corruption, plus two dependency rejection tests.
+The real-repo smoke now also checks typed identities, callable parameters/return
+types, declaration facts and configured cache equality. General graph/call/insight
+facts remain the hosted command's responsibility. See
+[M11b3 decisions](../plans/design/porting-typed-extraction-m11b3.md).

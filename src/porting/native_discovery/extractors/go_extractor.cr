@@ -44,6 +44,11 @@ module Porting
         }
       end
 
+      # This pattern must respect the configured grammar's child structure.
+      def configured_predicate_queries : Hash(String, String)
+        predicate_queries.merge({"reference.call_sel" => "(call_expression function: (selector_expression operand: (identifier) @parent field: (field_identifier) @name))"})
+      end
+
       def post_filter(kind : String, name : String, node : TreeSitter::Node?, source : String) : String?
         case kind
         when "type"

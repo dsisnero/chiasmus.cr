@@ -1,6 +1,6 @@
 require "../../porting/reconciliation/port_concepts"
 require "./reconcile"
-require "../graph/file_extraction"
+require "../../porting/typed_extraction/projections"
 
 module Chiasmus
   module Parity
@@ -13,26 +13,7 @@ module Chiasmus
 
       VERSION = Portable::VERSION
 
-      class TypedIndex < Portable::TypedIndex
-        def self.load(path : String?, language : String) : self
-          index = new
-          return index unless path
-
-          File.each_line(path) do |line|
-            next if line.strip.empty?
-
-            Graph::FileExtraction::Result.from_json(line).declarations.each do |declaration|
-              next unless language.empty? || declaration.language == language
-
-              index.add(declaration)
-            end
-          end
-          index
-        end
-
-        def add(declaration : Graph::FileExtraction::Declaration) : Nil
-          add(declaration.legacy_aliases, declaration.declaration_id)
-        end
+      class TypedIndex < ::Porting::TypedExtraction::TypedIndex
       end
 
       extend self

@@ -2,21 +2,26 @@
 
 ## Where we are
 
-**Current focus:** M11b2 parser lifecycle/configuration is complete.
+**Current focus:** M11b3 configured typed extraction/facts is complete.
+[M11b3 evidence](porting-module-m11b3.md) and [typed decisions](design/porting-typed-extraction-m11b3.md)
+record the four-language adapter, actual-tree queries, projections and cache guards.
+Next is [M11c standalone commands and canonical skill adoption](porting-module-m11c.md).
+M11b is complete for its declared backend capabilities; M11 remains open for adoption.
+M11b2 is complete at `ac65fd9`.
 [M11b2 evidence](porting-module-m11b2.md) and [parser decisions](design/porting-parser-m11b2.md)
 record explicit offline grammar configuration, the shared service and compatibility.
-Prerequisite lifecycle repair is `f03e408`. Next is
-[M11b3 typed extraction/facts projections](porting-module-m11b3.md).
+Prerequisite lifecycle repair is `f03e408`; the
+[M11b3 handoff](porting-module-m11b3.md) owns the current delivery.
 Run `make verify-porting-repo` for the read-only real-repository API smoke.
 M11b1 is complete at `bffa3e3`.
 [M11b1 evidence](porting-module-m11b1.md) and [cache decisions](design/porting-extraction-cache-m11b1.md)
 record shared persistence, isolated row-byte compatibility and asynchronous calls.
-The [M11b2 handoff](porting-module-m11b2.md) owns this phase.
-M11b/M11 remain open for parser, typed projections and adoption.
+The [M11b2 handoff](porting-module-m11b2.md) records the parser delivery.
+The native/typed backends are available; unified command/skill adoption remains.
 M11a is complete at `72875a4`.
 [M11a evidence](porting-module-m11a.md) and [native decisions](design/porting-native-discovery-m11a.md)
 record the shared backend, compatibility facade and isolated native consumer.
-The [M11b handoff](porting-module-m11b.md) owns the remaining backend sequence.
+The [M11b handoff](porting-module-m11b.md) records the completed backend sequence.
 [M11](porting-module-m11.md) remains open; CLI/skill adoption follows in M11c.
 M10 is complete at `1e44b01`. Prerequisite cache-test ordering was repaired in
 `53ca9a5` without weakening either waiter or the exact latest/two-write assertions.
@@ -40,12 +45,12 @@ joins and reports; all 14 CLI baseline artifacts remain byte-compatible.
 [M4](porting-module-m4.md) (`3bc693e`) established canonical inventory reads and
 [the storage decision](design/porting-storage-m4.md). [M3](porting-module-m3.md)
 added static RSpec; [M2](porting-module-m2.md) and [M1](porting-module-m1.md) established the boundary.
-Next is M11b3, standalone typed extraction/facts projections. Writes and guarded
+Next is M11c, standalone commands and canonical skill adoption. Writes and guarded
 completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Current gates (2026-12-12, M11b2):** `make lint` passes (255 files); `make test` passes
+**Current gates (2026-12-12, M11b3):** `make lint` passes (262 files); `make test` passes
 (1,833 examples, 0 failures/errors/pending); no-codegen server build passes.
 `make test-porting` passes the isolated consumer, dependency rejection tests and
 97 standalone specs; the optional native gate passes two rejection tests and
@@ -53,8 +58,10 @@ an isolated consumer with exact native/regex/failure outputs and 19 signatures.
 The optional cache gate passes two rejection tests, legacy schema/raw-row replay,
 input/directory capture, concurrent writers, lease/shutdown and contention checks.
 The optional parser gate passes two rejection tests, isolated configurations and
-reset/timeout/ownership checks. Real-repo smoke parses 45 declarations, reads 867
-ledger rows, proves cold/warm caching and leaves source/ledger unchanged.
+reset/timeout/ownership checks. The typed gate passes two rejection tests and
+four-language JSONL/facts/surfaces/cache/isolation checks. Real-repo smoke finds
+45 native items, 7 typed declarations, 5 surfaces, 19 declaration-fact rows and
+867 ledger rows, proves cold/warm caching and leaves source/ledger unchanged.
 All 13 planner artifacts and seven pre/post discovery CLI cases remain byte-identical. Twenty-six SQLite adapter specs pass on normal local temporary
 storage and the external SSD, including independent writers, pre/post-COMMIT
 process aborts, receipt restart, guarded completion and reviewed baseline migration. The native process backend
@@ -63,7 +70,7 @@ source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3
 Python comparison/release tests (46) and existing bundle/cache fixtures pass.
 The full suite uses normal system temporary storage; it requires localhost
 fixture binding outside the sandbox. No assertions were weakened.
-Two parser service refs/names moved mechanically; no upstream ID/kind/status,
+The shared atom-escaping ref moved mechanically; no upstream ID/kind/status,
 parser choice, dependency manifest or identity scheme changed.
 
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
@@ -87,8 +94,8 @@ or offline v0.3.4 caches need an explicit toolchain update.
 7. [x] Implement [M11a optional native discovery](porting-module-m11a.md).
 8. [x] Implement [M11b1 standalone persistent cache](porting-module-m11b1.md).
 9. [x] Implement [M11b2 parser lifecycle/configuration](porting-module-m11b2.md).
-10. [ ] Follow [M11b3 typed extraction/facts](porting-module-m11b3.md).
-11. [ ] Implement [M11c standalone commands and skill adoption](porting-module-m11.md).
+10. [x] Implement [M11b3 typed extraction/facts](porting-module-m11b3.md).
+11. [ ] Follow [M11c standalone commands and skill adoption](porting-module-m11c.md).
 12. [ ] Port upstream's lazy embedding-dimension discovery (`tryDimension` in
    `vendor/chiasmus/src/search/engine.ts`). The Crystal engine reads
    `model.ndims` up front, so any Ollama embedding model outside crig's known map
@@ -153,7 +160,8 @@ adapter; [M7](porting-module-m7.md) adds execution, receipts and freshness.
 [M10](porting-module-m10.md) adds deterministic planning;
 [M11a](porting-module-m11a.md) adds the optional native backend;
 [M11b1](porting-module-m11b1.md) adds standalone caching;
-[M11b2](porting-module-m11b2.md) adds isolated parser configuration. M11b3 is next. No live ledger migration occurred.
+[M11b2](porting-module-m11b2.md) adds isolated parsing and
+[M11b3](porting-module-m11b3.md) adds configured typed adapters. M11c is next. No live ledger migration occurred.
 
 ## Completed phases and reference material
 

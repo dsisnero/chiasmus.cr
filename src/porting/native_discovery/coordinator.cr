@@ -15,9 +15,9 @@ module Porting
         @options = options.dup
       end
 
-      def signature(language : String, extractor : LanguageExtractor?) : String
+      def signature(language : String, extractor : LanguageExtractor?, *, configured : Bool = false) : String
         {
-          extractor:    extractor.try(&.cache_identity),
+          extractor:    configured ? extractor.try(&.configured_cache_identity) : extractor.try(&.cache_identity),
           grammar:      extractor.try(&.grammar_language),
           augmentation: providers_for(extractor).signature(language, @options),
         }.to_json
@@ -25,17 +25,27 @@ module Porting
 
       def extract(
         root : TreeSitter::Node, source : String, file : String, language : String, extractor : LanguageExtractor?,
-        *, discovery_path : String = file,
+        *, discovery_path : String = file, configured_grammar : String? = nil,
       ) : Result
         diagnostics = [] of Augmentation::Diagnostic
         items = [] of Item
+        if configured_grammar && !extractor
+          return self.class.failed_result(file, language, "native_extractor_unavailable", "No native extractor for #{language}")
+        end
         begin
-          items = extractor.extract_with_test_diagnostics(root, source, file, diagnostics) if extractor
+          if extractor
+            items = if configured_grammar
+                      extractor.extract_with_tree_grammar(root, source, file, diagnostics)
+                    else
+                      extractor.extract_with_test_diagnostics(root, source, file, diagnostics)
+                    end
+          end
         rescue error
           diagnostics << Augmentation::Diagnostic.new("native_extraction_failed", error.message || error.class.name)
         end
 
-        context = Augmentation::Context(TreeSitter::Node).new(root, source, discovery_path, language, extractor.try(&.grammar_language) || language, @options)
+        grammar = configured_grammar || extractor.try(&.grammar_language) || language
+        context = Augmentation::Context(TreeSitter::Node).new(root, source, discovery_path, language, grammar, @options)
         providers = providers_for(extractor, items, diagnostics)
         report = Augmentation::Coordinator(TreeSitter::Node).new(providers).discover_tests(context)
         if !diagnostics.empty? && !extractor.try(&.supports_tests?)

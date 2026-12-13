@@ -64,12 +64,12 @@ module Porting
         true
       end
 
-      def extract_with_test_diagnostics(
+      protected def query_items(
         root_node : TreeSitter::Node, source : String, file_path : String,
-        diagnostics : Array(Porting::Discovery::Diagnostic),
+        diagnostics : Array(Porting::Discovery::Diagnostic), tree_language : TreeSitter::Language?,
       ) : Array(Item)
         items = [] of Item
-        lang = TreeSitterManager::GrammarLoader.load_language(grammar_language)
+        lang = tree_language || TreeSitterManager::GrammarLoader.load_language(grammar_language)
         unless lang
           diagnostics << Porting::Discovery::Diagnostic.new("grammar_unavailable", "Grammar unavailable: #{grammar_language}")
           return items

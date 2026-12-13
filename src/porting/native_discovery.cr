@@ -21,12 +21,14 @@ module Porting
   module NativeDiscovery
     # Represents a discovered symbol.
     record Item,
-      id : String,       # e.g. "src/app.ts::class::MyService"
-      kind : String,     # class, interface, type, function, method, const, test
-      scope : String,    # source or test
-      name : String,     # Simple name (may be qualified for methods)
-      file : String,     # Relative file path
-      span : Span? = nil # Source location (byte offsets + line/col)
+      id : String,          # e.g. "src/app.ts::class::MyService"
+      kind : String,        # class, interface, type, function, method, const, test
+      scope : String,       # source or test
+      name : String,        # Simple name (may be qualified for methods)
+      file : String,        # Relative file path
+      span : Span? = nil do # Source location (byte offsets + line/col)
+      include JSON::Serializable
+    end
 
     # Result of a discovery operation.
     record Result,

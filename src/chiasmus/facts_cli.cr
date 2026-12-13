@@ -4,6 +4,7 @@ require "./language_registry"
 require "./graph/analyses"
 require "./graph/cache"
 require "./graph/facts_snapshot"
+require "../porting/typed_extraction/projections"
 require "./index/directory_walk"
 
 module Chiasmus
@@ -97,7 +98,7 @@ module Chiasmus
 
       if destination = declarations_out
         File.open(destination, "w") do |sidecar|
-          typed_results.try &.each { |result| sidecar.puts result.to_json }
+          typed_results.try &.each(&.write_jsonl(sidecar))
         end
       end
 

@@ -59,7 +59,7 @@ src/graph/extractor.ts::function::walkNode	function	ported	src/chiasmus/graph/wa
 src/graph/extractor.ts::function::walkPython	function	ported	src/chiasmus/graph/walkers/python.cr::method::Walkers.walk_python	walk_python; symbol lives in src/chiasmus/graph/walkers/python.cr	-	Ported as walk_python
 src/graph/extractor.ts::function::walkPythonChildren	function	ported	src/chiasmus/graph/walkers/python.cr::method::Walkers.walk_python_children	walk_python_children; symbol lives in src/chiasmus/graph/walkers/python.cr	-	Ported as walk_python_children
 src/graph/facts.ts::const::BUILTIN_RULES	const	ported	src/chiasmus/graph/facts.cr::const::BUILTIN_RULES	-	-	Ported builtin graph-analysis Prolog rules
-src/graph/facts.ts::function::escapeAtom	function	ported	src/chiasmus/graph/facts.cr::method::Facts.escape_atom	-	-	Ported Prolog atom escaping
+src/graph/facts.ts::function::escapeAtom	function	ported	src/porting/declaration_facts.cr::method::DeclarationFacts.escape_atom	-	-	Ported Prolog atom escaping
 src/graph/facts.ts::function::graphToProlog	function	ported	src/chiasmus/graph/facts.cr::method::Facts.graph_to_prolog	-	-	Ported CodeGraph-to-Prolog serialization
 src/graph/mermaid.ts::const::FLOWCHART_RULES	const	ported	src/chiasmus/graph/mermaid.cr::const::FLOWCHART_RULES	Mermaid::FLOWCHART_RULES	-	Ported as Mermaid::FLOWCHART_RULES
 src/graph/mermaid.ts::const::STATE_RULES	const	ported	src/chiasmus/graph/mermaid.cr::const::STATE_RULES	Mermaid::STATE_RULES	-	Ported as Mermaid::STATE_RULES

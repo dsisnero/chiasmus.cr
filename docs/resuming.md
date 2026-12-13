@@ -99,6 +99,9 @@ are already git-ignored.
 - `vendor/chiasmus` is a submodule. The pointer in git is authoritative for the
   port; a locally modified submodule checkout is not. Check it with
   `git ls-tree HEAD vendor/chiasmus` rather than trusting the working tree.
+- Concurrent `crystal spec` selections need distinct `CRYSTAL_CACHE_DIR` values:
+  they otherwise share `crystal-run-spec.tmp` and can run the wrong test binary.
+  Check the reported example count; run the full suite alone or in its own cache.
 - When relocating `TMPDIR` to a roomy volume, put runtime temporary projects
   outside any Git checkout and outside scanner-ignored paths such as
   `.crystal-cache`. Compiler caches may remain inside the ignored workspace cache.

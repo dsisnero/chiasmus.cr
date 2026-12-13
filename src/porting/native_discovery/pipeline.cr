@@ -75,9 +75,9 @@ module Porting
       # The caller keeps the owning tree alive until this method returns.
       def extract_result_from_tree(
         language : String, root_node : TreeSitter::Node, source : String, file_path : String,
-        *, discovery_path : String = file_path,
+        *, discovery_path : String = file_path, configured_grammar : String? = nil,
       ) : Result
-        @coordinator.extract(root_node, source, file_path, language, @registry.for_language(language), discovery_path: discovery_path)
+        @coordinator.extract(root_node, source, file_path, language, @registry.for_language(language), discovery_path: discovery_path, configured_grammar: configured_grammar)
       end
 
       def extract_from_tree(language : String, root_node : TreeSitter::Node, source : String, file_path : String) : Array(Item)
@@ -85,8 +85,8 @@ module Porting
       end
 
       # Cache identity for language extraction and the configured augmentation inputs.
-      def provider_signature(language : String) : String
-        @coordinator.signature(language, @registry.for_language(language))
+      def provider_signature(language : String, *, configured : Bool = false) : String
+        @coordinator.signature(language, @registry.for_language(language), configured: configured)
       end
 
       def unparsed_test_report(language : String, file_path : String, items : Array(Item), force_parser : String?) : Augmentation::Report

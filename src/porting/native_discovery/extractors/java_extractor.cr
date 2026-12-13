@@ -39,6 +39,11 @@ module Porting
         }
       end
 
+      # This pattern must respect the configured grammar's child structure.
+      def configured_predicate_queries : Hash(String, String)
+        predicate_queries.merge({"package" => "(package_declaration [(identifier) (scoped_identifier)] @name)"})
+      end
+
       def post_filter(kind : String, name : String, node : TreeSitter::Node?, source : String) : String?
         case kind
         when "method"

@@ -34,6 +34,11 @@ module Porting
         name
       end
 
+      # Cache identity for the configured, borrowed-tree entry point.
+      def configured_cache_identity : String
+        cache_identity
+      end
+
       # Declares whether this extractor implements native test discovery.
       def supports_tests? : Bool
         false
@@ -54,6 +59,15 @@ module Porting
         source : String,
         file_path : String,
       ) : Array(Item)
+
+      # Extract against the grammar of a configured, already parsed tree.
+      # Non-query extractors can use their usual borrowed-root implementation.
+      def extract_with_tree_grammar(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Porting::Discovery::Diagnostic),
+      ) : Array(Item)
+        extract_with_test_diagnostics(root_node, source, file_path, diagnostics)
+      end
     end
 
     # Base class providing tree-sitter query execution helpers.
@@ -68,6 +82,7 @@ module Porting
       @@cache_mutex = Mutex.new
       @@language_cache = {} of String => TreeSitter::Language?
       @@compiled_query_cache = {} of Tuple(String, String) => TreeSitter::Query
+      @@configured_query_cache = {} of Tuple(LibTreeSitter::TSLanguage*, String) => TreeSitter::Query
 
       abstract def queries : Hash(String, String)
 
@@ -81,6 +96,15 @@ module Porting
       # Query order affects item order and which duplicates are kept.
       def cache_identity : String
         {extractor: super, queries: queries.to_a, predicate_queries: predicate_queries.to_a}.to_json
+      end
+
+      # Configured queries use the actual tree grammar and may have different patterns.
+      def configured_predicate_queries : Hash(String, String)
+        predicate_queries
+      end
+
+      def configured_cache_identity : String
+        {extractor: cache_identity, configured_predicate_queries: configured_predicate_queries.to_a}.to_json
       end
 
       # Post-filter: transform or reject a matched name.
@@ -102,33 +126,50 @@ module Porting
         root_node : TreeSitter::Node, source : String, file_path : String,
         diagnostics : Array(Porting::Discovery::Diagnostic),
       ) : Array(Item)
+        query_items(root_node, source, file_path, diagnostics, nil)
+      end
+
+      def extract_with_tree_grammar(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Porting::Discovery::Diagnostic),
+      ) : Array(Item)
+        query_items(root_node, source, file_path, diagnostics, root_node.language)
+      end
+
+      protected def query_items(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Porting::Discovery::Diagnostic), tree_language : TreeSitter::Language?,
+      ) : Array(Item)
         items = [] of Item
 
         queries.each do |kind, query_src|
-          process_query(kind, query_src, root_node, source, file_path, items)
+          process_query(kind, query_src, root_node, source, file_path, items, tree_language)
         rescue error
-          record_test_query_failure(kind, error, diagnostics)
+          record_query_failure(kind, error, diagnostics, configured: !tree_language.nil?)
         end
 
-        predicate_queries.each do |kind, query_src|
-          process_predicate_query(kind, query_src, root_node, source, file_path, items)
+        selected_predicates = tree_language ? configured_predicate_queries : predicate_queries
+        selected_predicates.each do |kind, query_src|
+          process_predicate_query(kind, query_src, root_node, source, file_path, items, tree_language)
         rescue error
-          record_test_query_failure(kind, error, diagnostics)
+          record_query_failure(kind, error, diagnostics, configured: !tree_language.nil?)
         end
 
         items
       end
 
-      private def record_test_query_failure(kind : String, error : Exception, diagnostics : Array(Porting::Discovery::Diagnostic)) : Nil
-        return unless kind == "test"
+      private def record_query_failure(kind : String, error : Exception, diagnostics : Array(Porting::Discovery::Diagnostic), *, configured : Bool) : Nil
+        return unless configured || kind == "test"
 
-        diagnostics << Porting::Discovery::Diagnostic.new("native_test_query_failed", error.message || error.class.name)
+        code = kind == "test" ? "native_test_query_failed" : "native_query_failed"
+        diagnostics << Porting::Discovery::Diagnostic.new(code, error.message || error.class.name, metadata: {"kind" => kind})
       end
 
       def clear_caches_for_test : Nil
         @@cache_mutex.synchronize do
           @@language_cache.clear
           @@compiled_query_cache.clear
+          @@configured_query_cache.clear
         end
       end
 
@@ -148,9 +189,9 @@ module Porting
         source : String,
         file : String,
         items : Array(Item),
+        tree_language : TreeSitter::Language?,
       ) : Nil
-        lang = load_grammar_language || raise "Grammar unavailable: #{grammar_language}"
-        query = load_compiled_query(lang, query_src)
+        query = query_for_tree(query_src, tree_language)
 
         if multi_capture_query?(kind)
           process_multi_capture(kind, query, root_node, source, file, items)
@@ -166,9 +207,9 @@ module Porting
         source : String,
         file : String,
         items : Array(Item),
+        tree_language : TreeSitter::Language?,
       ) : Nil
-        lang = load_grammar_language || raise "Grammar unavailable: #{grammar_language}"
-        query = load_compiled_query(lang, query_src)
+        query = query_for_tree(query_src, tree_language)
         cursor = TreeSitter::QueryCursor.new(query)
         cursor.exec(root_node)
 
@@ -360,6 +401,20 @@ module Porting
         lang = TreeSitterManager::GrammarLoader.load_language(grammar)
         @@cache_mutex.synchronize { @@language_cache[grammar] = lang }
         lang
+      end
+
+      private def query_for_tree(query_src : String, tree_language : TreeSitter::Language?) : TreeSitter::Query
+        if tree_language
+          return TreeSitter::Query.new(tree_language, query_src) if isolated_query_instance_required?
+
+          key = {tree_language.to_unsafe, query_src}
+          return @@cache_mutex.synchronize do
+            @@configured_query_cache[key] ||= TreeSitter::Query.new(tree_language, query_src)
+          end
+        end
+
+        lang = load_grammar_language || raise "Grammar unavailable: #{grammar_language}"
+        load_compiled_query(lang, query_src)
       end
 
       private def load_compiled_query(lang : TreeSitter::Language, query_src : String) : TreeSitter::Query
