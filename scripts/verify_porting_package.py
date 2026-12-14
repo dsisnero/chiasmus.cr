@@ -26,6 +26,7 @@ PROFILE_DEPS = {
     "sqlite": {"sqlite3", "db"},
 }
 PROFILE_DEPS["full"] = PROFILE_DEPS["native"] | PROFILE_DEPS["sqlite"]
+FIXTURE_GIT_URL = "https://porting-package.invalid/export.git"
 
 
 def run(env, cwd, *command):
@@ -100,6 +101,16 @@ def install_consumer(repo, project, env, stdlib, dependency, *, local=True):
     shutil.copyfile(fixture, project / "consumer.cr")
     compiler_env = env | {"CRYSTAL_PATH": os.pathsep.join((str(project / "lib"), str(stdlib)))}
     print(run(compiler_env, project, "crystal", "run", "consumer.cr").strip())
+
+
+def verify_git_install(project, version, package):
+    lock = (project / "shard.lock").read_text(encoding="utf-8")
+    expected_lock = f"  porting:\n    git: {FIXTURE_GIT_URL}\n    version: {version}"
+    if not lock.rstrip().endswith(expected_lock):
+        raise RuntimeError(f"Expected the pinned Porting Git dependency in {project / 'shard.lock'}")
+    installed_manifest = project / "lib/porting" / MANIFEST
+    if installed_manifest.read_bytes() != (package / MANIFEST).read_bytes():
+        raise RuntimeError(f"Installed Git package differs from the exported package: {project}")
 
 
 def binary_path(directory, name):
@@ -223,9 +234,23 @@ def verify(repo, *, optional=False, process_only=False, dependency_source=None):
             "-c", "user.email=porting@example.invalid", "commit", "--quiet", "-m", "Package fixture")
         version = run(offline, stage, "shards", "version").strip()
         run(offline, stage, "git", "tag", f"v{version}")
-        git_dep = f"git: {json.dumps(stage.as_uri())}\n    version: '= {version}'"
-        install_consumer(repo, root / "git-bootstrap", offline, stdlib, git_dep, local=False)
-        install_consumer(repo, root / "git-offline", offline, stdlib, git_dep)
+        # Shards 0.20 uses the URL's path in its mirror cache. A file:///C:/
+        # URL therefore produces an invalid Windows cache path. Give Shards a
+        # portable fixture URL and let Git rewrite it to the local repository.
+        git_dep = f"git: {json.dumps(FIXTURE_GIT_URL)}\n    version: '= {version}'"
+        fixture_git = offline | {
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": f"url.{stage.as_uri()}.insteadOf",
+            "GIT_CONFIG_VALUE_0": FIXTURE_GIT_URL,
+        }
+        bootstrap = root / "git-bootstrap"
+        install_consumer(repo, bootstrap, fixture_git, stdlib, git_dep, local=False)
+        verify_git_install(bootstrap, version, package)
+        # With the rewrite removed and only file transport allowed, a second
+        # install can succeed only by resolving the dependency from its mirror.
+        cached = root / "git-offline"
+        install_consumer(repo, cached, offline, stdlib, git_dep)
+        verify_git_install(cached, version, package)
 
         if process_only or optional:
             process = compile_cli(package, "src/chiasmus_porting.cr", offline, stdlib,
