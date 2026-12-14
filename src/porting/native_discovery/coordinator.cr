@@ -90,9 +90,10 @@ module Porting
         force_parser.nil? && regex_supported ? Augmentation::Status::Partial : Augmentation::Status::Failed
       end
 
-      def self.failed_result(file : String, language : String, code : String, message : String) : Result
+      def self.failed_result(file : String, language : String, code : String, message : String,
+                             span : Span? = nil) : Result
         empty = Augmentation::Report.new(file, language, Augmentation::Status::Unsupported, [] of Augmentation::ProviderResult)
-        report = with_failure(empty, Augmentation::Diagnostic.new(code, message))
+        report = with_failure(empty, Augmentation::Diagnostic.new(code, message, span))
         Result.new(items: [] of Item, parser_mode: "tree-sitter", test_reports: [report])
       end
 

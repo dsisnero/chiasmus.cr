@@ -101,8 +101,21 @@ module Porting
     # An exact external key. The historic component views are for callers that
     # previously interpreted part of the string for display or scoped lookup.
     record LegacyID, value : String do
+      GENERIC_PARAMETERS = /<[^<>]*>/
+
       def self.from_parts(file : String, kind : String, name : String) : self
         new("#{file}::#{kind}::#{name}")
+      end
+
+      # Legacy Rust ledgers spell owners with their generic parameters, for
+      # example `Generator<'a>.impl_fast_loop`, while declarations use the bare
+      # owner. Matching should compare the declaration spelling.
+      def self.normalize_name(name : String) : String
+        normalized = name
+        while normalized.matches?(GENERIC_PARAMETERS)
+          normalized = normalized.gsub(GENERIC_PARAMETERS, "")
+        end
+        normalized
       end
 
       # Applies the historic first-two-separator convention. Callers that know
@@ -114,8 +127,20 @@ module Porting
         {parts[0], parts[1], parts[2]}
       end
 
+      # The historic components with generic parameters removed from the name.
+      def normalized_parts? : Tuple(String, String, String)?
+        parts = legacy_parts?
+        return nil unless parts
+
+        {parts[0], parts[1], self.class.normalize_name(parts[2])}
+      end
+
       def legacy_name : String
         value.split("::").last
+      end
+
+      def normalized_name : String
+        self.class.normalize_name(legacy_name)
       end
     end
 

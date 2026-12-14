@@ -135,6 +135,15 @@ describe Porting::SQLiteStore do
     end
   end
 
+  it "creates missing parent directories for a new store" do
+    sqlite_fixture do |parent|
+      directory = File.join(parent, "nested", "deeper", "project")
+      store = seed_store(directory)
+      Dir.exists?(directory).should be_true
+      store.read.receive.value!.seed_json.should eq(JSON_SEED)
+    end
+  end
+
   it "previews the exact raw change and commits the row, revision, history and digest together" do
     sqlite_fixture do |parent|
       path = File.join(parent, "ledger")

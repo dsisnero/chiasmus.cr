@@ -241,7 +241,16 @@ module Porting::TypedExtraction
       root = tree.root_node
       diagnostics = [] of Discovery::Diagnostic
       if root.has_error?
-        diagnostics << Discovery::Diagnostic.new("syntax_error", "Parser recovered from one or more syntax errors", Span.from_node(root))
+        span = Span.from_error(root)
+        diagnostics << Discovery::Diagnostic.new(
+          "syntax_error",
+          "Parser recovered from one or more syntax errors",
+          span,
+          metadata: {
+            "line"   => span.start_line.to_s,
+            "column" => span.start_column.to_s,
+          },
+        )
       end
       typed = TypedExtraction.extract(binding.language, tree, content, path, binding.logical_path)
       discovery = @pipeline.extract_result_from_tree(binding.language, root, content, path, discovery_path: binding.discovery_path, configured_grammar: binding.grammar)
