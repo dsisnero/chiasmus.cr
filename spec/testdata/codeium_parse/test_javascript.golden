@@ -18,4 +18,5 @@ method: Pattern1a.constructor
 method: Pattern1a.pattern0
 reference.call: pattern8
 reference.call: require
+reference.call_sel: member
 reference.class: Pattern10
