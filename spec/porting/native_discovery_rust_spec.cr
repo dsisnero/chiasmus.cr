@@ -10,7 +10,7 @@ end
 
 describe "native Rust discovery" do
   it "indexes type aliases" do
-    next pending "rust grammar not available" unless load_rust_language
+    pending! "rust grammar not available" unless load_rust_language
 
     source = "pub type BoxError = Box<dyn std::error::Error + Send + Sync>;\n"
 
@@ -21,7 +21,7 @@ describe "native Rust discovery" do
   end
 
   it "indexes constants regardless of naming convention" do
-    next pending "rust grammar not available" unless load_rust_language
+    pending! "rust grammar not available" unless load_rust_language
 
     source = <<-RS
       pub const Flux1: &str = "black-forest-labs/FLUX.1-dev";

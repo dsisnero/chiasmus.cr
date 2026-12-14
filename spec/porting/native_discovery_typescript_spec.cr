@@ -18,7 +18,7 @@ end
 describe "native TypeScript predicate queries" do
   it "compiles reference.call_sel with the object field before property" do
     language = load_typescript_language
-    next pending "typescript grammar not available" unless language
+    pending! "typescript grammar not available" unless language
 
     extractor = Porting::NativeDiscovery::TypeScriptExtractor.new
     TreeSitter::Query.new(language, extractor.predicate_queries["reference.call_sel"])
@@ -26,7 +26,7 @@ describe "native TypeScript predicate queries" do
 
   it "compiles the JavaScript reference.call_sel query" do
     language = load_javascript_language
-    next pending "javascript grammar not available" unless language
+    pending! "javascript grammar not available" unless language
 
     extractor = Porting::NativeDiscovery::JavaScriptExtractor.new
     TreeSitter::Query.new(language, extractor.predicate_queries["reference.call_sel"])
@@ -35,7 +35,7 @@ end
 
 describe "native TypeScript test extraction" do
   it "does not treat arbitrary identifier calls with string arguments as tests" do
-    next pending "typescript grammar not available" unless load_typescript_language
+    pending! "typescript grammar not available" unless load_typescript_language
 
     source = <<-TS
       define(target, "function");

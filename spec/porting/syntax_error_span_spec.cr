@@ -11,7 +11,7 @@ end
 describe "recovered syntax error location" do
   it "points at the offending construct instead of the whole file" do
     language = load_crystal_language
-    next pending "crystal grammar not available" unless language
+    pending! "crystal grammar not available" unless language
 
     parser = TreeSitter::Parser.new
     parser.language = language
@@ -28,7 +28,7 @@ describe "recovered syntax error location" do
 
   it "falls back to the root span when the tree is clean" do
     language = load_crystal_language
-    next pending "crystal grammar not available" unless language
+    pending! "crystal grammar not available" unless language
 
     parser = TreeSitter::Parser.new
     parser.language = language
