@@ -260,7 +260,12 @@ module Porting
     end
 
     private def claim_directory : Nil
-      Dir.mkdir(@directory, 0o700)
+      # The store path may sit under directories that do not exist yet
+      # (`plans/project` in a fresh repository), so create the parents.
+      if Dir.exists?(@directory)
+        ProjectError.raise_for(FailureCode::StoreExists, "Project store path already exists: #{@directory}")
+      end
+      Dir.mkdir_p(@directory, 0o700)
     rescue error : File::AlreadyExistsError
       ProjectError.raise_for(FailureCode::StoreExists, "Project store path already exists: #{@directory}")
     end

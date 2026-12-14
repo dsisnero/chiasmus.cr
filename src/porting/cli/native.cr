@@ -54,12 +54,33 @@ module Porting::CLI::Native
       reports = results.flat_map(&.test_reports)
       data = JSON.parse({parser_mode: "tree-sitter", items: items, test_reports: reports}.to_json)
       if reports.any? { |report| report.status.failed? || report.status.partial? }
-        raise CommandError.new("discovery_incomplete", "Native discovery did not finish for every file", details: data)
+        raise CommandError.new("discovery_incomplete", "Native discovery did not finish for every file",
+          details: incomplete_details(reports))
       end
       data
     ensure
       parser.shutdown
     end
+  end
+
+  # Details for a failed discovery run: only the files that did not finish,
+  # with their diagnostics and locations, plus the scan counts. The full
+  # declaration payload used to be attached here, which buried the failing
+  # files under hundreds of discovered items.
+  def incomplete_details(reports : Array(Discovery::Report)) : JSON::Any
+    failed = reports.select { |report| report.status.failed? || report.status.partial? }
+    JSON.parse({
+      parser_mode: "tree-sitter",
+      files:       reports.size,
+      failed:      failed.map do |report|
+        {
+          file:        report.file_path,
+          language:    report.language,
+          status:      report.status.to_s.downcase,
+          diagnostics: report.providers.flat_map(&.diagnostics),
+        }
+      end,
+    }.to_json)
   end
 
   private def scoped_files(scope : NativeConfig, resolver : Parser::LanguageResolver) : Array(ScopedFile)
@@ -138,7 +159,8 @@ module Porting::CLI::Native
     end
     root = tree.root_node
     if root.has_error?
-      return NativeDiscovery::Coordinator.failed_result(file.logical, scope.language, "syntax_error", "Parser recovered from syntax errors")
+      return NativeDiscovery::Coordinator.failed_result(file.logical, scope.language, "syntax_error",
+        "Parser recovered from syntax errors", span: Span.from_error(root))
     end
 
     result = pipeline.extract_result_from_tree(scope.language, root, source, file.logical, configured_grammar: file.grammar)
@@ -172,7 +194,17 @@ module Porting::CLI::Native
       end
       data = JSON.parse({parser_mode: "tree-sitter", files: rows}.to_json)
       unless results.all?(&.status.ok?)
-        raise CommandError.new("typed_extraction_incomplete", "Typed extraction did not finish for every file", details: data)
+        failed = rows.select { |row| row[:status] != "ok" }.map do |row|
+          {
+            file:        row[:path],
+            language:    row[:language],
+            status:      row[:status],
+            diagnostics: row[:diagnostics],
+          }
+        end
+        details = JSON.parse({parser_mode: "tree-sitter", files: rows.size, failed: failed}.to_json)
+        raise CommandError.new("typed_extraction_incomplete", "Typed extraction did not finish for every file",
+          details: details)
       end
       data
     ensure

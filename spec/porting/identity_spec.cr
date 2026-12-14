@@ -94,6 +94,20 @@ describe Porting::Identity::SourceScope do
   end
 end
 
+describe Porting::Identity::LegacyID do
+  it "normalizes generic parameters in legacy names" do
+    legacy = Porting::Identity::LegacyID.new("logos-codegen/src/generator/mod.rs::method::Generator<'a>.impl_fast_loop")
+    legacy.legacy_name.should eq("Generator<'a>.impl_fast_loop")
+    legacy.normalized_name.should eq("Generator.impl_fast_loop")
+    legacy.normalized_parts?.should eq({"logos-codegen/src/generator/mod.rs", "method", "Generator.impl_fast_loop"})
+
+    Porting::Identity::LegacyID.normalize_name("Generator<'_>.generate_callback").should eq("Generator.generate_callback")
+    Porting::Identity::LegacyID.normalize_name("Map<K, Vec<V>>.get").should eq("Map.get")
+    Porting::Identity::LegacyID.normalize_name("plain_name").should eq("plain_name")
+    Porting::Identity::LegacyID.new("no-separators").normalized_parts?.should be_nil
+  end
+end
+
 describe Porting::Identity::AliasMap do
   it "resolves only an exact reviewed chain and copies its inputs" do
     first = Porting::Identity::ReviewedAlias.new("lib/old::path.rb::class::Old::Name", "renamed", "review-17")
