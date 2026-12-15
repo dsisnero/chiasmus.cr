@@ -140,6 +140,9 @@ module Porting
       namespace = modules.empty? ? nil : modules.join(".")
       owner = names.empty? ? nil : names.join(".")
       parameters = crystal_parameters(node, source)
+      if parameters.nil? && node.type.in?("method_def", "abstract_method_def", "fun_def", "macro_def")
+        parameters = [] of Parameter
+      end
       return_type = crystal_named_field(node, "type").try(&.text(source))
       overload_key = parameters.try { |items| "(#{items.map { |item| item.type_name || "?" }.join(",")})" }
       legacy_kind = crystal_legacy_kind(kind, node)

@@ -64,10 +64,12 @@ module Porting
     COMPATIBLE_KINDS = {
       function:  {"function", "method"},
       method:    {"method", "function"},
-      class:     {"class", "module", "struct", "interface"},
-      interface: {"interface", "module", "class"},
-      type:      {"type", "class", "module", "struct", "alias"},
-      module:    {"module", "class"},
+      class:     {"class", "module", "struct", "interface", "type", "namespace"},
+      interface: {"interface", "module", "class", "type", "namespace"},
+      type:      {"type", "class", "module", "struct", "alias", "interface", "namespace"},
+      module:    {"module", "class", "namespace", "type"},
+      namespace: {"namespace", "module", "class", "type"},
+      alias:     {"alias", "type", "class", "struct"},
       variable:  {"variable", "const", "constant"},
     }
 

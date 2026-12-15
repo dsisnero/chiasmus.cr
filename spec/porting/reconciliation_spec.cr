@@ -51,6 +51,25 @@ describe Porting::Reconciliation do
     ])
   end
 
+  it "treats canonical type and namespace kinds as compatible with source types and interfaces" do
+    source = Reconciliation::Snapshot.new([
+      Reconciliation::Entity.new("source-interface", "Theme", "interface", "theme.go"),
+      Reconciliation::Entity.new("source-type", "Eval", "type", "eval.go"),
+      Reconciliation::Entity.new("source-class", "Select", "type", "select.go"),
+    ])
+    target = Reconciliation::Snapshot.new([
+      Reconciliation::Entity.new("target-module", "Huh.Theme", "namespace", "theme.cr"),
+      Reconciliation::Entity.new("target-type", "Huh.Eval(T)", "type", "eval.cr"),
+      Reconciliation::Entity.new("target-class", "Huh.Select(T)", "type", "select.cr"),
+    ])
+
+    Reconciliation.mappings(source, target, Porting::Rules::RuleSet.new).map { |mapping| {mapping.source_id, mapping.status, mapping.target_id} }.should eq([
+      {"source-interface", "matched", "target-module"},
+      {"source-type", "matched", "target-type"},
+      {"source-class", "matched", "target-class"},
+    ])
+  end
+
   it "keeps snapshot input read-only and resolves a conflicting containment through the file owner" do
     entities = [
       Reconciliation::Entity.new("qualified", "read", "method", "fallback/base.java", "Core.read"),

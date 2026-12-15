@@ -25,6 +25,7 @@ module Porting
 
     def normalize_token(token : String) : String
       cleaned = token.gsub(/^@+/, "")
+      cleaned = strip_generic_arguments(cleaned)
       cleaned = cleaned.gsub("+", "_plus_")
       cleaned = cleaned.gsub(/([A-Z]+)([A-Z][a-z])/, "\\1_\\2")
       cleaned = cleaned.gsub(/([a-z\d])([A-Z])/, "\\1_\\2")
@@ -32,6 +33,22 @@ module Porting
       cleaned = cleaned.downcase
       cleaned = cleaned.gsub(/(?:_escaped|escaped)\z/, "")
       cleaned.gsub(/^_+|_+$/, "").gsub(/_+/, "_")
+    end
+
+    # Crystal type and owner names carry generic arguments (`Select(T)`,
+    # `Hash(K, V)`), while the corresponding source spelling is usually bare
+    # (`Select`). Remove balanced type-argument lists before tokenizing so the
+    # declaration name and its owner compare across languages.
+    private def strip_generic_arguments(token : String) : String
+      return token if token.includes?(' ')
+
+      value = token
+      loop do
+        updated = value.gsub(/<[^<>]*>/, "").gsub(/\([^()]*\)/, "").gsub(/\[[^\[\]]*\]/, "")
+        break if updated == value
+        value = updated
+      end
+      value
     end
 
     private def segments(name : String) : Array(String)

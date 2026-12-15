@@ -16,4 +16,10 @@ describe Porting::Naming do
     Porting::Naming.normalized_key(name).should eq("maps_a_plus_b_to_c_d")
     Porting::Naming.normalized_owner(name).should eq("")
   end
+
+  it "removes generic type arguments from type and owner tokens" do
+    Porting::Naming.normalize_token("MultiSelect(T)").should eq("multi_select")
+    Porting::Naming.normalize_token("Option(Array(T))").should eq("option")
+    Porting::Naming.normalized_key("Huh.Select(T).select_option").should eq("huh.select.select_option")
+  end
 end
