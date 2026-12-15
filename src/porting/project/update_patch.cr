@@ -11,9 +11,15 @@ module Porting
     Missing
     InProgress
     Partial
+    Skipped
+    IntentionalDivergence
 
     def wire_name : String
       to_s.underscore
+    end
+
+    def ordinary? : Bool
+      self == Missing || self == InProgress || self == Partial
     end
 
     def self.from_wire?(name : String) : self?
@@ -21,14 +27,14 @@ module Porting
     end
   end
 
-  # An edit to notes, editable reference roles and ordinary workflow status.
+  # An edit to notes, editable reference roles and workflow status.
   struct UpdatePatch
     alias Notes = String | Nil | Omitted
     alias References = Array(Inventory::Reference) | Nil | Omitted
 
     # Changes to transition rules or the editable role list require a new fingerprint.
-    POLICY_SHA256  = Digest::SHA256.hexdigest("update_id/v1: missing,in_progress,partial; ordinary-state transitions; implementation,target_symbol,test")
-    private EDITABLE_ROLES = {"implementation", "target_symbol", "test"}
+    POLICY_SHA256  = Digest::SHA256.hexdigest("update_id/v2: missing,in_progress,partial,skipped,intentional_divergence; ordinary-state transitions and terminal non-work; implementation,target_symbol,test,documentation")
+    private EDITABLE_ROLES = {"implementation", "target_symbol", "test", "documentation"}
     private FIELDS         = {"notes", "references", "status"}
 
     getter notes : Notes
@@ -63,7 +69,7 @@ module Porting
         self.class.reject("At least one patch field is required")
       end
       if (status = @status) && !WorkflowStatus.values.includes?(status)
-        self.class.reject("Invalid ordinary workflow status")
+        self.class.reject("Invalid workflow status")
       end
       notes = @notes
       self.class.reject("Expected UTF-8 notes") if notes.is_a?(String) && !notes.valid_encoding?
@@ -91,6 +97,7 @@ module Porting
       end
       update_decision(fields)
       update_references(fields)
+      validate_disposition(fields)
       RawJSON.write_object(fields)
     end
 
@@ -101,13 +108,35 @@ module Porting
       decision = RawJSON.object(fields["decision"])
       if status
         current = JSON.parse(decision["recorded_status"]).as_s
-        unless WorkflowStatus.from_wire?(current)
+        unless (workflow = WorkflowStatus.from_wire?(current)) && workflow.ordinary?
           ProjectError.raise_for(FailureCode::ForbiddenTransition, "Ordinary updates cannot replace the recorded status #{current.inspect}")
         end
         decision["recorded_status"] = status.wire_name.to_json
       end
       decision["notes"] = notes.to_json unless notes.is_a?(Omitted)
       fields["decision"] = RawJSON.write_object(decision)
+    end
+
+    private def validate_disposition(fields : Hash(String, String)) : Nil
+      status = @status
+      return if status.nil? || status.ordinary?
+
+      decision = RawJSON.object(fields["decision"])
+      notes = decision["notes"]?
+      valid_notes = notes.try do |raw|
+        text = JSON.parse(raw).as_s?
+        text && !text.blank?
+      end || false
+      self.class.reject("Status #{status.wire_name.inspect} requires nonblank notes") unless valid_notes
+      return unless status == WorkflowStatus::IntentionalDivergence
+
+      raw = fields["references"]?
+      references = raw && raw != "null" ? RawJSON.array(raw) : [] of String
+      documented = references.any? do |entry|
+        reference = self.class.read_reference(RawJSON.object(entry))
+        reference.role == "documentation" && !reference.locator.blank? && reference.locator != "-"
+      end
+      self.class.reject("Status \"intentional_divergence\" requires a documentation reference") unless documented
     end
 
     private def update_references(fields : Hash(String, String)) : Nil
@@ -158,7 +187,7 @@ module Porting
       return unless raw
 
       status = string(raw, "status")
-      WorkflowStatus.from_wire?(status) || reject("Workflow status #{status.inspect} cannot be assigned by an ordinary patch")
+      WorkflowStatus.from_wire?(status) || reject("Workflow status #{status.inspect} cannot be assigned by update")
     end
 
     private def self.read_references(raw : String?) : References

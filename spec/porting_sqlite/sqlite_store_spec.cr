@@ -234,6 +234,39 @@ describe Porting::SQLiteStore do
     end
   end
 
+  it "requires rationale for non-work statuses and allows documentation references" do
+    sqlite_fixture do |parent|
+      store = seed_store(File.join(parent, "project"))
+      revision = store.read.receive.value!.revision
+      no_notes = store.update_id("Row-A", patch(%({"status":"skipped"})), expected_revision: revision,
+        operation_id: operation("skip-no-notes")).receive
+      no_notes.failure?.try(&.code).should eq(Porting::FailureCode::InvalidPatch)
+      no_docs = store.update_id("Row-A", patch(%({"status":"intentional_divergence","notes":"ignored upstream API"})),
+        expected_revision: revision, operation_id: operation("diverge-no-docs")).receive
+      no_docs.failure?.try(&.code).should eq(Porting::FailureCode::InvalidPatch)
+
+      skipped = store.update_id("Row-A", patch(%({"status":"skipped","notes":"not part of the Crystal API"})),
+        expected_revision: revision, operation_id: operation("skip-with-notes")).receive.value!
+      current = store.read.receive.value!
+      current.inventory.row?("Row-A").try(&.decision.recorded_status).should eq("skipped")
+      current.inventory.row?("Row-A").try(&.decision.notes).should eq("not part of the Crystal API")
+      reopened = store.update_id("Row-A", patch(%({"status":"missing"})), expected_revision: current.revision,
+        operation_id: operation("reopen-skipped")).receive
+      reopened.failure?.try(&.code).should eq(Porting::FailureCode::ForbiddenTransition)
+      skipped.after_revision.should eq(current.revision)
+
+      divergent_store = seed_store(File.join(parent, "other"))
+      revision = divergent_store.read.receive.value!.revision
+      divergent = patch(%({"status":"intentional_divergence","notes":"Crystal differs by design",
+                          "references":[{"role":"documentation","locator":"docs/divergences.md","scheme":"path"}]}))
+      divergent_store.update_id("Row-A", divergent, expected_revision: revision,
+        operation_id: operation("diverge-with-docs")).receive.value!
+      current = divergent_store.read.receive.value!
+      current.inventory.row?("Row-A").try(&.decision.recorded_status).should eq("intentional_divergence")
+      current.inventory.row?("Row-A").not_nil!.references.map(&.role).should contain("documentation")
+    end
+  end
+
   it "preserves immutable TSV archive and its exact original claims after editing the projection" do
     sqlite_fixture do |parent|
       archive = "# source_id\tkind\tstatus\tcrystal_refs\tnotes\tcustom\r\n# kinds=method\r\nexact-id\tmethod\tmissing\t-\t old note \t extra \r\n"

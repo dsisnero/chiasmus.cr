@@ -109,7 +109,7 @@ module Porting::Completion
 
     private def transition(row : Inventory::Row) : Finding
       status = row.decision.recorded_status
-      if WorkflowStatus.from_wire?(status) || status == "ported"
+      if WorkflowStatus.from_wire?(status).try(&.ordinary?) || status == "ported"
         Finding.new(Criterion::Transition, Status::Satisfied, "Recorded status permits certification")
       else
         Finding.new(Criterion::Transition, Status::Unmet, "Recorded status #{status.inspect} requires a separate decision")

@@ -229,6 +229,24 @@ describe Porting::Planning do
     proposal.ready.first.assessment.try(&.ready?).should be_false
   end
 
+  it "excludes skipped and intentional divergence rows from work units" do
+    raw = {
+      schema_version: 1,
+      baseline:       {source_revision: "revision-1"},
+      rows:           [
+        {id: "skip", subject: {kind: "function"}, decision: {recorded_status: "skipped", notes: "not ported"}},
+        {id: "diverge", subject: {kind: "function"}, decision: {recorded_status: "intentional_divergence", notes: "different"}},
+        {id: "work", subject: {kind: "function"}, decision: {recorded_status: "missing"}},
+      ],
+    }.to_json
+    inventory = Porting::Inventory::JSONDocument.decode(raw, "planning.json").as(Porting::Inventory::ReadSuccess).snapshot
+    snapshot = Porting::ProjectSnapshot.new(Porting::Revision.new("planning", 1_i64), inventory, raw)
+    inputs = planning_inputs(snapshot, scope: %w[skip diverge work], reconciliation: planning_report(%w[skip diverge work]))
+    proposal = Plan.plan(inputs).receive
+    proposal.units.map(&.id).should eq(["work"])
+    proposal.diagnostics.should be_empty
+  end
+
   it "reports SCCs and self-cycles without expanding the requested scope" do
     snapshot = planning_snapshot("a", "b", "c", "outside", "safe", "self")
     assessments = snapshot.inventory.rows.map { |row| planning_assessment(row.id, snapshot) }

@@ -9,6 +9,8 @@ describe Porting::UpdatePatch do
     omitted.notes.should be_a(Porting::Omitted)
     omitted.references.should be_a(Porting::Omitted)
     omitted.status.should eq(Porting::WorkflowStatus::InProgress)
+    Porting::UpdatePatch.decode(%({"status":"skipped","notes":"not needed"})).value!.status.should eq(Porting::WorkflowStatus::Skipped)
+    Porting::UpdatePatch.decode(%({"status":"intentional_divergence","notes":"different"})).value!.status.should eq(Porting::WorkflowStatus::IntentionalDivergence)
 
     clear = Porting::UpdatePatch.decode(%({"notes":null,"references":null})).value!
     clear.notes.should be_nil
@@ -30,7 +32,6 @@ describe Porting::UpdatePatch do
     invalid = [
       %({}), %([]), %({"notes":false}), %({"notes":"a","notes":"b"}),
       %({"notes":"a"} []), %({"status":null}), %({"status":"ported"}),
-      %({"status":"skipped"}), %({"status":"intentional_divergence"}),
       %({"status":"invented"}), %({"id":"new"}), %({"rename":"new"}),
       %({"baseline":{}}), %({"decision":{"rationale":"made up"}}),
       %({"evidence":[]}), %({"references":{}}),

@@ -143,7 +143,11 @@ module Porting::Planning
       cycles = @dependencies.cycles(scope, satisfied)
       cyclic_members = cycles.flat_map { |cycle| cycle.map { |id| {id, cycle} } }.to_h
       units = scope.compact_map do |id|
-        @inputs.exact_row?(id).try { |row| build_unit(row, satisfied, blockers, cyclic_members[id]?) }
+        @inputs.exact_row?(id).try do |row|
+          next if row.decision.recorded_status.in?("skipped", "intentional_divergence")
+
+          build_unit(row, satisfied, blockers, cyclic_members[id]?)
+        end
       end
       units.sort_by! { |unit| order_key(unit) }
       Proposal.new(@inputs, units, diagnostics.uniq!(&.to_json).sort_by!(&.to_json), cycles)

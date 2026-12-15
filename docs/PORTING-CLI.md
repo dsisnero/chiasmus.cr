@@ -102,7 +102,7 @@ planning contracts. It does not maintain a second policy engine.
 | `initialize` | Explicitly seed a new project or receipt store. Project requests select the seed and opt into completion/reviewed migration capabilities. |
 | `verify` | Select an exact ID, expected revision and check IDs; execute configured checks and store an immutable receipt. |
 | `check` | Assess an exact ID against configured policy and stored evidence without running checks. |
-| `update` | Apply a closed typed patch with expected revision and operation ID. Ordinary updates cannot assign `ported`. |
+| `update` | Apply a closed typed patch with expected revision and operation ID. Updates can assign `missing`, `in_progress`, `partial`, `skipped` and `intentional_divergence`, never `ported`; non-work statuses require rationale notes and are terminal. |
 | `complete` | Recheck stored evidence, policy and live inputs, then certify completion atomically. |
 | `refresh` | Produce a proposal from explicitly hash-pinned old/new manifests. |
 | `migrate` | Apply a reviewed proposal and exact identity mapping, retaining history. |
