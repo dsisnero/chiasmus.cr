@@ -40,6 +40,7 @@ module Porting
     InvalidMigration
     MigrationUnsupported
     IdentityConflict
+    PlanUnsupported
   end
 
   # A conflict reports the current revision when it was available.

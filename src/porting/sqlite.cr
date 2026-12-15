@@ -2,6 +2,7 @@ require "sqlite3"
 require "random/secure"
 require "./completion"
 require "./migration"
+require "./plan_document"
 require "./sqlite/tasks"
 
 module Porting
@@ -19,6 +20,33 @@ module Porting
     private COMPLETION_VERSION =          2
     private REFRESH_VERSION    =          3
     private COMPLETION_SCHEMA  = "ALTER TABLE operations ADD COLUMN command TEXT NOT NULL DEFAULT 'update_id' CHECK (command IN ('update_id', 'complete'))"
+    private PLAN_SCHEMA        = {
+      <<-SQL,
+        CREATE TABLE IF NOT EXISTS plan_state (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          schema_version INTEGER NOT NULL CHECK (schema_version = 1),
+          revision INTEGER NOT NULL CHECK (revision >= 0),
+          focus TEXT NOT NULL DEFAULT ''
+        )
+        SQL
+      <<-SQL,
+        CREATE TABLE IF NOT EXISTS plan_items (
+          id TEXT PRIMARY KEY NOT NULL COLLATE BINARY,
+          position INTEGER NOT NULL UNIQUE CHECK (position > 0),
+          row_id TEXT REFERENCES ledger_rows(id),
+          text TEXT NOT NULL DEFAULT '',
+          CHECK (row_id IS NOT NULL OR text <> '')
+        )
+        SQL
+      <<-SQL,
+        CREATE TABLE IF NOT EXISTS plan_operations (
+          operation_id TEXT PRIMARY KEY NOT NULL COLLATE BINARY,
+          revision_after INTEGER NOT NULL UNIQUE,
+          changeset_json TEXT NOT NULL,
+          receipt_json TEXT NOT NULL
+        )
+        SQL
+    }
 
     private enum Transaction
       Read
@@ -214,6 +242,105 @@ module Porting
 
     protected def validate_open : Nil
       project_transaction(Transaction::Read) { |connection| read_revision(connection) }
+    end
+
+    def plan_init : Channel(Outcome(PlanDocument::State))
+      SQLiteTasks.run(PlanDocument::State) do
+        project_transaction(Transaction::Upgrade) do |connection, _version|
+          enable_plan(connection)
+          read_plan(connection)
+        end
+      end
+    end
+
+    def plan_read : Channel(Outcome(PlanDocument::State))
+      SQLiteTasks.run(PlanDocument::State) do
+        project_transaction(Transaction::Read) do |connection, _version|
+          require_plan!(connection)
+          read_plan(connection)
+        end
+      end
+    end
+
+    def plan_seed(content : String) : Channel(Outcome(PlanDocument::State))
+      export = PlanDocument::Export.decode(content)
+      if failure = export.failure?
+        channel = Channel(Outcome(PlanDocument::State)).new(1)
+        channel.send(Outcome(PlanDocument::State).new(failure))
+        channel.close
+        return channel
+      end
+      seed = export.value!
+      SQLiteTasks.run(PlanDocument::State) do
+        project_transaction(Transaction::Upgrade) do |connection, version|
+          enable_plan(connection)
+          snapshot = read_snapshot(connection, version)
+          items = seed.items.map do |item|
+            row_id = item.row_id
+            if row_id
+              row = snapshot.inventory.resolve?(row_id) ||
+                    ProjectError.raise_for(FailureCode::MissingID, "Unknown active inventory ID #{row_id.inspect}")
+              row_id = row.id
+            end
+            PlanDocument::Item.new(item.id, row_id, item.text)
+          end
+          state = PlanDocument::State.new(Revision.new(snapshot.revision.project_id, seed.revision), seed.focus, items)
+          PlanDocument::Patch.validate_state!(state)
+          replace_plan(connection, state)
+          read_plan(connection)
+        end
+      end
+    end
+
+    def plan_update(request : PlanDocument::Request) : Channel(Outcome(PlanDocument::Receipt))
+      SQLiteTasks.run(PlanDocument::Receipt) do
+        project_transaction(Transaction::Update) do |connection, version|
+          require_plan!(connection)
+          if previous = previous_plan_operation(connection, request)
+            previous.last
+          else
+            changeset = build_plan_changeset(connection, version, request)
+            receipt = request.receipt(changeset)
+            replace_plan(connection, plan_after_changeset(changeset, connection, version))
+            execute(connection, "INSERT INTO plan_operations VALUES (?, ?, ?, ?)",
+              request.operation_id.value, changeset.after_revision.number, changeset.to_json, receipt.to_json)
+            receipt
+          end
+        end
+      end
+    end
+
+    def plan_dry_run(request : PlanDocument::Request) : Channel(Outcome(PlanDocument::Changeset))
+      SQLiteTasks.run(PlanDocument::Changeset) do
+        project_transaction(Transaction::Read) do |connection, version|
+          require_plan!(connection)
+          if previous = previous_plan_operation(connection, request)
+            previous.first
+          else
+            build_plan_changeset(connection, version, request)
+          end
+        end
+      end
+    end
+
+    def plan_receipt(operation_id : OperationID) : Channel(Outcome(PlanDocument::Receipt?))
+      SQLiteTasks.run(PlanDocument::Receipt?) do
+        UpdateRequest.validate_operation_id!(operation_id)
+        project_transaction(Transaction::Read) do |connection, _version|
+          require_plan!(connection)
+          previous_plan_operation(connection, nil, operation_id: operation_id).try(&.last)
+        end
+      end
+    end
+
+    def plan_history(operation_id : OperationID) : Channel(Outcome(PlanDocument::Changeset?))
+      SQLiteTasks.run(PlanDocument::Changeset?) do
+        UpdateRequest.validate_operation_id!(operation_id)
+        project_transaction(Transaction::Read) do |connection, _version|
+          require_plan!(connection)
+          previous_plan_operation(connection, nil, operation_id: operation_id).try(&.first)
+        end
+      end
     end
 
     protected def upgrade_for_completion : Nil
@@ -466,6 +593,84 @@ module Porting
       # final guard. A rejection rolls back the staged row, revision and history.
       assessor.assess(request.id, before, request.evidence).receive.value!.require_ready!
       receipt
+    end
+
+    private def enable_plan(connection : DB::Connection) : Nil
+      PLAN_SCHEMA.each { |sql| execute(connection, sql) }
+      execute(connection, "INSERT OR IGNORE INTO plan_state (singleton, schema_version, revision, focus) VALUES (1, 1, 0, '')")
+    end
+
+    private def plan_enabled?(connection : DB::Connection) : Bool
+      connection.query_one?("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'plan_state'", as: Int64) == 1
+    end
+
+    private def require_plan!(connection : DB::Connection) : Nil
+      unless plan_enabled?(connection)
+        ProjectError.raise_for(FailureCode::PlanUnsupported, "Plan overlay requires `plan-doc --init` on this store")
+      end
+    end
+
+    private def read_plan(connection : DB::Connection) : PlanDocument::State
+      project_id = connection.query_one("SELECT project_id FROM project WHERE singleton = 1", as: String)
+      revision, focus = connection.query_one("SELECT revision, focus FROM plan_state WHERE singleton = 1", as: {Int64, String})
+      items = [] of PlanDocument::Item
+      connection.query("SELECT id, row_id, text FROM plan_items ORDER BY position") do |result|
+        while result.move_next
+          items << PlanDocument::Item.new(result.read(String), result.read(String?), result.read(String))
+        end
+      end
+      PlanDocument::State.new(Revision.new(project_id, revision), focus, items)
+    end
+
+    private def replace_plan(connection : DB::Connection, state : PlanDocument::State) : Nil
+      execute(connection, "UPDATE plan_state SET revision = ?, focus = ? WHERE singleton = 1",
+        state.revision.number, state.focus)
+      execute(connection, "DELETE FROM plan_items")
+      state.items.each_with_index do |item, index|
+        execute(connection, "INSERT INTO plan_items (id, position, row_id, text) VALUES (?, ?, ?, ?)",
+          item.id, index + 1, item.row_id, item.text)
+      end
+    end
+
+    private def build_plan_changeset(connection : DB::Connection, version : Int64, request : PlanDocument::Request) : PlanDocument::Changeset
+      state = read_plan(connection)
+      snapshot = read_snapshot(connection, version).inventory
+      after = request.patch.apply(state, snapshot)
+      request.changeset(state, after, state.revision)
+    end
+
+    private def plan_after_changeset(changeset : PlanDocument::Changeset, connection : DB::Connection, version : Int64) : PlanDocument::State
+      export = PlanDocument::Export.decode(changeset.after_json).value!
+      snapshot = read_snapshot(connection, version).inventory
+      items = export.items.map do |item|
+        row_id = item.row_id
+        if row_id
+          row = snapshot.resolve?(row_id) ||
+                ProjectError.raise_for(FailureCode::MissingID, "Unknown active inventory ID #{row_id.inspect}")
+          row_id = row.id
+        end
+        PlanDocument::Item.new(item.id, row_id, item.text)
+      end
+      project_id = connection.query_one("SELECT project_id FROM project WHERE singleton = 1", as: String)
+      PlanDocument::State.new(Revision.new(project_id, export.revision), export.focus, items)
+    end
+
+    private def previous_plan_operation(connection : DB::Connection, request : PlanDocument::Request?,
+                                        *, operation_id : OperationID? = nil) : {PlanDocument::Changeset, PlanDocument::Receipt}?
+      token = request.try(&.operation_id) || operation_id ||
+              raise ArgumentError.new("Expected a plan request or operation ID")
+      payload = connection.query_one?("SELECT changeset_json, receipt_json FROM plan_operations WHERE operation_id = ?", token.value) do |result|
+        {result.read(String), result.read(String)}
+      end
+      return unless payload
+      changeset = PlanDocument::Changeset.from_json(payload[0])
+      receipt = PlanDocument::Receipt.from_json(payload[1])
+      if req = request
+        unless receipt.request_version == PlanDocument::Request::DIGEST_VERSION && receipt.request_sha256 == req.sha256
+          ProjectError.raise_for(FailureCode::OperationConflict, "Operation ID #{token.value.inspect} already has a different request")
+        end
+      end
+      {changeset, receipt}
     end
 
     private def write_changeset(connection : DB::Connection, changeset : Changeset) : Nil
