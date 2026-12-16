@@ -88,6 +88,34 @@ retains its authoritative receipt and includes it in error details. Read-only
 assessment reports eligibility explicitly; a successful read does not certify
 completion.
 
+## Ruby test source inventories
+
+Configured `discover` uses the RSpec provider's version 2 source-occurrence
+projection. Every recognized lexical example contributes one row, including
+anonymous examples and examples inside loops. Ruby is never evaluated: a loop
+that registers ten runtime examples still contributes one source declaration.
+Unique literal descriptions retain their legacy IDs. Repeated descriptions,
+dynamic descriptions/contexts and anonymous examples receive a
+` [rspec:START_BYTE]` suffix. Multiline labels are escaped; literal labels are
+reserved before generated labels are allocated (a trailing `#` avoids a clash).
+These occurrence identities can change when source bytes move. Review migrations
+before transferring an existing row's status; no statuses are inferred.
+
+The result declares `test_inventory: "source_occurrences"` and reports
+`runtime_test_coverage_complete: false`: static discovery never certifies runtime
+coverage. Provider reports retain `partial` and their
+located diagnostics for generated examples, shared templates/references and
+runtime descriptions, even when source discovery succeeds. Candidate metadata
+retains the original description, lexical owner, span and `legacy_name`.
+Shared references are evidence, not expanded examples. Syntax errors, extraction
+failures, unrecognized DSL aliases and unknown provider diagnostics still fail
+with `discovery_incomplete`. `typed` still has no Ruby adapter.
+
+The default library/legacy discovery pipeline retains the version 1 projection.
+Library consumers can opt into source occurrences with
+`Providers::RSpec.new(source_occurrences: true)`; its partial runtime reports
+remain visible. Configured CLI inventories use this mode automatically.
+
 ## Workflow operations
 
 The adapter constructs the existing verification, completion, migration and

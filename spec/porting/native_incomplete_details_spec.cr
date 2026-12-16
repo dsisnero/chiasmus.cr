@@ -30,3 +30,67 @@ describe Porting::CLI::Native do
     failed[0]["diagnostics"].as_a[0]["span"]["start_line"].as_i.should eq(7)
   end
 end
+
+require "file_utils"
+
+describe "configured RSpec source inventory" do
+  it "returns every lexical example while retaining runtime limitations and rejecting syntax errors" do
+    library = TreeSitterManager::GrammarLoader.find_grammar_library("ruby") || raise "Ruby grammar is required"
+    directory = File.tempname("porting-rspec-source")
+    begin
+      Dir.mkdir_p(File.join(directory, "spec"))
+      source = File.join(directory, "spec", "source_spec.rb")
+      File.write(source, <<-'RUBY_SOURCE')
+        describe 'source' do
+          it 'same' do end; it 'same' do end
+          cases.each { |value| it("uses #{value}") {} }
+          it generated_name do end
+          it { matcher }
+        end
+        RUBY_SOURCE
+      config_path = File.join(directory, "porting.json")
+      File.write(config_path, {
+        version: 1, source_root: directory, target_root: directory,
+        native: {
+          parser:              "tree-sitter",
+          registrations:       [{extension: "rb", logical_language: "ruby", grammar_language: "ruby"}],
+          grammar_directories: {ruby: File.dirname(library)},
+          scope:               {root: "source", language: "ruby", include_paths: ["spec"], exclude_patterns: [] of String},
+        },
+      }.to_json)
+      config = Porting::CLI::Configuration.load(config_path)
+      result = Porting::CLI::Native.run("discover", config, nil)
+      result["test_inventory"].as_s.should eq("source_occurrences")
+      result["runtime_test_coverage_complete"].as_bool.should be_false
+      tests = result["items"].as_a.select { |item| item["kind"].as_s == "test" }
+      tests.size.should eq(5)
+      tests.map { |item| item["id"].as_s }.uniq.size.should eq(5)
+      result["test_reports"].as_a.first["status"].as_s.downcase.should eq("partial")
+      File.write(source, "describe 'static' do\n it('one') {}\nend\n")
+      static = Porting::CLI::Native.run("discover", config, nil)
+      static["runtime_test_coverage_complete"].as_bool.should be_false
+      File.write(source, "describe 'broken' do\n it('example') {}\n")
+      error = expect_raises(Porting::CLI::CommandError) { Porting::CLI::Native.run("discover", config, nil) }
+      error.code.should eq("discovery_incomplete")
+      File.write(source, "RSpec.configure { |c| c.alias_example_to :scenario }\n")
+      error = expect_raises(Porting::CLI::CommandError) { Porting::CLI::Native.run("discover", config, nil) }
+      error.code.should eq("discovery_incomplete")
+    ensure
+      FileUtils.rm_rf(directory)
+    end
+  end
+
+  it "does not exempt collisions, failed providers, or unknown diagnostics" do
+    ["test_id_collision", "rspec_syntax_error", "rspec_dynamic_dsl", "future_diagnostic"].each do |code|
+      descriptor = Porting::Discovery::Descriptor.new("chiasmus.rspec", "2", "ruby")
+      provider = Porting::Discovery::ProviderResult.new(descriptor, Porting::Discovery::Status::Partial,
+        [] of Porting::Discovery::Candidate, [Porting::Discovery::Diagnostic.new(code, code)])
+      report = Porting::Discovery::Report.new("spec/source_spec.rb", "ruby", Porting::Discovery::Status::Partial, [provider])
+      Porting::CLI::Native.source_inventory_complete?(report).should be_false
+    end
+    Porting::CLI::Native.source_inventory_complete?(discovery_report("bad.rb", Porting::Discovery::Status::Failed)).should be_false
+    Porting::CLI::Native.source_inventory_complete?(discovery_report("partial.rb", Porting::Discovery::Status::Partial)).should be_false
+    empty = Porting::Discovery::Report.new("empty.rb", "ruby", Porting::Discovery::Status::Partial, [] of Porting::Discovery::ProviderResult)
+    Porting::CLI::Native.source_inventory_complete?(empty).should be_false
+  end
+end

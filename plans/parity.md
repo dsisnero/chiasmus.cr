@@ -2,6 +2,11 @@
 
 ## Where we are
 
+**RSpec inventory fix (2026-12-16):** configured Ruby discovery now inventories
+source occurrences (v2); legacy APIs remain v1. Full lrama scan: 182 Ruby files,
+5,192 declarations, 604 tests, runtime diagnostics retained; ledger/scope unchanged.
+[Semantics, reproduction and gates](rspec-source-inventory.md).
+
 **Current focus:** M12b archive verification and the new `dsisnero/porting` app are in progress.
 User direction: the sibling app depends on Chiasmus; Chiasmus must not depend on it.
 The engine remains single-owned in this repository. M12a source packaging is complete.

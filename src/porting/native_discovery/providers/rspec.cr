@@ -11,8 +11,11 @@ module Porting
         GLOB_OPTION  = "rspec.test_glob"
         DEFAULT_GLOB = "**/*_spec.rb"
 
+        def initialize(@source_occurrences : Bool = false)
+        end
+
         def descriptor : DiscoveryModel::Descriptor
-          DiscoveryModel::Descriptor.new("chiasmus.rspec", "1", "ruby")
+          DiscoveryModel::Descriptor.new("chiasmus.rspec", @source_occurrences ? "2" : "1", "ruby")
         end
 
         def discover(context : DiscoveryModel::Context(TreeSitter::Node)) : DiscoveryModel::AugmentationResult
@@ -28,7 +31,7 @@ module Porting
             return DiscoveryModel::AugmentationResult.new(DiscoveryModel::Status::Ok, diagnostics: [diagnostic])
           end
 
-          Scan.new(context.source).discover(context.root)
+          Scan.new(context.source, @source_occurrences).discover(context.root)
         end
 
         private class Scan
@@ -70,7 +73,7 @@ module Porting
           @candidates = [] of DiscoveryModel::Candidate
           @diagnostics = [] of DiscoveryModel::Diagnostic
 
-          def initialize(@source : String)
+          def initialize(@source : String, @source_occurrences : Bool)
           end
 
           def discover(root : TreeSitter::Node) : DiscoveryModel::AugmentationResult
@@ -94,7 +97,7 @@ module Porting
                      else
                        DiscoveryModel::Status::Partial
                      end
-            DiscoveryModel::AugmentationResult.new(status, @candidates, @diagnostics)
+            DiscoveryModel::AugmentationResult.new(status, @source_occurrences ? source_candidates : @candidates, @diagnostics)
           end
 
           private def visit(node : TreeSitter::Node, scope : Scope) : Nil
@@ -201,11 +204,11 @@ module Porting
             end
             if description.anonymous?
               diagnose("rspec_anonymous_example", "Example has no source description", node, dsl, scope, description)
-              return
+              return unless @source_occurrences
             end
             if description.kind.dynamic? || description.kind.interpolated?
               diagnose("rspec_dynamic_description", "Example description depends on Ruby evaluation", node, dsl, scope, description)
-              return if description.kind.dynamic?
+              return if description.kind.dynamic? && !@source_occurrences
             end
 
             legacy = legacy_name(node, argument, dsl)
@@ -213,6 +216,31 @@ module Porting
             metadata["name_projection"] = legacy ? "legacy_regex" : "source"
             metadata["example_status"] = forwarded ? "dynamic" : example_status(node, dsl, scope)
             @candidates << DiscoveryModel::Candidate.new(legacy || description.text, DiscoveryModel::Span.from_node(node), scope.owner, metadata)
+          end
+
+          # Source inventory counts lexical declarations, never runtime expansions.
+          # Reserve all original labels before allocating location-based identities.
+          private def source_candidates : Array(DiscoveryModel::Candidate)
+            counts = @candidates.tally_by(&.name)
+            reserved = @candidates.map(&.name).to_set
+            @candidates.map do |candidate|
+              metadata = candidate.metadata
+              metadata["inventory"] = "source_occurrences"
+              metadata["legacy_name"] = candidate.name
+              name = candidate.name
+              dynamic = metadata["description_kind"] != "literal" || metadata["dynamic_context"]? == "true"
+              if counts[name] > 1 || dynamic || name.empty? || name.each_char.any?(&.control?)
+                span = candidate.span || raise ArgumentError.new("RSpec source occurrence has no span")
+                base = name.empty? ? "(anonymous #{metadata["dsl"]})" : name
+                base = base.inspect if base.each_char.any?(&.control?)
+                name = "#{base} [rspec:#{span.start_byte}]"
+                while reserved.includes?(name)
+                  name += "#"
+                end
+                reserved << name
+              end
+              DiscoveryModel::Candidate.new(name, candidate.span, candidate.owner, metadata)
+            end
           end
 
           # Records status indicated by supported aliases and lexical block syntax.

@@ -1,6 +1,7 @@
 require "spec"
 require "tree-sitter-manager"
 require "../../../src/chiasmus/discovery/providers/rspec"
+require "../../../src/chiasmus/discovery"
 
 private alias RSpecProvider = Chiasmus::Discovery::Providers::RSpec
 private alias RSpecDiscovery = Porting::Discovery
@@ -220,5 +221,63 @@ describe RSpecProvider do
     result.diagnostics.map(&.code).should eq(Array.new(2, "rspec_dynamic_dsl"))
     result.diagnostics.map { |diagnostic| diagnostic.metadata["description"] }.should eq(["scenario", "feature"])
     result.diagnostics.compact_map(&.span).map(&.start_line).should eq([2, 3])
+  end
+end
+
+describe "RSpec source occurrence inventory" do
+  it "keeps repeated, generated, anonymous and multiline source declarations distinct" do
+    source = <<-'RUBY_SOURCE'
+      describe 'group' do
+        it 'same' do end; it 'same' do end
+        context 'other' do
+          it 'same' do end
+        end
+        [1, 2].each do |value|
+          it "uses #{value}" do end
+        end
+        it generated_name do end
+        it { matcher }
+        example("first
+      second") { true }
+        it 'unique' do end
+      end
+      RUBY_SOURCE
+    pipeline = Chiasmus::Discovery::Pipeline.new(
+      [Chiasmus::Discovery::RubyExtractor.new] of Chiasmus::Discovery::LanguageExtractor,
+      augmenters: [RSpecProvider.new(source_occurrences: true)],
+    )
+    language = TreeSitterManager::GrammarLoader.load_language("ruby") || raise "Ruby grammar is required"
+    parser = TreeSitter::Parser.new(language: language)
+    tree = parser.parse(source)
+    result = pipeline.extract_result_from_tree("ruby", tree.root_node, source, "spec/parser_spec.rb")
+    tests = result.items.select(&.kind.==("test"))
+    tests.size.should eq(8)
+    tests.map(&.id).uniq.size.should eq(8)
+    tests.map(&.id).should contain("spec/parser_spec.rb::test::unique")
+    tests.map(&.id).should eq(pipeline.extract_result_from_tree("ruby", tree.root_node, source, "spec/parser_spec.rb").items.select(&.kind.==("test")).map(&.id))
+    tests.all? { |item| !item.name.each_char.any?(&.control?) }.should be_true
+    candidates = result.test_reports.first.candidates
+    candidates.size.should eq(8)
+    candidates.count { |candidate| candidate.metadata["description"] == "same" }.should eq(3)
+    result.test_reports.first.diagnostics.map(&.code).should_not contain("test_id_collision")
+    result.test_reports.first.status.should eq(RSpecDiscovery::Status::Partial)
+    candidates.all? { |candidate| candidate.span && candidate.metadata["inventory"] == "source_occurrences" }.should be_true
+  end
+end
+
+describe "RSpec occurrence label reservation" do
+  it "does not collide with a literal that resembles a generated label" do
+    source = "describe 'g' do\n it 'same' do end; it 'same' do end\nend\n"
+    offset = source.index("it 'same'").not_nil!
+    source = source.sub("end\n", "end\n it 'same [rspec:#{offset}]' do end\n")
+    language = TreeSitterManager::GrammarLoader.load_language("ruby") || raise "Ruby grammar is required"
+    parser = TreeSitter::Parser.new(language: language)
+    tree = parser.parse(source)
+    context = RSpecDiscovery::Context(TreeSitter::Node).new(tree.root_node, source, "spec/g_spec.rb", "ruby", "ruby")
+    result = RSpecProvider.new(source_occurrences: true).discover(context)
+    result.candidates.size.should eq(3)
+    result.candidates.map(&.name).uniq.size.should eq(3)
+    result.candidates.last.name.should eq("same [rspec:#{offset}]")
+    result.candidates.first.name.should eq("same [rspec:#{offset}]#")
   end
 end

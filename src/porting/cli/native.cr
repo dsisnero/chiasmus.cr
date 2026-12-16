@@ -19,7 +19,16 @@ module Porting::CLI::Native
         raise CommandError.new("capability_unavailable", "Typed extraction and its configured cache require -Dporting_native and -Dporting_sqlite", 3)
       end
     {% end %}
-    pipeline = NativeDiscovery.default_pipeline
+    # Configured Ruby inventories track source occurrences. Legacy discovery APIs
+    # retain their historical name projection and runtime completeness status.
+    pipeline = if scope.language == "ruby"
+                 NativeDiscovery::Pipeline.new(
+                   [NativeDiscovery::RubyExtractor.new] of NativeDiscovery::LanguageExtractor,
+                   augmenters: [NativeDiscovery::Providers::RSpec.new(source_occurrences: true)],
+                 )
+               else
+                 NativeDiscovery.default_pipeline
+               end
     unless pipeline.languages.includes?(scope.language)
       raise CommandError.new("unsupported_language", "No native extractor for #{scope.language.inspect}", 3)
     end
@@ -53,7 +62,11 @@ module Porting::CLI::Native
       items = results.flat_map(&.items).uniq!(&.id)
       reports = results.flat_map(&.test_reports)
       data = JSON.parse({parser_mode: "tree-sitter", items: items, test_reports: reports}.to_json)
-      if reports.any? { |report| report.status.failed? || report.status.partial? }
+      if scope.language == "ruby"
+        data.as_h["test_inventory"] = JSON::Any.new("source_occurrences")
+        data.as_h["runtime_test_coverage_complete"] = JSON::Any.new(false)
+      end
+      if reports.any? { |report| !source_inventory_complete?(report) }
         raise CommandError.new("discovery_incomplete", "Native discovery did not finish for every file",
           details: incomplete_details(reports))
       end
@@ -63,12 +76,28 @@ module Porting::CLI::Native
     end
   end
 
+  # Dynamic example registration limits runtime coverage, while every recognized
+  # lexical example still has a source row. Unknown diagnostics remain failures.
+  def source_inventory_complete?(report : Discovery::Report) : Bool
+    return true if report.status.ok? || report.status.unsupported?
+    return false unless report.status.partial?
+    return false if report.providers.empty?
+    report.providers.all? do |provider|
+      next true if provider.status.ok? || provider.status.unsupported?
+      provider.status.partial? && provider.descriptor.id == "chiasmus.rspec" &&
+        provider.descriptor.version == "2" && !provider.diagnostics.empty? && provider.diagnostics.all? do |diagnostic|
+        diagnostic.code.in?("rspec_dynamic_context", "rspec_dynamic_description", "rspec_dynamic_group",
+          "rspec_anonymous_example", "rspec_shared_definition", "rspec_shared_reference", "rspec_dynamic_block")
+      end
+    end
+  end
+
   # Details for a failed discovery run: only the files that did not finish,
   # with their diagnostics and locations, plus the scan counts. The full
   # declaration payload used to be attached here, which buried the failing
   # files under hundreds of discovered items.
   def incomplete_details(reports : Array(Discovery::Report)) : JSON::Any
-    failed = reports.select { |report| report.status.failed? || report.status.partial? }
+    failed = reports.reject { |report| source_inventory_complete?(report) }
     JSON.parse({
       parser_mode: "tree-sitter",
       files:       reports.size,
