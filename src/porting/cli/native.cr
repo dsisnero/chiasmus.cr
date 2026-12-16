@@ -23,7 +23,7 @@ module Porting::CLI::Native
     # retain their historical name projection and runtime completeness status.
     pipeline = if scope.language == "ruby"
                  NativeDiscovery::Pipeline.new(
-                   [NativeDiscovery::RubyExtractor.new] of NativeDiscovery::LanguageExtractor,
+                   [NativeDiscovery::RubyExtractor.new(source_inventory: true)] of NativeDiscovery::LanguageExtractor,
                    augmenters: [NativeDiscovery::Providers::RSpec.new(source_occurrences: true)],
                  )
                else

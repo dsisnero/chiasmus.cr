@@ -88,7 +88,22 @@ retains its authoritative receipt and includes it in error details. Read-only
 assessment reports eligibility explicitly; a successful read does not certify
 completion.
 
-## Ruby test source inventories
+## Ruby source inventories
+
+Configured `discover` emits Ruby namespaces as `module` and constant
+assignments as `const`. It includes qualified class and module declarations,
+qualified assignment targets, operator assignments and destructuring. Module
+and constant names include lexical class and module owners. Names starting with
+`::` start at Ruby's top-level namespace. Openings of the same module in a file
+share a row. The scan preserves existing class and method names and uses static
+syntax to identify constant assignments.
+
+The corrected module kind and qualified names can change IDs relative to legacy
+inventories. Review mappings before transferring existing rows. The default
+library and legacy APIs use their historical declaration projection. Library
+consumers can opt in with `RubyExtractor.new(source_inventory: true)`.
+
+### Ruby test source inventories
 
 Configured `discover` uses the RSpec provider's version 2 source-occurrence
 projection. Every recognized lexical example contributes one row, including

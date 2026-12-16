@@ -41,6 +41,26 @@ describe "configured RSpec source inventory" do
       Dir.mkdir_p(File.join(directory, "spec"))
       source = File.join(directory, "spec", "source_spec.rb")
       File.write(source, <<-'RUBY_SOURCE')
+        ROOT = 0
+        module Outer
+          module Inner
+            class Nested
+              VALUE ||= 1
+              Scope::QUALIFIED, (FIRST, *REST) = 2, [3, 4]
+              ::ROOT = 5
+              local = READ_ONLY
+              def unchanged; end
+            end
+          end
+          module Scope::Qualified; end
+        end
+        module Other
+          module Inner
+            VALUE = 6
+          end
+        end
+        module :: Outer::Inner; end
+        class ::Outer::QualifiedClass; end
         describe 'source' do
           it 'same' do end; it 'same' do end
           cases.each { |value| it("uses #{value}") {} }
@@ -62,6 +82,19 @@ describe "configured RSpec source inventory" do
       result = Porting::CLI::Native.run("discover", config, nil)
       result["test_inventory"].as_s.should eq("source_occurrences")
       result["runtime_test_coverage_complete"].as_bool.should be_false
+      items = result["items"].as_a
+      items.select { |item| item["kind"].as_s == "module" }.map { |item| item["name"].as_s }.sort.should eq(
+        ["Other", "Other::Inner", "Outer", "Outer::Inner", "Outer::Scope::Qualified"],
+      )
+      items.select { |item| item["kind"].as_s == "const" }.map { |item| item["name"].as_s }.sort.should eq(
+        ["Other::Inner::VALUE", "Outer::Inner::Nested::FIRST", "Outer::Inner::Nested::REST",
+         "Outer::Inner::Nested::Scope::QUALIFIED", "Outer::Inner::Nested::VALUE", "ROOT"],
+      )
+      items.select { |item| item["kind"].as_s == "class" }.map { |item| item["name"].as_s }.sort.should eq(
+        ["::Outer::QualifiedClass", "Nested"],
+      )
+      items.any? { |item| item["id"].as_s == "spec/source_spec.rb::method::Nested.unchanged" }.should be_true
+      items.none? { |item| item["kind"].as_s.in?("interface", "definition.module") }.should be_true
       tests = result["items"].as_a.select { |item| item["kind"].as_s == "test" }
       tests.size.should eq(5)
       tests.map { |item| item["id"].as_s }.uniq.size.should eq(5)
