@@ -141,6 +141,12 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertEqual(archive.count('${ARTIFACT_REF}.zip'), 2)
         self.assertIn("path: chiasmus-${{ runner.os }}-${{ matrix.arch }}-${{ env.ARTIFACT_REF }}.*", archive)
 
+    def test_windows_archive_expands_the_shared_artifact_ref_in_bash(self) -> None:
+        package = self.release.split("- name: Package (windows)", 1)[1].split("\n    - ", 1)[0]
+        self.assertIn("shell: bash", package)
+        self.assertIn('${ARTIFACT_REF}.zip', package)
+
+
     def test_release_advertises_and_verifies_static_rspec_discovery(self) -> None:
         capabilities_argument = re.search(r"--capabilities-json '([^']+)'", self.release)
         self.assertIsNotNone(capabilities_argument)

@@ -208,6 +208,7 @@ jobs:
 
     - name: Package (windows)
       if: runner.os == 'Windows'
+      shell: bash
       run: |
         cd dist
         7z a "../chiasmus-${{ runner.os }}-${{ matrix.arch }}-${ARTIFACT_REF}.zip" chiasmus/

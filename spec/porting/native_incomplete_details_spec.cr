@@ -35,6 +35,11 @@ require "file_utils"
 
 describe "configured RSpec source inventory" do
   it "returns every lexical example while retaining runtime limitations and rejecting syntax errors" do
+    # Exported-package checks compile fixtures outside the checkout and supply
+    # their separately built grammars through this explicit fixture directory.
+    if directory = ENV["PORTING_DISCOVERY_GRAMMAR_DIR"]?
+      TreeSitterManager::GrammarLoader.register_grammar_directory(directory)
+    end
     library = TreeSitterManager::GrammarLoader.find_grammar_library("ruby") || raise "Ruby grammar is required"
     directory = File.tempname("porting-rspec-source")
     begin

@@ -4,8 +4,10 @@
 
 **Ruby inventory fixes (2026-12-16):** configured Ruby discovery captures modules
 and assigned constants with lexical ownership and keeps RSpec source occurrences (v2).
-Legacy APIs use their historical projections. These local extensions fall outside the TypeScript ledger.
-[Ruby declaration semantics](../docs/PORTING-CLI.md#ruby-source-inventories) and [RSpec evidence](rspec-source-inventory.md).
+Legacy APIs remain unchanged; these extensions have no TypeScript ledger rows.
+Release v0.3.7 repairs isolated grammar-fixture lookup and Windows archive naming
+found in the v0.3.6 gates; existing tags are retained. See
+[Ruby semantics](../docs/PORTING-CLI.md#ruby-source-inventories) and [RSpec evidence](rspec-source-inventory.md).
 
 **Current focus:** M12b archive verification and the new `dsisnero/porting` app are in progress.
 User direction: the sibling app depends on Chiasmus; Chiasmus must not depend on it.
@@ -96,12 +98,10 @@ The full suite uses normal system temporary storage; it requires localhost
 fixture binding outside the sandbox. No assertions were weakened.
 No TypeScript inventory rows, parser choice, dependency manifest or identity scheme changed.
 Configured-only Ruby selector ordering is corrected; legacy queries remain unchanged.
-
 [v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
 ([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
 It fixes Ruby facts; the new RSpec provider is local and awaits release. Existing pinned
 or offline v0.3.4 caches need an explicit toolchain update.
-
 **Next up** (take the first unchecked item):
 
 1. [x] Implement M5: portable reconciliation and compatible reports;
