@@ -44,6 +44,11 @@ module Porting
         false
       end
 
+      # Optionally attributes source-only diagnostics to a distinct provider.
+      def source_diagnostics_provider(diagnostics : Array(Porting::Discovery::Diagnostic)) : Porting::Discovery::ProviderResult?
+        nil
+      end
+
       # Captures test-specific extraction failures for the native coordinator.
       def extract_with_test_diagnostics(
         root_node : TreeSitter::Node, source : String, file_path : String,

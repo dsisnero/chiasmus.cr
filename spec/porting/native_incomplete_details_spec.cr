@@ -88,17 +88,24 @@ describe "configured RSpec source inventory" do
       result["test_inventory"].as_s.should eq("source_occurrences")
       result["runtime_test_coverage_complete"].as_bool.should be_false
       items = result["items"].as_a
+      physical_source = File.read(source)
+      first_root = physical_source.byte_index("ROOT = 0")
+      second_root = physical_source.byte_index("::ROOT = 5")
+      first_inner = physical_source.byte_index("module Inner")
+      second_inner = physical_source.byte_index("module :: Outer::Inner")
       items.select { |item| item["kind"].as_s == "module" }.map { |item| item["name"].as_s }.sort.should eq(
-        ["Other", "Other::Inner", "Outer", "Outer::Inner", "Outer::Scope::Qualified"],
+        ["Other", "Other::Inner", "Outer", "Outer::Inner [ruby:#{first_inner}]",
+         "Outer::Inner [ruby:#{second_inner}]", "Outer::Scope::Qualified"].sort,
       )
       items.select { |item| item["kind"].as_s == "const" }.map { |item| item["name"].as_s }.sort.should eq(
         ["Other::Inner::VALUE", "Outer::Inner::Nested::FIRST", "Outer::Inner::Nested::REST",
-         "Outer::Inner::Nested::Scope::QUALIFIED", "Outer::Inner::Nested::VALUE", "ROOT"],
+         "Outer::Inner::Nested::Scope::QUALIFIED", "Outer::Inner::Nested::VALUE",
+         "ROOT [ruby:#{first_root}]", "ROOT [ruby:#{second_root}]"].sort,
       )
       items.select { |item| item["kind"].as_s == "class" }.map { |item| item["name"].as_s }.sort.should eq(
-        ["::Outer::QualifiedClass", "Nested"],
+        ["Outer::Inner::Nested", "Outer::QualifiedClass"],
       )
-      items.any? { |item| item["id"].as_s == "spec/source_spec.rb::method::Nested.unchanged" }.should be_true
+      items.any? { |item| item["id"].as_s == "spec/source_spec.rb::method::Outer::Inner::Nested#unchanged" }.should be_true
       items.none? { |item| item["kind"].as_s.in?("interface", "definition.module") }.should be_true
       tests = result["items"].as_a.select { |item| item["kind"].as_s == "test" }
       tests.size.should eq(5)

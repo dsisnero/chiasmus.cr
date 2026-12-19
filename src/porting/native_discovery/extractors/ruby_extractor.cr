@@ -1,4 +1,5 @@
 require "../extractor"
+require "../ruby/inventory"
 
 module Porting
   module NativeDiscovery
@@ -24,7 +25,7 @@ module Porting
       end
 
       def queries : Hash(String, String)
-        return source_inventory_queries if @source_inventory
+        return {} of String => String if @source_inventory
 
         {
           "class"     => "(class name: (constant) @name) @def",
@@ -33,19 +34,44 @@ module Porting
         }
       end
 
-      private def source_inventory_queries : Hash(String, String)
-        {
-          "class"  => "(class name: [(constant) (scope_resolution)] @name) @def",
-          "module" => "(module name: [(constant) (scope_resolution)] @name) @def",
-          "const"  => <<-QUERY,
-            (assignment left: [(constant) (scope_resolution)] @name)
-            (operator_assignment left: [(constant) (scope_resolution)] @name)
-            (left_assignment_list [(constant) (scope_resolution)] @name)
-            (destructured_left_assignment [(constant) (scope_resolution)] @name)
-            (rest_assignment [(constant) (scope_resolution)] @name)
-          QUERY
-          "method" => METHOD_QUERY,
-        }
+      def cache_identity : String
+        return super unless @source_inventory
+
+        {queries: super, ruby_source_inventory: RubySourceInventory::VERSION}.to_json
+      end
+
+      def extract_with_test_diagnostics(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Discovery::Diagnostic),
+      ) : Array(Item)
+        declarations = super
+        if @source_inventory
+          declarations.concat(RubySourceInventory.new(file_path, source, diagnostics).extract(root_node))
+        end
+        declarations
+      end
+
+      def extract_with_tree_grammar(
+        root_node : TreeSitter::Node, source : String, file_path : String,
+        diagnostics : Array(Discovery::Diagnostic),
+      ) : Array(Item)
+        declarations = super
+        if @source_inventory
+          declarations.concat(RubySourceInventory.new(file_path, source, diagnostics).extract(root_node))
+        end
+        declarations
+      end
+
+      def source_diagnostics_provider(diagnostics : Array(Discovery::Diagnostic)) : Discovery::ProviderResult?
+        return if !@source_inventory || diagnostics.empty?
+
+        status = if diagnostics.all?(&.code.==(RubySourceInventory::SYMBOL_INTERPOLATION))
+                   Discovery::Status::Partial
+                 else
+                   Discovery::Status::Failed
+                 end
+        descriptor = Discovery::Descriptor.new(RubySourceInventory::PROVIDER, RubySourceInventory::VERSION, language)
+        Discovery::ProviderResult.new(descriptor, status, [] of Discovery::Candidate, diagnostics)
       end
 
       def predicate_queries : Hash(String, String)
@@ -69,50 +95,10 @@ module Porting
         case kind
         when "method"
           node ? qualify_method_ruby(node, source, name) : name
-        when "const"
-          return name unless @source_inventory
-
-          if node && constant_assignment?(node)
-            qualify_lexical_name(node, source)
-          end
-        when "module"
-          @source_inventory && node ? qualify_lexical_name(node, source) : name
         when "definition.import"
           # Only keep require/require_relative calls
           name =~ /^(require|require_relative)$/ ? name : nil
         else name
-        end
-      end
-
-      # A destructuring node may also occur outside an assignment.
-      private def constant_assignment?(node : TreeSitter::Node) : Bool
-        current = node.parent
-        while current && current.type.in?("left_assignment_list", "destructured_left_assignment", "rest_assignment")
-          current = current.parent
-        end
-        !current.nil? && current.type.in?("assignment", "operator_assignment")
-      end
-
-      private def qualify_lexical_name(node : TreeSitter::Node, source : String) : String
-        parts = [namespace_spelling(node, source)]
-        current = node.parent.try(&.parent)
-        while current && !parts.last.starts_with?("::")
-          if current.type.in?("class", "module")
-            if owner = current.child_by_field_name("name")
-              parts << namespace_spelling(owner, source)
-            end
-          end
-          current = current.parent
-        end
-        parts.reverse!.join("::").lchop("::")
-      end
-
-      private def namespace_spelling(node : TreeSitter::Node, source : String) : String
-        if node.type == "scope_resolution" && (name = node.child_by_field_name("name"))
-          scope = node.child_by_field_name("scope")
-          "#{scope.try { |owner| namespace_spelling(owner, source) }}::#{name.text(source)}"
-        else
-          node.text(source)
         end
       end
 

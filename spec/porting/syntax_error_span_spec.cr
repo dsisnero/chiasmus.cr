@@ -15,7 +15,9 @@ describe "recovered syntax error location" do
 
     parser = TreeSitter::Parser.new
     parser.language = language
-    tree = parser.parse("def ok\nend\n\nx = 1.try(&.itself = 2)\n")
+    # A block-shorthand setter with a value is valid in the released grammar.
+    # Omit the RHS so this remains a genuine recovered syntax error.
+    tree = parser.parse("def ok\nend\n\nx = 1.try(&.itself = )\n")
     root = tree.root_node
     root.has_error?.should be_true
 

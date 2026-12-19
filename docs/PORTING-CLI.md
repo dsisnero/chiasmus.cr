@@ -91,16 +91,29 @@ completion.
 ## Ruby source inventories
 
 Configured `discover` emits Ruby namespaces as `module` and constant
-assignments as `const`. It includes qualified class and module declarations,
-qualified assignment targets, operator assignments and destructuring. Module
-and constant names include lexical class and module owners. Names starting with
-`::` start at Ruby's top-level namespace. Openings of the same module in a file
-share a row. The scan preserves existing class and method names and uses static
-syntax to identify constant assignments.
+assignments as `const`. Classes, modules, constants and methods include lexical
+owners. A name starting with `::` starts at Ruby's top-level namespace.
+`Owner#method` names an instance method and `Owner.method` names a singleton
+method, including definitions in `class << self`. Setter and operator spellings
+are preserved. Repeated definitions in a file, including namespace openings
+and conditional methods, each receive a ` [ruby:START_BYTE]` suffix on their
+names and IDs. Source edits that move a repeated definition can change its ID.
+Review mappings before transferring inventory status from earlier IDs.
 
-The corrected module kind and qualified names can change IDs relative to legacy
-inventories. Review mappings before transferring existing rows. The default
-library and legacy APIs use their historical declaration projection. Library
+The scan parses literal string and heredoc arguments to `module_eval` and
+`class_eval` for known lexical receivers, up to eight nested literal bodies.
+Definitions inside eval blocks use the statically identified receiver.
+Declarations retain byte offsets and line numbers in the physical Ruby file,
+including through decoded strings. Filename and line arguments to Ruby eval
+have no effect on source locations. Ruby code is never executed.
+An interpolation can supply the name of a parenthesized call inside a method
+body when a preceding assignment or complete branch assigns identifier-valued
+symbols to that lexical constant. The report keeps a located
+`ruby_eval_symbol_interpolation` diagnostic for this case. Arbitrary
+interpolation, computed strings, unknown receivers, invalid embedded Ruby
+and excessive nesting fail discovery with located diagnostics.
+
+The default library and legacy APIs keep their historical projection. Library
 consumers can opt in with `RubyExtractor.new(source_inventory: true)`.
 
 ### Ruby test source inventories

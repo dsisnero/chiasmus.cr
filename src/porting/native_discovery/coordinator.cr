@@ -48,11 +48,27 @@ module Porting
         context = Augmentation::Context(TreeSitter::Node).new(root, source, discovery_path, language, grammar, @options)
         providers = providers_for(extractor, items, diagnostics)
         report = Augmentation::Coordinator(TreeSitter::Node).new(providers).discover_tests(context)
-        if !diagnostics.empty? && !extractor.try(&.supports_tests?)
-          report = self.class.with_failure(report, diagnostics.first)
-        end
+        report = attach_source_diagnostics(report, extractor, diagnostics)
         report = report.with_file_path(file) unless discovery_path == file
         project_items(items, report, extractor)
+      end
+
+      private def attach_source_diagnostics(
+        report : Augmentation::Report, extractor : LanguageExtractor?,
+        diagnostics : Array(Augmentation::Diagnostic),
+      ) : Augmentation::Report
+        if provider = extractor.try(&.source_diagnostics_provider(diagnostics))
+          status = if provider.status.partial? || report.status.ok? || report.status.partial?
+                     Augmentation::Status::Partial
+                   else
+                     Augmentation::Status::Failed
+                   end
+          Augmentation::Report.new(report.file_path, report.language, status, report.providers + [provider])
+        elsif !diagnostics.empty? && !extractor.try(&.supports_tests?)
+          self.class.with_failure(report, diagnostics.first)
+        else
+          report
+        end
       end
 
       def unparsed_test_report(language : String, file : String, items : Array(Item), force_parser : String?, extractor : LanguageExtractor?) : Augmentation::Report

@@ -84,10 +84,17 @@ module Porting::CLI::Native
     return false if report.providers.empty?
     report.providers.all? do |provider|
       next true if provider.status.ok? || provider.status.unsupported?
-      provider.status.partial? && provider.descriptor.id == "chiasmus.rspec" &&
-        provider.descriptor.version == "2" && !provider.diagnostics.empty? && provider.diagnostics.all? do |diagnostic|
-        diagnostic.code.in?("rspec_dynamic_context", "rspec_dynamic_description", "rspec_dynamic_group",
-          "rspec_anonymous_example", "rspec_shared_definition", "rspec_shared_reference", "rspec_dynamic_block")
+      next false if !provider.status.partial? || provider.diagnostics.empty?
+      case {provider.descriptor.id, provider.descriptor.version}
+      when {"chiasmus.rspec", "2"}
+        provider.diagnostics.all? do |diagnostic|
+          diagnostic.code.in?("rspec_dynamic_context", "rspec_dynamic_description", "rspec_dynamic_group",
+            "rspec_anonymous_example", "rspec_shared_definition", "rspec_shared_reference", "rspec_dynamic_block")
+        end
+      when {"chiasmus.native.ruby.source", "1"}
+        provider.diagnostics.all?(&.code.==("ruby_eval_symbol_interpolation"))
+      else
+        false
       end
     end
   end

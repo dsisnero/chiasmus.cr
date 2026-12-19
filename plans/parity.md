@@ -2,12 +2,12 @@
 
 ## Where we are
 
-**Ruby inventory fixes (2026-12-16):** configured Ruby discovery captures modules
-and assigned constants with lexical ownership and keeps RSpec source occurrences (v2).
-Legacy APIs remain unchanged; these extensions have no TypeScript ledger rows.
-Release v0.3.7 repairs isolated grammar-fixture lookup and Windows archive naming
-found in the v0.3.6 gates; existing tags are retained. See
-[Ruby semantics](../docs/PORTING-CLI.md#ruby-source-inventories) and [RSpec evidence](rspec-source-inventory.md).
+**Ruby declaration coverage (2026-12-19): complete local extension.** Configured
+source inventory captures setters/operators, distinct instance/singleton identities,
+all repeated source occurrences and bounded literal eval bodies with physical
+file spans. Only a constrained symbol-call interpolation projection is supported;
+Ruby is never executed. Legacy APIs remain unchanged. This source-identity change
+requires reviewed downstream maps; [coverage and gates](ruby-discovery-gaps.md).
 
 **Current focus:** M12b archive verification and the new `dsisnero/porting` app are in progress.
 User direction: the sibling app depends on Chiasmus; Chiasmus must not depend on it.
@@ -66,42 +66,13 @@ completion target explicitly seeded/enabled stores; the curated TSV remains
 authoritative. Structural matches and recorded status are not verified evidence.
 Keep downstream regex inventories active until a reviewed parser migration.
 
-**Baseline gates (2026-12-13, M12b):** `make lint` passes (270 files); `make test` passes
-(1,833 examples, 0 failures/errors/pending); no-codegen server build passes.
-`make test-porting` passes the isolated consumer, dependency rejection tests and
-97 standalone specs; the optional native gate passes two rejection tests and
-an isolated consumer with exact native/regex/failure outputs and 19 signatures.
-The optional cache gate passes two rejection tests, legacy schema/raw-row replay,
-input/directory capture, concurrent writers, lease/shutdown and contention checks.
-The optional parser gate passes two rejection tests, isolated configurations and
-reset/timeout/ownership checks. The typed gate passes two rejection tests and
-four-language JSONL/facts/surfaces/cache/isolation checks. Real-repo smoke finds
-45 native items, 7 typed declarations, 5 surfaces, 19 declaration-fact rows and
-867 ledger rows, proves cold/warm caching and leaves source/ledger unchanged.
-All 13 planner artifacts and seven pre/post discovery CLI cases remain byte-identical. Twenty-six SQLite adapter specs pass on normal local temporary
-storage and the external SSD, including independent writers, pre/post-COMMIT
-process aborts, receipt restart, guarded completion and reviewed baseline migration. The native process backend
-runs on macOS; its Linux branch passes a semantic compile. Strict inventory/ref validation passes (867 items), plus
-source parity 867 and test parity 1,603 with `chiasmus-tree-sitter` (cached v0.3.5).
-Python comparison/release tests (46) and existing bundle/cache fixtures pass.
-Package export/workflow contracts add 14 passing tests (60 combined), plus actionlint.
-Real Shards path and cold/offline local-Git installs pass; installed optional
-profiles pass backend/CLI fixtures and all 123 standalone/storage specs. Local
-optional installs use explicit path overrides; CI resolves pinned profiles online.
-The platform/floor matrix is authored and validated, not remotely executed.
-The independent CLI gate passes five build variants, two rejection probes, strict
-scopes/Ruby RSpec, typed cache replay and the actual fixture workflow. Both repo
-smokes pass. Crystal Forge `89597f1` passes 44 Python tests, existing Ruby suites
-(24 runs/191 assertions) and the actual CLI workflow through a separate complete
-manifest-verified local bundle; no immutable release cache was replaced.
-The full suite uses normal system temporary storage; it requires localhost
-fixture binding outside the sandbox. No assertions were weakened.
-No TypeScript inventory rows, parser choice, dependency manifest or identity scheme changed.
-Configured-only Ruby selector ordering is corrected; legacy queries remain unchanged.
-[v0.3.5](https://github.com/dsisnero/chiasmus.cr/releases/tag/v0.3.5) is published
-([archive workflow](https://github.com/dsisnero/chiasmus.cr/actions/runs/47183619418)).
-It fixes Ruby facts; the new RSpec provider is local and awaits release. Existing pinned
-or offline v0.3.4 caches need an explicit toolchain update.
+**Current Ruby extension gates (2026-12-19):** lint passes (273 files); full specs
+pass (1,866 examples, zero failures/errors, two environment-dependent pending).
+Standalone boundary/core gate passes (125 specs); configured native CLI cases
+pass (7). The TypeScript inventory passes (867 rows, effective tree-sitter) and
+is unchanged. See [Ruby coverage evidence](ruby-discovery-gaps.md).
+[The prior M12b gate narrative](parity-baseline-2026-12-13.md) is preserved separately.
+
 **Next up** (take the first unchecked item):
 
 1. [x] Implement M5: portable reconciliation and compatible reports;
