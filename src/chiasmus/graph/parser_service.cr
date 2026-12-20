@@ -37,10 +37,6 @@ module Chiasmus
           TreeSitter::Repository.language_names
         end
 
-        def load_language_from_grammar_path(language : String, grammar_path : String?) : TreeSitter::Language?
-          TreeSitterManager::LanguageLoader.load_language_from_grammar_path(language, grammar_path)
-        end
-
         def load_language(language : String) : TreeSitter::Language?
           TreeSitterManager::GrammarLoader.load_language(language)
         end

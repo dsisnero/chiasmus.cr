@@ -9,6 +9,11 @@ Release v0.3.7 repairs isolated grammar-fixture lookup and Windows archive namin
 found in the v0.3.6 gates; existing tags are retained. See
 [Ruby semantics](../docs/PORTING-CLI.md#ruby-source-inventories) and [RSpec evidence](rspec-source-inventory.md).
 
+**C# prebuilt grammar loading (2026-12-20):** explicit prebuilt grammar paths now
+load the `tree_sitter_c_sharp` symbol from `libtree-sitter-csharp` in both the
+standalone and hosted parser gateways. Spec:
+`spec/porting/csharp_grammar_spec.cr`.
+
 **Current focus:** M12b archive verification and the new `dsisnero/porting` app are in progress.
 User direction: the sibling app depends on Chiasmus; Chiasmus must not depend on it.
 The engine remains single-owned in this repository. M12a source packaging is complete.

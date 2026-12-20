@@ -1,7 +1,11 @@
 require "tree_sitter"
+require "lib_c"
 require "tree-sitter-manager/tree_sitter_manager/language_loader"
 require "tree-sitter-manager/tree_sitter_manager/platform"
 require "tree-sitter-manager/tree_sitter_manager/result"
+{% if flag?(:win32) %}
+  require "c/libloaderapi"
+{% end %}
 
 module Porting
   # Optional native parser lifecycle with explicit, per-service configuration.
@@ -147,6 +151,9 @@ module Porting
 
     # Loads a library from an explicit path using the existing native runtime.
     class LanguageGateway
+      # Grammar languages whose exported symbol differs from the library name.
+      private GRAMMAR_SYMBOLS = {"csharp" => "c_sharp"}
+
       def repository_language_names : Array(String)
         [] of String
       end
@@ -154,10 +161,41 @@ module Porting
       def load_language_from_grammar_path(language : String, grammar_path : String?) : TreeSitter::Language?
         return if grammar_path.nil? || grammar_path.empty?
 
+        if symbol = GRAMMAR_SYMBOLS[language]?
+          return load_aliased_language(language, symbol, grammar_path)
+        end
+
         TreeSitterManager::LanguageLoader.load_language_from_grammar_path(language, grammar_path)
       end
 
       def load_language(language : String) : TreeSitter::Language?
+        nil
+      end
+
+      private def load_aliased_language(language : String, symbol : String, grammar_path : String) : TreeSitter::Language?
+        directory = Dir.exists?(grammar_path) ? grammar_path : File.dirname(grammar_path)
+        path = [TreeSitterManager::Platform.lib_name(language), TreeSitterManager::Platform.lib_name(symbol)]
+          .map { |name| File.join(directory, name) }
+          .find { |candidate| File.file?(candidate) }
+        return unless path
+
+        handle = {% if flag?(:win32) %}
+                   LibC.LoadLibraryExW(path.to_utf16, Pointer(Void).null, 0)
+                 {% else %}
+                   LibC.dlopen(path, LibC::RTLD_LAZY | LibC::RTLD_LOCAL)
+                 {% end %}
+        return if handle.null?
+
+        pointer = {% if flag?(:win32) %}
+                    LibC.GetProcAddress(handle, "tree_sitter_#{symbol}").as(Void*)
+                  {% else %}
+                    LibC.dlsym(handle, "tree_sitter_#{symbol}")
+                  {% end %}
+        return unless pointer
+
+        ts_language = Proc(LibTreeSitter::TSLanguage*).new(pointer, Pointer(Void).null).call
+        TreeSitter::Language.new(language, ts_language)
+      rescue
         nil
       end
     end
