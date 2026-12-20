@@ -148,7 +148,7 @@ planning contracts. It does not maintain a second policy engine.
 | `update` | Apply a closed typed patch with expected revision and operation ID. Updates can assign `missing`, `in_progress`, `partial`, `skipped` and `intentional_divergence`, never `ported`; non-work statuses require rationale notes and are terminal. |
 | `complete` | Recheck stored evidence, policy and live inputs, then certify completion atomically. |
 | `refresh` | Produce a proposal from explicitly hash-pinned old/new manifests. |
-| `migrate` | Apply a reviewed proposal and exact identity mapping, retaining history. |
+| `migrate` | Apply a reviewed proposal and exact identity mapping, or retire-only proposal with an empty mapping list, retaining history. |
 | `plan` | Produce deterministic work from explicit scope, dependencies and optional assessed evidence. |
 
 Workflow request fields are:
@@ -160,7 +160,7 @@ Workflow request fields are:
 | `check` | `id`, optional `evidence` receipt SHA-256. |
 | `update` | `id`, `expected_revision`, `operation_id`, `patch`, `dry_run`. |
 | `complete` | `id`, `expected_revision`, `operation_id`, `evidence`, `dry_run`. |
-| `migrate` | `old_id`, `new_id`, `proposal_sha256`, `reviewer`, `basis`, `mappings`, `expected_revision`, `operation_id`, `dry_run`. |
+| `migrate` | `old_id`, optional `new_id` (omit or null for retire-only proposals), `proposal_sha256`, `reviewer`, `basis`, `mappings`, `expected_revision`, `operation_id`, `dry_run`. |
 | `plan` | Optional `evidence` mapping exact IDs to stored receipt SHA-256 values. |
 | `refresh`, `reconcile` | No request, or just `version: 1`. |
 

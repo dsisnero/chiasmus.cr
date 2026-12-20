@@ -66,7 +66,7 @@ module Porting
       end
     end
 
-    def dry_run_migrate_id(old_id : String, new_id : String, migration : Migration::Review, *, expected_revision : Revision,
+    def dry_run_migrate_id(old_id : String, new_id : String?, migration : Migration::Review, *, expected_revision : Revision,
                            operation_id : OperationID) : Channel(Outcome(Migration::Plan))
       SQLiteTasks.run(Migration::Plan) do
         request = Migration::Request.new(old_id, new_id, migration, expected_revision, operation_id)
@@ -78,7 +78,7 @@ module Porting
       end
     end
 
-    def migrate_id(old_id : String, new_id : String, migration : Migration::Review, *, expected_revision : Revision,
+    def migrate_id(old_id : String, new_id : String?, migration : Migration::Review, *, expected_revision : Revision,
                    operation_id : OperationID) : Channel(Outcome(Migration::Receipt))
       SQLiteTasks.run(Migration::Receipt) do
         request = Migration::Request.new(old_id, new_id, migration, expected_revision, operation_id)

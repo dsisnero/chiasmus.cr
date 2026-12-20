@@ -237,6 +237,36 @@ describe Porting::SQLiteStore do
     end
   end
 
+  it "publishes retire-only proposals with an empty review mapping and nil new id" do
+    migration_fixture do |parent|
+      old_manifest = MigrationFixture.request.old_manifest
+      rows = %([{"id":"exact","subject":{"kind":"method","name":"original"},"decision":{"recorded_status":"missing"}}])
+      successor = MigrationFixture.decode(MigrationFixture.json("retire-only", rows)).value!
+      refresh = MigrationFixture::Refresh::Request.new(old_manifest, successor)
+      review = MigrationFixture.review(refresh, mappings: [] of M9::Mapping)
+      directory = File.join(parent, "project")
+      store = Porting::SQLiteStore.seed(directory, MigrationFixture.seed, refresh_baseline: old_manifest).receive.value!
+      before = store.read.receive.value!
+      token = migration_token("retire-only")
+      preview = store.dry_run_migrate_id("moved", nil, review, expected_revision: before.revision, operation_id: token).receive.value!
+      preview.mappings.should be_empty
+      preview.additions.should be_empty
+      preview.retirements.map { |item| {item.id, item.replacement_id} }.should eq([{"moved", nil}, {"removed", nil}])
+
+      receipt = store.migrate_id("moved", nil, review, expected_revision: before.revision, operation_id: token).receive.value!
+      receipt.new_id.should be_nil
+      reopened = Porting::SQLiteStore.open(directory).receive.value!
+      after = reopened.read.receive.value!
+      after.inventory.rows.map(&.id).should eq(["exact"])
+      after.inventory.row?("exact").try(&.decision.recorded_status).should eq("partial")
+      after.inventory.row?("moved").should be_nil
+      reopened.retired_id("moved").receive.value!.try(&.replacement_id).should be_nil
+      reopened.retired_id("removed").receive.value!.try(&.replacement_id).should be_nil
+      reopened.migrate_id("moved", nil, review, expected_revision: before.revision, operation_id: token).receive.value!.should eq(receipt)
+      reopened.migration_history(token).receive.value!.not_nil!.plan.mappings.should be_empty
+    end
+  end
+
   it "accepts multiple distinct reviewed pairs and extends reviewed alias chains without cycles" do
     migration_fixture do |parent|
       refresh = MigrationFixture.request

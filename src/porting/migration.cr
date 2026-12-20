@@ -3,9 +3,9 @@ require "./refresh"
 module Porting::Migration
   # The optional project capability for explicit reviewed baseline publication.
   module Store
-    abstract def dry_run_migrate_id(old_id : String, new_id : String, migration : Review, *, expected_revision : Revision,
+    abstract def dry_run_migrate_id(old_id : String, new_id : String?, migration : Review, *, expected_revision : Revision,
                                     operation_id : OperationID) : Channel(Outcome(Plan))
-    abstract def migrate_id(old_id : String, new_id : String, migration : Review, *, expected_revision : Revision,
+    abstract def migrate_id(old_id : String, new_id : String?, migration : Review, *, expected_revision : Revision,
                             operation_id : OperationID) : Channel(Outcome(Receipt))
     abstract def migration_receipt(operation_id : OperationID) : Channel(Outcome(Receipt?))
     abstract def migration_history(operation_id : OperationID) : Channel(Outcome(History?))
@@ -46,9 +46,13 @@ module Porting::Migration
     end
 
     private def validate_mappings : Nil
+      if @mappings.empty?
+        return unless @proposal.retirements.empty?
+
+        invalid("Review must approve at least one explicit identity mapping")
+      end
       sources = @proposal.retirements.to_set
       targets = @proposal.additions.to_set
-      invalid("Review must approve at least one explicit identity mapping") if @mappings.empty?
       @mappings.each do |pair|
         unless sources.delete(pair.old_id) && targets.delete(pair.new_id)
           invalid("Reviewed pairs must map distinct retired exact IDs to distinct added exact IDs")
@@ -132,7 +136,7 @@ module Porting::Migration
     request_version : Int32,
     request_sha256 : String,
     old_id : String,
-    new_id : String,
+    new_id : String?,
     before_revision : Revision,
     after_revision : Revision,
     old_manifest_sha256 : String,
@@ -146,11 +150,29 @@ module Porting::Migration
       @request_version == Request::DIGEST_VERSION && @old_id == changeset.id &&
         valid_transition?(changeset, plan) &&
         @old_manifest_sha256 == plan.proposal.old_manifest_sha256 && @new_manifest_sha256 == plan.proposal.new_manifest_sha256 &&
-        plan.mappings.includes?(Mapping.new(@old_id, @new_id)) && @plan_sha256 == plan.sha256 &&
+        valid_mapping?(plan) && @plan_sha256 == plan.sha256 &&
         valid_image?(@old_id, changeset.before_json, history.before_inventory_json, plan.before_ledger_sha256, plan.before_baseline_sha256) &&
-        valid_image?(@new_id, changeset.after_json, history.after_inventory_json, plan.after_ledger_sha256, plan.after_baseline_sha256) &&
+        valid_result?(changeset, history, plan) &&
         @request_sha256 == Request.digest(@old_id, @new_id, @before_revision, @operation_id, plan.proposal.sha256,
           plan.reviewer, plan.basis, plan.mappings)
+    end
+
+    private def valid_mapping?(plan : Plan) : Bool
+      if new_id = @new_id
+        plan.mappings.includes?(Mapping.new(@old_id, new_id))
+      else
+        plan.mappings.empty? && plan.retirements.any? { |entry| entry.id == @old_id && entry.replacement_id.nil? }
+      end
+    end
+
+    private def valid_result?(changeset : Changeset, history : History, plan : Plan) : Bool
+      if new_id = @new_id
+        valid_image?(new_id, changeset.after_json, history.after_inventory_json, plan.after_ledger_sha256, plan.after_baseline_sha256)
+      else
+        changeset.after_json == changeset.before_json &&
+          Digest::SHA256.hexdigest(history.after_inventory_json) == plan.after_ledger_sha256 &&
+          ProjectSnapshot.baseline_sha256(history.after_inventory_json) == plan.after_baseline_sha256
+      end
     end
 
     private def valid_transition?(changeset : Changeset, plan : Plan) : Bool
@@ -176,23 +198,27 @@ module Porting::Migration
     DIGEST_VERSION = 1
 
     getter old_id : String
-    getter new_id : String
+    getter new_id : String?
     getter review : Review
     getter expected_revision : Revision
     getter operation_id : OperationID
     getter sha256 : String
 
-    def initialize(@old_id : String, @new_id : String, @review : Review, @expected_revision : Revision, @operation_id : OperationID)
+    def initialize(@old_id : String, @new_id : String?, @review : Review, @expected_revision : Revision, @operation_id : OperationID)
       UpdateRequest.validate_operation_id!(@operation_id)
       UpdateRequest.validate_revision!(@expected_revision)
-      unless @review.mappings.includes?(Mapping.new(@old_id, @new_id))
-        ProjectError.raise_for(FailureCode::InvalidMigration, "Primary migration pair was not explicitly reviewed")
+      if new_id = @new_id
+        unless @review.mappings.includes?(Mapping.new(@old_id, new_id))
+          ProjectError.raise_for(FailureCode::InvalidMigration, "Primary migration pair was not explicitly reviewed")
+        end
+      elsif !@review.mappings.empty? || !@review.proposal.retirements.includes?(@old_id)
+        ProjectError.raise_for(FailureCode::InvalidMigration, "Primary migration retirement was not explicitly reviewed")
       end
       @sha256 = self.class.digest(@old_id, @new_id, @expected_revision, @operation_id, @review.proposal.sha256,
         @review.reviewer, @review.basis, @review.mappings)
     end
 
-    def self.digest(old_id : String, new_id : String, revision : Revision, operation_id : OperationID, proposal_sha256 : String,
+    def self.digest(old_id : String, new_id : String?, revision : Revision, operation_id : OperationID, proposal_sha256 : String,
                     reviewer : String, basis : String, mappings : Array(Mapping)) : String
       encoded = {version: DIGEST_VERSION, command: "migrate_id", operation_id: operation_id.value, revision: revision,
                  old_id: old_id, new_id: new_id, proposal_sha256: proposal_sha256, reviewer: reviewer, basis: basis, mappings: mappings}.to_json

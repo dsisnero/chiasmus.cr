@@ -29,8 +29,13 @@ module Porting::Migration
       plan = Plan.new(@request, before_json, after_json, @updated_rows.keys + @inserted_rows.keys,
         proposal.additions - replacements.values, retirements, alias_changes)
       @history = History.new(plan, before_json, after_json)
+      after_row = if new_id = @request.new_id
+                    @inserted_rows[new_id]
+                  else
+                    @old_rows[@request.old_id]
+                  end
       @changeset = Changeset.new(@request.old_id, plan.before_revision, plan.after_revision,
-        @old_rows[@request.old_id], @inserted_rows[@request.new_id])
+        @old_rows[@request.old_id], after_row)
     end
 
     def updated_rows : Hash(String, String)

@@ -67,6 +67,13 @@ module Porting::CLI
       WorkflowInputs.text(fields, key)
     end
 
+    private def optional_text(fields : Fields, key : String) : String?
+      value = fields[key]?
+      return nil if value.nil? || value.raw.nil?
+
+      text(fields, key)
+    end
+
     private def wire(value) : JSON::Any
       JSON.parse(value.to_json)
     end
@@ -241,7 +248,7 @@ module Porting::CLI
         end
         review = Migration::Review.new(refresh_request, text(input, "proposal_sha256"), reviewer: text(input, "reviewer"),
           basis: text(input, "basis"), mappings: mappings)
-        old_id, new_id = text(input, "old_id"), text(input, "new_id")
+        old_id, new_id = text(input, "old_id"), optional_text(input, "new_id")
         revision, token = expected_revision(input), operation_id(input)
         store = open_project
         if input["dry_run"].as_bool
