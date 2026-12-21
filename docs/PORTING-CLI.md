@@ -131,6 +131,17 @@ Library consumers can opt into source occurrences with
 `Providers::RSpec.new(source_occurrences: true)`; its partial runtime reports
 remain visible. Configured CLI inventories use this mode automatically.
 
+## SML source inventories
+
+Standard ML and SML/NJ sources are supported as a discovery-only language by
+`SmlExtractor` (`.sml`, `.sig`, `.fun` with the `sml` tree-sitter grammar).
+Signatures are emitted as `interface`, structures and functors as `namespace`,
+types and datatypes as `type`, constructors and exceptions as `constructor`,
+and values/functions as `function`. Nested declarations are qualified by their
+enclosing structure, signature or functor (for example `CML.sync`). Declarations
+inside expression-level `let` bindings are excluded. There is no typed SML
+adapter; `reconcile --typed` falls back to its discovery snapshot.
+
 ## Workflow operations
 
 The adapter constructs the existing verification, completion, migration and

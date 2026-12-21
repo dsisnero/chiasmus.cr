@@ -318,13 +318,15 @@ module Porting
       # class_declaration, etc.). Falls back to the name node itself.
       private def find_definition_parent(node : TreeSitter::Node, kind : String) : TreeSitter::Node
         expected = case kind
-                   when "function", "test" then {"function_declaration", "method_declaration"}
+                   when "function", "test" then {"function_declaration", "method_declaration", "fmrule", "valbind"}
                    when "method"           then "method_declaration"
                    when "class"            then {"class_declaration", "type_spec", "struct_specifier", "class_definition", "class_body"}
-                   when "interface"        then {"interface_declaration", "interface_type", "trait_declaration", "interface_definition"}
+                   when "interface"        then {"interface_declaration", "interface_type", "trait_declaration", "interface_definition", "sigbind"}
                    when "enum"             then {"enum_declaration", "enum_definition"}
-                   when "type"             then {"type_alias_declaration", "type_spec", "type_alias"}
+                   when "type"             then {"type_alias_declaration", "type_spec", "type_alias", "typbind", "datbind", "datdesc", "typedesc", "datarepl_dec", "datarepl_spec"}
                    when "const"            then {"lexical_declaration", "variable_declaration", "field_declaration"}
+                   when "constructor"      then {"constructor_declaration", "conbind", "condesc", "exbind", "exdesc"}
+                   when "namespace"        then {"strbind", "fctbind", "strdesc"}
                    else
                      nil
                    end

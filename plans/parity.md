@@ -14,6 +14,14 @@ load the `tree_sitter_c_sharp` symbol from `libtree-sitter-csharp` in both the
 standalone and hosted parser gateways. Spec:
 `spec/porting/csharp_grammar_spec.cr`.
 
+**SML discovery (2026-12-20):** `SmlExtractor` adds discovery-only Standard ML
+and SML/NJ support for `.sml`, `.sig` and `.fun` sources through the
+`tree-sitter-sml` grammar. It emits signatures, structures/functors, types,
+constructors/exceptions and values/functions with lexical module qualification
+while excluding expression-local `let` declarations. No TypeScript ledger rows
+changed; there is no typed SML adapter. Spec:
+`spec/porting/native_discovery_sml_spec.cr`.
+
 **Current focus:** M12b archive verification and the new `dsisnero/porting` app are in progress.
 User direction: the sibling app depends on Chiasmus; Chiasmus must not depend on it.
 The engine remains single-owned in this repository. M12a source packaging is complete.

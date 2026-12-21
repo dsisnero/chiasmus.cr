@@ -34,6 +34,7 @@ module Chiasmus
     alias RubyExtractor = ::Porting::NativeDiscovery::RubyExtractor
     alias RustExtractor = ::Porting::NativeDiscovery::RustExtractor
     alias ScalaExtractor = ::Porting::NativeDiscovery::ScalaExtractor
+    alias SmlExtractor = ::Porting::NativeDiscovery::SmlExtractor
     alias TypeScriptExtractor = ::Porting::NativeDiscovery::TypeScriptExtractor
     alias TestExtractor = ::Porting::NativeDiscovery::TestExtractor
 

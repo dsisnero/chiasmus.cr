@@ -72,8 +72,8 @@ module Porting
             GoExtractor.new, JavaExtractor.new, JavaScriptExtractor.new,
             KotlinExtractor.new, PerlExtractor.new, PhpExtractor.new,
             ProtobufExtractor.new, PythonExtractor.new, RubyExtractor.new,
-            RustExtractor.new, ScalaExtractor.new, TypeScriptExtractor.new,
-            TSXExtractor.new,
+            RustExtractor.new, ScalaExtractor.new, SmlExtractor.new,
+            TypeScriptExtractor.new, TSXExtractor.new,
           ] of LanguageExtractor
           Pipeline.new(extractors, augmenters: [Providers::RSpec.new])
         end
